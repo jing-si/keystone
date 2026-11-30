@@ -4,8 +4,8 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-08-28"
-  accepted_by: user
+  accepted_at: "2026-11-18"
+  accepted_by: main
 key:
   id: key.standard.skill.init
   refs:
@@ -34,7 +34,7 @@ Keystone 문서 없이 실행 계약이 완결되어야 한다.
 1. `inspect`: 실제 파일과 설정을 읽어 초기화 상태만 판정한다.
 2. `initialize`: 미초기화 프로젝트에 고정 scaffold와 R000을 만든다.
 3. `repair`: partial scaffold를 보존적으로 보완한다.
-4. `configure`: ready 프로젝트에서 사용자가 명시한 선택적 Keystone integration만 bounded하게
+4. `configure`: ready 프로젝트에서 사용자가 명시한 프로젝트 진입 안내 또는 선택적 Keystone integration만 bounded하게
    설정한다.
 5. 초기 설정 질문, Author/Clarify handoff, 검증과 원래 요청 resume context를 준비한다.
 
@@ -43,7 +43,7 @@ Keystone 문서 없이 실행 계약이 완결되어야 한다.
 
 1. 프로젝트 의미를 담은 기준서 내용을 직접 작성하거나 승인하기
 2. 기존 문서 이동, 대규모 정규화, metadata 일괄 migration
-3. 아래 `Codex project integration write authority` 밖의 code, config, schema, API, test 또는
+3. 아래 프로젝트 진입 안내 및 `Codex project integration write authority` 밖의 code, config, schema, API, test 또는
    skill source 구현
 4. Artifact relation 확정과 worker orchestration
 5. 소비 프로젝트의 `standards/skills/**` 생성
@@ -101,6 +101,31 @@ Init이 새로 생성하는 scaffold 문서에는 생성 당일의 `created_at: 
 Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 결정이 실제로 기록되면
 결정이 확정된 `결정일`을 사용한다.
 
+### 프로젝트 진입 안내 쓰기 권한
+
+1. 고정 문서 scaffold와 별도로 프로젝트 루트 `AGENTS.md`의 Keystone 관리 구역을 생성·갱신할
+   수 있다. 신규 initialize 요청은 이 범위의 동의를 포함한다. 적용할 내용과 경로를 알리고
+   진행하며 이미 받은 동일 범위의 동의를 반복 요청하지 않는다.
+2. 기존 ready 프로젝트의 명시적 안내 적용·갱신 요청은 `configure`로 처리한다. `repair`는
+   승인된 복구 범위에 안내가 포함된 경우만 보완한다. inspect·Reader 조회는 쓰기 권한이
+   아니다. 이 기능은 세션 제목 표시 opt-in과 독립적이다.
+3. 실제 document root와 Context Map·기준·작업 진입점을 참조한다. 내용은 관련 기준 확인,
+   외부 계획 채택 시 연결, 현재 의미와 상세 근거의 분리, Main의 완료·재개 확인 및 Author의
+   반영 책임 및 STD-KEYSTONE-066의 기준 버전 확인으로 제한한다. 프로젝트 정책 전문이나 외부 계획·Task를 복제하지 않는다.
+4. 파일이 없으면 최소 파일을 만든다. 있으면 명시적인 시작·끝 표식으로 관리 구역을 식별하고
+   해당 구역만 추가·교체한다. 구역 밖 바이트를 보존하고 내용이 같으면 no_change다.
+   표식 한쪽만 존재·중복·중첩, 경계 모호성, 대상이 프로젝트 밖을 가리키는 경우는 쓰지 않고 보고한다.
+   다른 작업자의 변경을 발견하면 최신 원문으로 다시 판단한다.
+5. 기존 사용자 지침과 의미가 충돌하면 해당 쓰기를 보류하고 충돌·선택 필요 사항을 보고한다.
+   관리 구역을 추가해 사용자 지침을 우회하거나 파일 전체를 재작성하지 않는다.
+6. 안내는 프로젝트 관련 이해·변경·복구에 필요한 범위만 읽도록 한다. 일반 질문마다 전체
+   문서 읽기, 외부 스킬 자동 실행·위임, 승인되지 않은 파일 수정을 허용하지 않는다.
+7. 신규 작성·기존 갱신·반복 적용·사용자 구역 보존·충돌 시 no-write·설정된 root 반영을
+   검증한다. 파일 적용과 실제 새 세션의 지침 로딩·문서 반영 행동은 별도로 검증·보고한다.
+8. 자동 로딩이 확인되지 않는 환경은 지원 확인 불가로 남긴다. 다른 host 파일·전역 설정·
+   hook·daemon을 자동 생성하지 않는다. 안내 부재만으로 기존 ready corpus를 재초기화하지
+   않으며 기존 소비 문서의 자동 복구·이전은 포함하지 않는다.
+
 <!-- key: id=key.standard.skill.init.codex-session-title kind=claim refs=key.role.init key.topic.initialization key.boundary.bounded-edit key.standard.project.std-keystone-063 -->
 ## Codex project integration write authority
 
@@ -124,8 +149,9 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
    comment를 보존하고 두 target만 create 또는 replace한다.
 5. Invalid TOML, duplicate/conflicting `[tui]` 구조 또는 current bytes에서 안전한 최소 patch를
    만들 수 없으면 쓰지 않고 conflict를 보고한다.
-6. 사용자 전역 `~/.codex/config.toml`, 다른 project, profile/provider/auth/permission/notification/
-   telemetry key와 IntelliJ 자체 설정은 권한 밖이다.
+6. 제목 표시 선택만으로 사용자 전역 `~/.codex/config.toml`, 다른 project, profile/provider/auth/
+   permission/notification/telemetry key와 IntelliJ 자체 설정을 수정할 수 없다. 아래 별도 Git 실행
+   승인 옵션을 사용자가 선택한 경우에만 해당 프로젝트의 명시된 세 승인 항목을 다룬다.
 7. 이 integration은 프로젝트가 Codex에 의해 trusted일 때만 host에 적용될 수 있고 command hook에
    대한 일회성 신뢰 확인이 나타날 수 있음을 보고하며 Keystone initialized/ready 판정과 분리한다.
 
@@ -138,15 +164,16 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
 3. Document root 등 내장 초기 설정에 실제 선택지가 있으면 Init이 사용자에게 직접 묻는다.
 4. Initialize/repair에서는 `Keystone 세션 제목 표시` opt-in을 한 번 묻고 답에 따라 optional
    project config write를 수행하거나 건너뛴다.
-5. `configure`에서는 명시적으로 요청한 optional integration만 처리하고 bootstrap state를
+5. `configure`에서는 명시적으로 요청한 진입 안내 또는 optional integration만 처리하고 bootstrap state를
    변경하거나 scaffold를 보완하지 않는다.
 6. 복수의 유효한 문서 채택·이동·대체 선택이나 프로젝트 의미 결정은 Clarify에 한 topic씩
    handoff한다.
-7. `uninitialized`이면 고정 scaffold와 R000을 만든다.
+7. `uninitialized`이면 고정 scaffold와 R000을 만들고 프로젝트 진입 안내를 적용한다.
 8. `partial`이면 기존 파일을 보존하고 누락 scaffold만 repair한다.
 9. Main의 일반 repository 조사에서 얻은 사실과 사용자 지시를 R000의 Author input evidence로
    연결한다.
-10. Author가 프로젝트 기준서를 draft로 작성하게 handoff한다.
+10. 기준서 준비 방식을 먼저 확인하고 필요한 Connect 생성·연결과 추가 묶음 선택을 마친 뒤,
+    Author에 새 기준서 draft 작성 또는 기존 기준서 적용 범위·로컬 진입점 확인을 handoff한다.
 11. 필요한 User Decision이 해결되고 Author 문서가 검증되면 Main이 수락한다.
 12. R000과 전체 최소 구조를 검증해 `ready`를 판정한다.
 13. Init을 요구한 원래 skill과 요청, 중단 단계로 resume한다.
@@ -160,7 +187,8 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
 1. 반복 실행해도 동일한 유효 scaffold를 중복 생성하지 않는다.
 2. 기존 파일을 무조건 덮어쓰지 않는다.
 3. 사용자 또는 다른 agent 변경을 보존한다.
-4. 충돌 없이 누락된 고정 scaffold만 보완한다.
+4. 고정 scaffold의 repair는 충돌 없는 누락 부분만 보완한다. 프로젝트 진입 안내의 추가·갱신은
+   별도 쓰기 권한 절에 따라 승인된 관리 구역에 한정한다.
 5. 기존 문서의 이동과 대규모 정규화를 자동 수행하지 않는다.
 6. 생성 후 실제 파일과 link를 검증한 뒤에만 다음 상태를 판정한다.
 7. 사용자 초기화 거부 시 파일을 생성하지 않는다.
@@ -233,10 +261,9 @@ payload는 Clarify topic이 아니다.
 2. 기존 문서를 덮어써야만 진행할 수 있다.
 3. 사용자 지시와 설정이 충돌한다.
 4. 프로젝트 의미에 영향을 주는 필수 User Decision이 해결되지 않았다.
-5. Bootstrap write authority 밖의 변경이 필요하다.
+5. 고정 scaffold·프로젝트 진입 안내·명시된 optional integration의 쓰기 권한 밖 변경이 필요하다.
 6. 민감 정보 저장, 파괴적 이동 또는 외부 공개가 필요하다.
 
-<!-- key: id=key.standard.skill.init.verification refs=key.role.init key.topic.verification key.topic.initialization -->
 <!-- key: id=key.standard.skill.init.dependency-boundary refs=key.role.init key.topic.initialization key.topic.work-sequence -->
 ## Dependency boundary
 
@@ -244,6 +271,7 @@ Init은 fixed R000 scaffold에 project-specific dependency나 `work_gates`를 �
 기존 scaffold의 dependency target이 missing/conflicted이면 덮어쓰거나 status를 바꾸지 않고
 repair 후 Reader/Author/Main이 복구할 risk로 보고한다.
 
+<!-- key: id=key.standard.skill.init.verification refs=key.role.init key.topic.verification key.topic.initialization -->
 ## Verification
 
 1. `inspect`, `initialize`, `repair`의 쓰기 권한 차이가 명확해야 한다.
@@ -256,6 +284,8 @@ repair 후 Reader/Author/Main이 복구할 risk로 보고한다.
    일치해야 하며, repair가 기존 날짜를 바꾸지 않아야 한다.
 8. Codex integration은 project-local target key만 수정하고 no, invalid/conflict와 global path에서
    no-write여야 한다.
+9. 진입 안내의 파일 검증과 실제 새 세션에서 Keystone을 명시하지 않아도 관련 기준·작업으로
+   연결되는 행동 검증을 구분한다. 정적 검사로 행동 성공을 대체하지 않는다.
 
 <!-- key: id=key.standard.skill.init.context-readiness-boundary refs=key.role.init key.role.reader key.role.linker key.topic.work-recovery -->
 ## Context readiness 경계
@@ -272,3 +302,119 @@ repair 후 Reader/Author/Main이 복구할 risk로 보고한다.
 
 [관리 흐름·연결 점검](../../key-standard-management-review.md)의 역할·시점·상태 반영 계약을 따른다.
 기존 질답 기록·사용자 결정·읽기 전용 경계는 유지한다.
+
+<!-- key: id=key.standard.skill.init.connected-standards refs=key.standard.project.std-keystone-065 key.standard.project.std-keystone-066 key.standard.project.std-keystone-067 key.standard.bootstrap.connected-standards -->
+## 외부 기준서 연결 준비
+
+최초 initialize에서는 기준서 본문 생성이나 Author의 기준서 작성 handoff 전에 현재 문서·연결
+설정·사용자의 명시적 선택을 확인한다. 유효한 기존 구성이나 이번 요청의 선택이 있으면 이를
+안내하고 재사용하며, 미결인 경우에만 다음 질문을 한 가지씩 묻는다.
+
+> 이 프로젝트의 목적과 범위는 내부 최상위 기준서에 둡니다. 그 아래에 적용할 기준서는 어떻게 준비할까요?
+> 1. 프로젝트 내부에 새로 작성
+> 2. 별도 GitHub 저장소에 새로 작성
+> 3. 기존 GitHub 기준서 저장소 연결
+
+내부 작성은 Init의 최소 기반 준비 후 Author로, 별도 생성은 Connect의 생성·연결 후 Author로,
+기존 연결은 Connect의 복제·연결 후 Author의 적용 범위·진입점 확인으로 이어진다. 답변 전에는
+내부 기준서를 기본값으로 생성하거나 원격 생성하지 않는다. 한 선택은 첫 기준 묶음의 준비
+방식이며 다른 저장 유형을 배제하지 않는다. 첫 묶음의 선택과 필요한 정보가 정리되면 추가
+기준서 연결 필요 여부를 한 번 묻고, 추가 선택이 있으면 해당 묶음만 같은 흐름으로 준비한다.
+처음부터 복수 묶음이나 추가 없음이 명확하면 반복 질문하지 않는다.
+
+선택과 다음 작업은 기존 초기화 작업 기록에 보존하며 새 전역 설정·상태 파일을 만들지 않는다.
+재개·repair에서는 이미 결정된 준비 방식을 다시 묻지 않는다. inspect는 현재 구성을 보고할
+뿐 설정 질답·쓰기 흐름을 시작하지 않는다. 기존 문서의 채택·이전·충돌은 Clarify 대상이며,
+외부 전용 구성에 내부 중복 기준서를 생성하지 않는다. 저장 방식 선택은 구체적 원격 생성
+대상·공개 범위 승인이나 기준서 내용 수락을 대신하지 않는다. 다른 초기화 질문과 동시에 묻지 않는다.
+
+1. 승인된 initialize/configure 범위에서 기준 묶음의 원천·로컬 위치·역할·진입점·branch를 연결한다.
+   이 절차는 고정 scaffold 생성과 구분되는 연결 준비 권한이다. inspect는 clone·설정 쓰기를 하지 않는다.
+2. 누락 clone은 사용자 승인 후 준비하고, 기존 clone은 identity와 경로를 확인해 재사용한다.
+   기존 파일·다른 remote·부분 clone과 충돌하면 덮어쓰지 않는다. 상위 Git의 외부 묶음 제외를
+   설정·검증하되 이미 추적한 파일을 자동 제거·이전하지 않는다. 외부 기준 원문은 Author가 다룬다.
+3. Author가 프로젝트 내부의 유일한 최상위 기준서에 목적과 위임 범위를 작성한다. 새 기준서를
+   만들 때마다 전체 또는 지정 범위를 묻고 명시된 답은 재사용한다. 인덱스에 범위와 로컬 진입점을
+   기재한다. 기존 외부 전용 원문을 보존하며 연결 실패·거절은 해당 범위와 재개 방법을 보고한다.
+4. 브라우저 인증·OS 보안 저장소 요구는 STD-KEYSTONE-067을 따른다. 설치·인증·전역 설정 변경은
+   연결 목록 등록만으로 승인되지 않는다. 실제 Git과 PR API 인증의 성공 근거를 구분한다.
+5. 프로젝트 진입 안내의 관련 기준 확인에는 STD-KEYSTONE-066의 Step 시작·재개·수정 직전 확인을
+   포함한다. Main 직접 실행도 적용되도록 안내하되 기존 사용자 구역과 승인 경계는 유지한다.
+6. 검증은 하위 기준의 다섯 저장 조합, 누락/기존 clone, 경로·remote 충돌, 추적 제외, 내부 최상위에서 외부 원문으로 이어지는 ready,
+   사용자 구역 보존·반복 적용, 양 OS 보안 보관과 실제 호스트 확인 행동을 구분해 수행한다.
+
+외부 기준서 생성·연결·가져오기·원격 제출은 `keystone-connect`의 생명주기 계약
+(STD-KEYSTONE-068)을 사용한다. 원래 작업·승인 범위·재개 지점을 보존하고 완료 후 복귀하며,
+사용자에게 별도 스킬 호출을 반복 요구하지 않는다. 기존 내용 작성·수락 책임은 유지한다.
+
+## 요청 의도별 진입과 현재 설정 목록 (2026-11-20)
+
+1. Init 호출 자체를 항상 신규 초기화로 해석하지 않는다. 사용자 요청의 목적과 현재 최소
+   문서·설정·복구 상태를 먼저 확인한다. 코드 전체나 기준서 전문을 기본 탐색하지 않는다.
+2. 미초기화는 현재 설정 목록 없이 최초 설정으로 진행한다. 중단된 bootstrapping/partial은
+   기존 선택과 원래 요청을 복구하여 남은 단계부터 이어간다. 실제 충돌은 별도 결정 대상으로 둔다.
+3. 초기화 완료 프로젝트에서 Init만 호출하는 등 요청 목적이 불명확하거나 변경할 항목을 고르려는 경우
+   번호별 `항목: 실제 값`과 바로 다음 줄의 짧은 설명으로 현재 설정 목록을 보여준다.
+   이 메뉴에서만 마지막에 변경할 번호 또는 원하는 작업을 묻는다. “현재 설정을 보여 주세요”와
+   “현재 설정만 보여 주세요”는 모두 조회 요청이다. 요청한 값을 보여주고 추가 질문 없이 끝낸다.
+   확인 불가한 값은 미확인으로 표시하며,
+   설정된 remote/branch와 실제 연결·원문 준비·원격 최신 여부를 구분한다.
+4. 목적이 명확하면 목록을 생략한다. 설정 변경은 명시한 항목만 configure/해당 소유 경로로,
+   누락 기반은 repair로, 기준서 연결은 Connect로, 단순 확인은 inspect로 처리한다.
+5. “코드에 맞춰 기준서를 다시 작성”은 bootstrap repair가 아니다. Main/Reader가 관련 코드·
+   기준서 차이를 조사하고 Author가 승인 범위의 문서를 수정한다. 구현이 더 최근이라는 이유만으로
+   기준의 권위를 바꾸거나 전체 재생성하지 않는다. 실제 의미 선택은 Clarify로 한 가지씩 묻는다.
+6. 외부 연결이 필요하면 Init 경로에서도 Connect SKILL과 공통 설치/실행 경계 절차를 실제로
+   읽고 적용한다. helper 실패를 사용자 수동 명령 요청으로 즉시 종료하지 않는다. missing tool은
+   도구 준비로, 승인 가능한 호스트 제한은 구체 작업 승인으로 이어가고 원래 Init으로 복귀한다.
+7. 네트워크·홈 쓰기 실패만으로 권한 확대 불가를 단정하지 않는다. 현재 호스트 정책의 명시적
+   금지, 승인 기능 부재 또는 실제 거부를 확인한 경우에 수동 대안을 제시하며 그 근거를 설명한다.
+   다른 세션 실패를 현재 정책으로 재사용하지 않는다. 선택적 제목 기능 실패는 독립적으로 기록한다.
+
+## Git 준비와 프로젝트 실행 승인 옵션 (2026-11-20)
+
+실행 환경별 복구(2026-11-23): 권한 요청 경로가 없으면 확인된 실행 화면에 맞춰 CLI의
+`/permissions`, ChatGPT 앱의 대화 권한 메뉴, IDE 연동의 실행 모드를 안내한다. IDE 터미널과
+IDE AI 채팅, 로컬 실행과 cloud 실행을 구분하며 `source` 값만으로 화면을 확정하지 않는다.
+환경이 미확인이고 안내에 필요할 때만 한 번 질문한다. 사용자가 권한 모드를 선택하며 AI가
+자기 권한을 대신 승인하지 않는다. 메뉴 부재·이미 선택된 모드·변경 후 동일 차단은 반복 안내
+대신 제품 버전·연동·관리 정책 진단으로 전환한다. 변경 응답 뒤 실제 권한을 재확인하고 보존한
+R000 작업부터 이어간다. 터미널 직접 실행은 사용자가 선택한 대안이며 기본 안내가 아니다.
+
+최초 config 생성은 권한 요청의 선행 조건이 아니다. 명령 실행 승인과 별도 `request_permissions`
+도구 제공 여부·정책을 각각 확인한다. `sandbox_approval: false`만으로 모든 요청이 금지됐다고
+판단하지 않으며 `request_permissions: true`만으로 도구 제공을 확정하지 않는다. 승인된 config
+생성에 필요한 경로 권한을 요청하고 실제 반환된 범위·기간 안에서 쓰기를 수행한다. 명시적
+거부를 다른 경로로 우회하지 않는다. 수동 안내는 허용 경로 부재·거부·부분 승인·승인 후 실패를
+구분해 근거와 재개 지점을 제시한다.
+
+Init과 Connect는 동일한 공통 계약으로 필요한 도구, 작업 Git 저장소, OS 인증 재사용,
+원격/branch 및 Git 작업에 필요한 실행 승인 설정을 준비한다. 내부 전용 프로젝트나 단순
+inspect에서 필요 없는 도구 설치·로그인·승인 설정 질문을 강제하지 않는다. 기존 설정을
+재사용하고 최초 설정은 필요한 질문만, ready/목적 불명확은 현재 설정 목록에서 접근한다.
+
+외부 기준서 선택 직후에는 현재 세션의 실제 권한·승인 기능 확인 → 필요한 설정 준비 또는
+차단 원인 확인 → 도구 발견·실행 확인과 필요한 설치 → 인증 → 연결 순서를 적용한다.
+Init 앞부분에서 외부 연결 여부가 정해지지 않았어도 실제 연결 진입 전에 이 준비를 완료한다.
+이미 승인 가능한 환경은 설정 파일 생성·재시작을 강제하지 않는다. 설정 변경에 의존하는
+작업은 파일 작성만으로 진행하지 않고 새 세션의 실제 권한을 확인한다. 중단 시 기존 진행
+기록에 완료 단계·차단 근거·기존 선택·다음 행동을 남기며 독립적인 로컬 작업은 계속한다.
+
+사용자가 선택한 경우 `.codex/config.toml`의 top-level `approval_policy`, `approvals_reviewer`,
+`sandbox_mode`만 변경하는 별도 configure 권한을 둔다. 제안 값은 각각 `on-request`, `user`,
+`workspace-write`이며, 실제 현재 값·제안 값·대상 파일·효과를 보여준 뒤 동의를 받는다.
+이 설정은 Keystone만이 아니라 그 프로젝트의 다른 Codex 작업에도 영향을 준다는 점을 알린다.
+제목 표시 동의·도구 설치 동의·GitHub 로그인 동의와 혼합하지 않는다. 기존 granular 정책이나
+다른 값이 있으면 그 차이와 바뀌는 승인 범위를 명시하고 묵시적으로 덮어쓰지 않는다.
+
+TOML을 검증하고 최신 바이트를 재확인하여 정확한 항목만 수정한다. top-level 값을 기존 table
+뒤에 잘못 추가하지 않으며 granular table/inline 표현 전환 시 중복 구조를 남기지 않는다.
+안전한 최소 patch가 불가능하거나 TOML이 잘못됐으면 수정하지 않는다. 다른 설정·주석은 보존한다.
+전역 config·관리 정책·trust 등록·호스트 override·network_access·writable_roots·위험한 전체 접근
+설정은 이 옵션의 범위 밖이다. 상위 강제 정책을 우회하거나 현재 세션 권한을 자동 변경하지 않는다.
+
+작성 성공과 실제 적용 성공을 구분한다. 프로젝트 신뢰와 새 세션의 실제 적용 정책을 확인하며,
+호스트/관리 정책이 막으면 정확한 제한 근거와 사용자가 조정할 위치를 설명한다. `.codex` 쓰기도
+현재 호스트 승인 범위를 따라야 하며 막힌 상태에서 파일을 수정해 자기 권한을 높이지 않는다.
+선택을 거절해도 가능한 로컬 작업은 유지한다. 커밋 identity가 필요하고 없으면 실제 값을 묻고
+승인된 저장소 로컬 설정만 다루며 GitHub 로그인과 commit author를 같은 것으로 추정하지 않는다.

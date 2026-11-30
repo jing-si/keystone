@@ -18,6 +18,26 @@ records explicit decisions and protects list occurrences. Report partial coverag
 parallel changes and apply the sprint-close/finish sequence. Do not call the state finish operation
 until results are applied and recorded. This does not add application-behavior tests to connection review.
 
+## Connected Standards
+
+Before code edits, including delegated edits, use the owning registry and
+Connect's combined `check --fetch --open-prs` for applicable paths. Show relevant merged changes and pending PRs
+separately and wait for the worker's disposition before proceeding. Reuse the answer for the same
+task, evidence and scope. The Main direct path has the same obligation.
+
+Use `keystone-connect` for approved external-standard creation, connection, synchronization and
+publication. Preserve the original task and resume after the handoff; do not require user reinvocation.
+Its lifecycle contract owns transport; existing package-local helpers remain compatible entrypoints.
+
+For explicit external-standard setup, registered `.keystone/standards.json` bundles, or work using
+those bundles, read `references/connected-standards.md`. Use its package-local inspection and
+freshness helpers; preserve repository-qualified owner identities and the current repository's
+works/state. Internal/external storage never determines authority. At Step start/resume and before
+edits, verify applicable standard changes without rereading the corpus; offline permission lasts
+only for the current task. Actual standard/Git conflicts require a user answer before resolution.
+Reader and Linker remain read-only; remote operations belong to the approved Main/execution path.
+The shared reference also defines browser/OS-store authentication and task-scoped GitHub commands.
+
 ## Purpose
 
 Coordinate one bounded Keystone implementation from relevant source context through verified current
@@ -170,6 +190,34 @@ does create or select a linked worktree, complete this setup gate before impleme
    `stale` or `mismatch` and do not search other worktrees or sibling directories as fallback.
 8. If no linked worktree is selected, use the current worktree and do not add locator metadata. This
    gate is not an atomic claim, lock registry, duplicate-execution guarantee, or integration strategy.
+
+## External Plan Adoption and Durable Closure
+
+Keystone remains the durable document base regardless of the selected execution skill. At adoption,
+before implementation, have Author link the external plan from the existing work order with goal,
+scope, completion criteria and adoption status, within authorized document scope. Keep detailed Tasks
+in the external plan; do not create duplicate checklists. External reading alone grants no execution,
+writing or delegation authority. Necessary sections or user-named documents may be read without
+another permission request; report unavailable references rather than guessing.
+
+Main owns this check even when Coordinator is not invoked: at completion or resume compare actual
+changes, external-plan state, adoption links and standard impact, including new policy additions that
+do not conflict with an existing rule. Classify addition/change/deletion/reasoned no_change/unresolved.
+Author preserves minimum current functional/policy/constraint meaning with detailed references and
+updates affected Work/Progress/navigation. Recover interrupted reflection before claiming closure.
+External DONE, review-clean or implementation completion is evidence, not Keystone closure. Return
+unresolved meaning and missing reflection to Main; keep affected acceptance pending. No automatic
+external-skill selection, broad corpus scan, new status store or global hook follows from this contract.
+
+## Work State Document Root
+
+When Work State verification is required, run this package's
+`scripts/work_state_runtime.py --root ROOT --document-root DOCS`, where DOCS is the already resolved
+repository-relative document root (including a configured non-default root). The CLI default is
+`00_docs`; it does not resolve project configuration for the caller. Check recovered initialization,
+source count and the expected Round/Work/Step as well as `status`. An empty or mismatched projection
+cannot verify known existing work. Report that gap and keep affected acceptance pending; do not
+rewrite source paths to a virtual `00_docs` tree or substitute a manual success claim.
 
 ## Workflow
 

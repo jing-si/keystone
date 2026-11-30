@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-10-13", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
 key:
   id: key.standard.skill.clarify
   refs:
@@ -598,3 +598,21 @@ Clarify 기준은 다음 방법으로 검증한다.
    때만 한 high-impact question을 만든다. Coverage debt만으로 scope 확대를 묻지 않는다.
 4. 검증 요구를 기록하는 decision/edit plan은 `requires_verification_of`를 사용하고 실제 evidence를
    얻기 전 `verifies`로 승격하지 않는다.
+
+<!-- key: id=key.standard.skill.clarify.connected-standards refs=key.standard.project.std-keystone-065 key.standard.project.std-keystone-067 -->
+## 연결 기준의 충돌과 독립 편입 질답
+
+관련 PR을 현재 작업에 반영할지와 외부 조문 원문을 편집할지는 서로 다른 결정이다. 각각
+필요한 시점에 한 번 묻고 같은 작업·조문·버전에 대한 답은 재사용한다. 어느 기준서에 둘지
+동등한 후보가 남으면 두 범위와 기존 참조를 보여주고 작업자가 원문 소유처를 선택한다.
+
+1. 공통·프로젝트 또는 여러 프로젝트 기준의 실제 의미 충돌과 Git 병합 충돌은 해결 전에
+   사용자에게 한 번에 한 가지씩 질문한다. 저장 위치·연결 순서·공통 우선이라는 이유로
+   질문 없이 어느 원문을 고칠지 확정하지 않는다.
+2. 공통 수정과 프로젝트 한정 예외를 구별해 묻고, 필요한 공통 연결을 거절하고 조문을 가져오기로
+   하면 출처를 보존하는 독립 프로젝트 기준 편입으로 Author에 넘긴다. 연결된 공통의 예외와
+   자동 동기화하지 않는 편입본을 같은 의미로 기록하지 않는다.
+3. 기존 그룹·질문별 기록·명확한 답변 재확인 금지·save/readback 후 재개 규칙을 재사용한다.
+   이미 결정한 질문을 반복하지 않는다. 질문 답변은 원격 권한 확대나 기준 전체 수정 승인이 아니다.
+4. 검증: 공통 수정, 프로젝트 예외, 복수 프로젝트 조정, 연결 거절 후 독립 편입과 Git 충돌에서
+   질문 선행·답변별 수정 범위·실제 원문 부재의 보류를 확인한다.

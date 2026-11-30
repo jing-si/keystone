@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
 key:
   id: key.standard.skill.coordinator
   refs:
@@ -906,7 +906,6 @@ Coordinator는 다음 상황에서 중단하거나 main/user 결정(6)을 요청
     보고한 뒤 Author/Main에게 Goal 축소, sibling child 분리 또는 별도 parent Round를 통한
     작업서 개편을 요청한다.
 
-<!-- key: id=key.standard.skill.coordinator.verification refs=key.role.coordinator key.topic.verification key.topic.acceptance key.standard.subagent -->
 <!-- key: id=key.standard.skill.coordinator.dependency-sequencing refs=key.role.coordinator key.topic.work-sequence key.topic.work-execution -->
 ## Dependency sequencing
 
@@ -918,6 +917,7 @@ Coordinator는 다음 상황에서 중단하거나 main/user 결정(6)을 요청
    Main/user decision, Author repair 또는 Linker evidence의 next action으로 연결한다.
 4. Coordinator는 dependency 판정만으로 progress를 `blocked`로 바꾸거나 work를 수용하지 않는다.
 
+<!-- key: id=key.standard.skill.coordinator.verification refs=key.role.coordinator key.topic.verification key.topic.acceptance key.standard.subagent -->
 ## Verification
 
 Coordinator 기준은 다음 방법으로 검증한다.
@@ -1007,3 +1007,26 @@ Coordinator 기준은 다음 방법으로 검증한다.
 
 [관리 흐름·연결 점검](../../key-standard-management-review.md)의 역할·시점·상태 반영 계약을 따른다.
 기존 질답 기록·사용자 결정·읽기 전용 경계는 유지한다.
+
+<!-- key: id=key.standard.skill.coordinator.connected-standards refs=key.standard.project.std-keystone-065 key.standard.project.std-keystone-066 key.standard.project.std-keystone-067 -->
+## 다중 저장소 실행 문맥과 Git 협업
+
+코드 수정 전 관련 Git 변경과 열린 PR을 각각 확인한다. 후보가 있으면 적용 여부와 작업 방식을
+작업자가 선택한 뒤 진행한다. Main 직접 수정도 같은 절차를 적용한다.
+
+- Step 시작·재개와 코드 수정 직전에 STD-KEYSTONE-066의 기준 확인을 적용한다. Context Pack에는
+  필요한 원천의 소유 저장소·로컬 경로·적용 버전·관련 변경 및 미확인 범위를 담고 전문을 복제하지
+  않는다. worker 또는 Main 직접 실행에서 관련 기준이 바뀌면 종전 문맥으로 수정하지 않는다.
+- 실행 worktree와 외부 기준 clone을 구분한다. 외부 문서를 `key.worktree.path`로 우회 연결하거나
+  외부 works/state를 현재 진행 상태로 합치지 않는다. Coordinator 허락은 Git 원격 위임을 대신하지 않는다.
+- 작업 단위로 승인된 저장소·branch·범위의 원격 작업만 실행한다. 호스트 승인·필수 리뷰/check를
+  지키며 의미/Git 충돌은 먼저 질문한다. 원격 head 변경 후 관련 차이를 검토·검증한다.
+- 여러 저장소가 부분 성공하면 성공을 보존하고 나머지를 재개한다. 보고서에는 각 결과와 전체
+  미완료 상태를 구분하며 자동 rollback·중복 병합을 하지 않는다. 인증 도구의 선택·보안 저장소
+  검증은 STD-KEYSTONE-067을 따른다.
+- 검증은 Coordinator 경로와 Main 직접 경로의 동일 확인 조건, 작업 한정 오프라인 허용,
+  충돌 선질문, 원격 정책 준수와 부분 성공 재개를 포함한다.
+
+외부 기준서 생성·연결·가져오기·원격 제출은 `keystone-connect`의 생명주기 계약
+(STD-KEYSTONE-068)을 사용한다. 원래 작업·승인 범위·재개 지점을 보존하고 완료 후 복귀하며,
+사용자에게 별도 스킬 호출을 반복 요구하지 않는다. 기존 내용 작성·수락 책임은 유지한다.

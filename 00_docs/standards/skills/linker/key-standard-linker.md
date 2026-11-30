@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
 key:
   id: key.standard.skill.linker
   refs:
@@ -670,7 +670,6 @@ Linker는 다음 상황에서 중단하거나 main/user 결정(6)을 요청한�
 
 Graph metadata나 relation의 단순 부재는 stop condition이 아니다.
 
-<!-- key: id=key.standard.skill.linker.verification refs=key.role.linker key.topic.verification key.topic.artifact-graph -->
 <!-- key: id=key.standard.skill.linker.dependency-interpretation refs=key.role.linker key.topic.artifact-graph key.topic.work-sequence -->
 ## Dependency interpretation
 
@@ -690,6 +689,7 @@ Graph metadata나 relation의 단순 부재는 stop condition이 아니다.
 5. Dependency 판정을 work status mutation, automatic assignment/cancellation/acceptance로 바꾸지 않는다.
 6. Graph evidence가 부족하면 `unknown`/`unresolvable`과 필요한 Author/Main handoff를 보고한다.
 
+<!-- key: id=key.standard.skill.linker.verification refs=key.role.linker key.topic.verification key.topic.artifact-graph -->
 ## Verification
 
 Linker 기준은 다음 방법으로 검증한다.
@@ -801,3 +801,21 @@ Cache fallback은 확인된 bounded source set 안에서 수행하며 자동 ful
 
 [관리 흐름·연결 점검](../../key-standard-management-review.md)의 역할·시점·상태 반영 계약을 따른다.
 기존 질답 기록·사용자 결정·읽기 전용 경계는 유지한다.
+
+<!-- key: id=key.standard.skill.linker.connected-standards refs=key.standard.artifact.graph.connected-repositories key.standard.project.std-keystone-066 -->
+## 연결 저장소의 제한적 변경 해석
+
+범위 인덱스에서 원문과 참조를 찾아 하위 연결 경로와 소유 저장소를 구분한다. 삭제·범위 축소
+전에는 확인된 사용처와 미확인 범위를 함께 보고한다. Round 연결 점검에서 범위 중복·순환·낡은
+참조를 검사하고, 수정 직전에는 해당 조문과 바뀐 연결 경로에 검토를 한정한다.
+
+- 등록된 기준서의 저장소 identity와 문서 ID를 함께 사용하고 실제 로컬 locator를 반환한다.
+  같은 ID를 가진 다른 저장소를 합치지 않으며 모호한 참조는 unresolved로 보고한다.
+- 승인된 실행 경로가 제공한 Git 변경 목록·revision과 현재 로컬 source digest를 구분한다.
+  Linker는 원격 fetch/pull·인증·병합을 수행하지 않고 source 해석을 담당한다.
+- 현재 작업의 기준·연결 문맥과 변경 경로의 교차 범위만 읽되 새 문서·이동·삭제·참조 변경·
+  미커밋 변경을 놓치지 않는다. 관련성 unknown은 필요한 bounded 추가 확인으로 처리한다.
+- 등록한 외부 기준서는 상위 Git ignore 여부와 별개로 탐색한다. 외부 works/state는 현재
+  실행 상태 복구에 넣지 않는다. 기존 targeted discovery와 root/symlink 경계를 재사용한다.
+- 검증은 저장소별 동일 ID, local/remote/applied version 구분, 관계 변경에 따른 invalidation,
+  변경 없음의 본문 재읽기 방지와 부분 coverage 보고를 포함한다.

@@ -94,6 +94,20 @@ def generate(*, check: bool) -> int:
                      for directory in PACKAGE_DIRECTORIES)
     outputs += tuple((directory / "work_dependency_policy.py", DEPENDENCY.read_bytes())
                      for directory in (REPOSITORY_ROOT / "scripts",) + PACKAGE_DIRECTORIES)
+    connection_directories = PACKAGE_DIRECTORIES + (
+        REPOSITORY_ROOT / "skills/keystone-connect/scripts",
+    )
+    for name in ("standards_runtime.py", "github_workflow.py"):
+        body = (REPOSITORY_ROOT / "scripts" / name).read_bytes()
+        identity = b"key.runtime." + name[:-3].replace("_", "-").encode()
+        for directory in connection_directories:
+            package = directory.parent.name.removeprefix("keystone-").encode()
+            packaged = body.replace(b"id=" + identity + b" ",
+                                    b"id=" + identity + b".package." + package + b" ", 1)
+            outputs += ((directory / name, packaged),)
+    connected = (REPOSITORY_ROOT / "skills/keystone-init/references/connected-standards.md").read_bytes()
+    outputs += tuple((directory.parent / "references/connected-standards.md", connected)
+                     for directory in connection_directories)
     body = (REPOSITORY_ROOT / "skills/keystone-init/references/work-structure-and-review-mode.ko.md").read_bytes()
     workflow = (REPOSITORY_ROOT / "skills/keystone-coordinator/references/management-review.md").read_bytes()
     outputs += tuple(output for directory in PACKAGE_DIRECTORIES for output in (

@@ -19,6 +19,27 @@ With an explicit definition list, a missing target is work_gate_step_invalid. Th
 full-text semantic parsing, corpus annotation, status changes, or acceptance. Follow the management
 review workflow for source-snapshot boundaries and input expansion to required counterpart documents.
 
+## Connected Standards
+
+For a broken clause link or a known move, use the shared reference's bounded `--links` check.
+At move resume and closure verify the supplied base commits for the owner and known consumers
+with `--bases`. Keep working-tree and published results distinct.
+
+Use scoped index entries to locate a clause's owner and incoming local references. For a removal or
+scope reduction, report known consumers and the limits of the observed graph. During scoped Round
+reviews check moved clauses, duplicate normative text, stale pointers and cycles. At edit time check
+only the changed clause, its owner and affected edges. Repository-qualified paths such as `a/b`
+name the declared connection chain. Shared origins across sibling chains can be valid.
+
+For explicit external-standard setup, registered `.keystone/standards.json` bundles, or work using
+those bundles, read `references/connected-standards.md`. Use its package-local inspection and
+freshness helpers; preserve repository-qualified owner identities and the current repository's
+works/state. Internal/external storage never determines authority. At Step start/resume and before
+edits, verify applicable standard changes without rereading the corpus; offline permission lasts
+only for the current task. Actual standard/Git conflicts require a user answer before resolution.
+Reader and Linker remain read-only; remote operations belong to the approved Main/execution path.
+The shared reference also defines browser/OS-store authentication and task-scoped GitHub commands.
+
 ## Purpose
 
 Interpret the canonical Artifact Graph reconstructed from current repository source. Provide bounded
@@ -86,6 +107,16 @@ workspace, or unreadable, scan source directly without asking for additional fol
 
 Document and artifact lifecycle domains remain separate. Typed relations are semantic candidates, not
 automatic permission to edit every reachable node.
+
+## Work State Document Root
+
+When Work State verification is required, run this package's
+`scripts/work_state_runtime.py --root ROOT --document-root DOCS`, where DOCS is the already resolved
+repository-relative document root (including a configured non-default root). The CLI default is
+`00_docs`; it does not resolve project configuration for the caller. Check recovered initialization,
+source count and the expected Round/Work/Step as well as `status`. An empty or mismatched projection
+cannot verify known existing work. Report that gap and keep affected acceptance pending; do not
+rewrite source paths to a virtual `00_docs` tree or substitute a manual success claim.
 
 ## Core Workflow
 

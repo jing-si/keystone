@@ -19,6 +19,38 @@ review Step, or full review at the top-level sprint termination. Record local St
 Main accepts review results; Author records them and updates only processed occurrences via the state
 API. Retain R027's question-by-question recording and selective-read boundaries.
 
+## Connected Standards
+
+Use `keystone-connect` for approved external-standard creation, connection, synchronization and
+publication. Preserve the original task and resume after the handoff; do not require user reinvocation.
+Its lifecycle contract owns transport; existing package-local helpers remain compatible entrypoints.
+
+For explicit external-standard setup, registered `.keystone/standards.json` bundles, or work using
+those bundles, read `references/connected-standards.md`. Use its package-local inspection and
+freshness helpers; preserve repository-qualified owner identities and the current repository's
+works/state. Internal/external storage never determines authority. At Step start/resume and before
+edits, verify applicable standard changes without rereading the corpus; offline permission lasts
+only for the current task. Actual standard/Git conflicts require a user answer before resolution.
+Reader and Linker remain read-only; remote operations belong to the approved Main/execution path.
+The shared reference also defines browser/OS-store authentication and task-scoped GitHub commands.
+
+## Standard ownership and scope
+
+Start from the consuming project's internal top standard and scope index. Ask the owner of a new
+standard whether it covers the whole scope or a named boundary. Examples include disciplines
+(development/marketing/planning), modules (accounting/inventory/purchasing), or functions
+(search/checkout/refunds). A scope may use another boundary. Follow references to the
+existing owner clause before adding or revising a rule. A cross-cutting rule has one normative
+text; add a local reference from another relevant scope only where needed for discovery. If two
+owners fit equally, let the worker choose. If none fits, offer an existing scope change or a new
+standard. Update the affected root/index pointers with the chosen scope.
+When scope changes, check old references, moves and duplicate wording, keeping stable clause IDs.
+Before editing an external original, show the clause, reason, known affected consumers and unknown
+coverage. Obtain the worker's choice of upstream edit or local treatment before touching that clone;
+reuse an explicit choice for this edit. For a local exception identify the common clause and project.
+A PR-impact decision authorizes only the selected course for the current work. For repeated mounts
+of the same GitHub repository, base branch and clause, select one working copy and one upstream PR.
+
 ## Purpose
 
 Create and revise human-readable Keystone source documents within the user's request and accepted
@@ -91,6 +123,39 @@ Use only the context needed for the edit:
 
 A Work Order, Change Set, routing payload, external evidence directory, or finalization manifest is not
 a prerequisite for a small explicit document edit.
+
+## External Plan Adoption and Reflection
+
+When Main adopts an external plan for execution, within approved document-edit scope link it from
+the existing Keystone work order before implementation. Preserve the goal, scope, completion criteria,
+relationship to the work, results, current adoption/progress status and external path/relevant sections. Do not
+copy detailed Tasks into a second checklist or create a new Work merely to hold a link. If writing is
+not authorized or no work order exists, report that gap to Main rather than inventing a Round or
+pretending adoption is saved.
+
+Keep minimum CURRENT functional, policy and constraint meaning in Keystone standards, with references
+for external detail. A future proposal or a newer external document is not current accepted behavior. Return unresolved
+policy conflicts or scope increases to Main/User. Classify actual meaning impact
+as addition, change, deletion, reasoned `no_change`, or unresolved; examine new meaning independently
+of conflicts. A link alone cannot replace the current meaning needed to recover the project.
+
+At completion or resume, Main checks adoption links, actual implementation, external-plan status,
+standard impact and unfinished reflection whether execution was direct or Coordinator-assisted.
+Author updates only affected standards, Work/Progress and necessary navigation within approved scope.
+An external DONE report does not establish Keystone completion or acceptance. Recover interrupted
+reflection from existing sources; report inaccessible references or unresolved policy and withhold
+closure of the affected scope until resolved. No full external-plan conversion, forced duplication,
+automatic delegation, or new status store is required. Main retains result acceptance.
+
+## Work State Document Root
+
+When Work State verification is required, run this package's
+`scripts/work_state_runtime.py --root ROOT --document-root DOCS`, where DOCS is the already resolved
+repository-relative document root (including a configured non-default root). The CLI default is
+`00_docs`; it does not resolve project configuration for the caller. Check recovered initialization,
+source count and the expected Round/Work/Step as well as `status`. An empty or mismatched projection
+cannot verify known existing work. Report that gap and keep affected acceptance pending; do not
+rewrite source paths to a virtual `00_docs` tree or substitute a manual success claim.
 
 ## Workflow
 

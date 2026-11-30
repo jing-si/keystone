@@ -53,6 +53,18 @@ def _plan_steps(text: str, round_ref: str):
     return tuple(dict.fromkeys(result))
 
 
+def _planned_steps(text, key, round_ref):
+    headings = _plan_steps(text, round_ref)
+    defined = key.get("defined_steps")
+    if defined is not None:
+        if (not isinstance(defined, list) or any(not isinstance(step, str)
+                or not state.STEP.fullmatch(step) for step in defined)
+                or len(set(defined)) != len(defined)):
+            raise state.StateError("state_plan_invalid", "Invalid key.defined_steps.")
+        headings = tuple(dict.fromkeys(headings + tuple(round_ref + "/" + step for step in defined)))
+    return headings
+
+
 def execution_projection(root: Path, document_root: str,
                          parse_frontmatter: Callable) -> Dict[str, Any]:
     """Read open plans and referenced history only; return gates and per-Work selection."""
@@ -98,9 +110,18 @@ def execution_projection(root: Path, document_root: str,
             entry["kind"] == "step" and entry["parent"] == item["ref"] for entry in initial["items"]))
         if item["kind"] == "round" and not any(
                 entry["kind"] == "work" and entry["parent"] == item["ref"] for entry in initial["items"]):
-            _text, round_metadata = capture(item["order_path"])
-            direct_round = direct_round or (round_metadata.get("doc_type") == "work_order"
-                and "defined_steps" in _mapping(round_metadata.get("key", {}), "key"))
+            text, round_metadata = capture(item["order_path"])
+            round_key = _mapping(round_metadata.get("key", {}), "key")
+            if not direct_round and round_metadata.get("doc_type") == "work_order" \
+                    and "defined_steps" in round_key:
+                # Closed Steps retain their actual owner. A shared order does not
+                # turn a Work's parent Round into that Work after closure.
+                histories = [state.events(captured[item["order_path"]], ref)
+                             for ref in _planned_steps(text, round_key, item["ref"])]
+                has_work_owned_steps = any(
+                    history and history[-1].get("result", {}).get("parent")
+                    not in {None, item["ref"]} for history in histories)
+                direct_round = not has_work_owned_steps
         if item["kind"] != "work" and not direct_round:
             continue
         text, metadata = capture(item["order_path"])
@@ -113,14 +134,7 @@ def execution_projection(root: Path, document_root: str,
         plans[identity] = item
         targets[identity] = policy.DependencyTargetState(item["execution"], item["approval"])
         round_ref = item["ref"].split("/")[0]
-        headings = _plan_steps(text, round_ref)
-        defined = key.get("defined_steps")
-        if defined is not None:
-            if (not isinstance(defined, list) or any(not isinstance(step, str)
-                    or not state.STEP.fullmatch(step) for step in defined)
-                    or len(set(defined)) != len(defined)):
-                raise state.StateError("state_plan_invalid", "Invalid key.defined_steps.")
-            headings = tuple(dict.fromkeys(headings + tuple(round_ref + "/" + step for step in defined)))
+        headings = _planned_steps(text, key, round_ref)
         refs = {entry["ref"] for entry in initial["items"] if entry["parent"] == item["ref"]}
         refs.update(headings)
         for ref in headings:

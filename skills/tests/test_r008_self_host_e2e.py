@@ -64,6 +64,7 @@ class R008SelfHostE2ETest(unittest.TestCase):
 
         owner_ids = {item["id"] for item in repository["owners"]}
         expected_runtime = {
+            "key.runtime.project-guidance",
             "key.code.linker.metadata-parser",
             "key.code.linker.context-readiness",
             "key.code.linker.source-views",
@@ -72,6 +73,7 @@ class R008SelfHostE2ETest(unittest.TestCase):
             "key.code.reader.keystone-session-title",
         }
         expected_tests = {
+            "key.test.project-guidance",
             "key.test.linker.metadata-parser-contract",
             "key.test.linker.source-views",
             "key.test.reader.linker-readiness-contract",
@@ -99,6 +101,14 @@ class R008SelfHostE2ETest(unittest.TestCase):
         }
         self.assertEqual(
             {
+                ("key.test.project-guidance", "key.runtime.project-guidance"),
+                ("key.test.connected-standards", "key.runtime.connected-standards"),
+                ("key.test.connected-standards", "key.runtime.connected-links"),
+                ("key.test.connected-standards", "key.runtime.standards-runtime"),
+                ("key.test.connected-standards", "key.runtime.github-workflow"),
+                ("key.test.connected-standards-integration", "key.runtime.connected-standards"),
+                ("key.test.connected-standards-integration", "key.runtime.standards-runtime"),
+                ("key.test.connected-standards-integration", "key.runtime.github-workflow"),
                 ("key.test.linker.metadata-parser-contract",
                  "key.code.linker.metadata-parser"),
                 ("key.test.reader.linker-readiness-contract",

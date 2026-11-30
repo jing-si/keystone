@@ -25,6 +25,7 @@ SKILL_NAMES = (
     "keystone-linker",
     "keystone-coordinator",
     "keystone-ideas",
+    "keystone-connect",
 )
 
 
@@ -189,7 +190,7 @@ def _compileall_check(root: Path) -> CommandResult:
                 str(root / "scripts"), quiet=1, force=True,
                 legacy=False, optimize=0, workers=1,
             )
-            for package in ("keystone-author", "keystone-coordinator", "keystone-linker", "keystone-ideas"):
+            for package in ("keystone-author", "keystone-coordinator", "keystone-linker", "keystone-ideas", "keystone-connect"):
                 ok = compileall.compile_dir(
                     str(root / "skills" / package / "scripts"), quiet=1,
                     force=True, legacy=False, optimize=0, workers=1,

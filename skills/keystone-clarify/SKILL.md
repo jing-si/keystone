@@ -333,3 +333,17 @@ Check that Clarify:
 13. Preserves IDs, causal links and finalized answers across withdrawal, replacement, derived questions
     and changes of mind; confirmation is an update to the same entry.
 14. Reads relevant records only when needed and never infers source acceptance from a log entry.
+
+## Connected Standard Conflicts
+
+Before code edits, the worker decides the impact and disposition of a changed standard or candidate
+open PR. Separately obtain the worker's choice before editing an external original, including when
+narrowing/removing a rule whose full consumer set is unknown. State known effects and unknowns.
+Use the existing one-question flow for equally plausible clause owners or conflicting scopes.
+
+Before resolving a common/project rule conflict, competing project rules, or Git merge conflict,
+ask the user one focused question using the existing recording/resume flow. Storage location and
+connection order never decide precedence. Under the consumer's internal top standard, common rules have higher authority than project-specific subordinate rules. The worker chooses
+whether to edit the common source or record a project-only exception. If the user declines a needed
+common connection and chooses to import the clause, preserve its provenance and hand Author an
+independent project rule, not an exception or future sync target. Never infer missing clause text.

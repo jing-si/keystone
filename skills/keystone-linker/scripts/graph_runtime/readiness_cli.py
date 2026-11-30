@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .readiness import context_readiness
 from .source_views import source_views_wire
+from .index_model import ReadinessResult
 
 
 def _parser():
@@ -56,7 +57,7 @@ def _diagnostic(item):
     return value
 
 
-def _response(readiness):
+def readiness_response(readiness: ReadinessResult) -> dict:
     result = readiness.result
     freshness = result.freshness
     diagnostics = [_diagnostic(item) for item in result.diagnostics + readiness.diagnostics]
@@ -133,6 +134,10 @@ def _response(readiness):
         payload["discovery"]["search_roots"] = list(readiness.discovery.search_roots)
         payload["complete"] = readiness.discovery.complete
     return payload
+
+
+# Compatibility for existing callers; new adapters use the public serializer.
+_response = readiness_response
 
 
 def main():

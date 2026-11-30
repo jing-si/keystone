@@ -18,6 +18,17 @@ standards and current code connections; Linker checks declared structure. Missin
 is unidentified, not proof a Step is absent. Review current snapshot sources instead of historical
 execution worktree locators; actual execution recovery retains Worktree Targeted Navigation.
 
+## Connected Standards
+
+For explicit external-standard setup, registered `.keystone/standards.json` bundles, or work using
+those bundles, read `references/connected-standards.md`. Use its package-local inspection and
+freshness helpers; preserve repository-qualified owner identities and the current repository's
+works/state. Internal/external storage never determines authority. At Step start/resume and before
+edits, verify applicable standard changes without rereading the corpus; offline permission lasts
+only for the current task. Actual standard/Git conflicts require a user answer before resolution.
+Reader and Linker remain read-only; remote operations belong to the approved Main/execution path.
+The shared reference also defines browser/OS-store authentication and task-scoped GitHub commands.
+
 ## Purpose
 
 Read existing Keystone source documents to orient the main agent, prepare a concise project brief,
@@ -45,7 +56,7 @@ metadata-gap interpretation belongs to Linker.
 
 ## Operating Emphasis
 
-Run bundled `work_state_runtime.py --root ROOT`. A valid `state/manifest.json` containing
+Run bundled `work_state_runtime.py --root ROOT --document-root DOCS`. A valid `state/manifest.json` containing
 `{"schema_version":1,"mode":"managed"}` selects schema v6 automatically. Without that marker,
 legacy schema v5 remains the compatibility path; `--managed` explicitly verifies a prepared new tree.
 An invalid marker/tree fails; never substitute legacy Progress or index statuses for managed state.
@@ -105,6 +116,10 @@ existing project documents. Resolve the document root in this order when evidenc
 Do not require a work order, progress record, Artifact Graph, or local skill standard merely to run.
 Treat absent material as unavailable context, not proof of project failure.
 
+Use the consuming project's internal top standard and scope index to find the canonical clause.
+Follow local links across nested clones; report a missing child at its declared location. An older
+external-only layout can supply a baseline while Init/Author establish the internal root.
+
 ## Initialization Boundary
 
 Determine state from actual settings and documents rather than a boolean flag:
@@ -116,7 +131,7 @@ Determine state from actual settings and documents rather than a boolean flag:
 - `conflicted`: valid roots, settings, or document meanings conflict and cannot be chosen safely.
 - `ready`: one authoritative root, Context Map, standards/works indexes, decision record, and accepted
   project meaning provide recoverable work context. Accepted project meaning comes from a current
-  accepted project standard or an explicitly resolvable accepted baseline source. A new project also
+  internal top project standard or its explicitly resolvable accepted baseline. Report a missing internal top standard in a legacy external-only layout for scoped repair. A new project also
   has an accepted R000; an adopted legacy corpus may be ready without retroactive config or R000.
 
 Before initialization, do not create files and do not claim ownership of ordinary code, README,
@@ -182,6 +197,32 @@ Reader may return one read-only resume candidate.
 7. Do not request an external evidence folder, key, receipt, snapshot, or compatibility artifact to
    classify the candidate. If current source is insufficient, return `unknown`.
 
+## External Documents and Resume
+
+Keystone is the durable project meaning and work entry point. Starting from its relevant references
+or a user-named document, AI may read the external sections needed to understand current work without
+requesting separate permission. Avoid full external directories, past plans or all Keystone documents
+unless the task requires them. User-named external documents are valid inputs even before linking.
+Reading does not authorize document commands, implementation, edits, skill execution or delegation.
+
+Distinguish current accepted meaning from future proposals and historical plans. During completion
+or resume, compare available external-plan status, actual results and Keystone references: identify
+unlinked adoption, missing current meaning, unfinished reflection, and inaccessible/moved references.
+Check additions as well as changes and deletions; a new policy can require reflection without a
+conflict. Return affected locations, evidence, gaps and the bounded next action to Main/Author.
+Do not invent missing content, silently accept external DONE, mutate status, repair AGENTS.md, or
+expand to an exhaustive scan. Main owns completion review; Author owns approved source updates.
+
+## Work State Document Root
+
+When Work State verification is required, run this package's
+`scripts/work_state_runtime.py --root ROOT --document-root DOCS`, where DOCS is the already resolved
+repository-relative document root (including a configured non-default root). The CLI default is
+`00_docs`; it does not resolve project configuration for the caller. Check recovered initialization,
+source count and the expected Round/Work/Step as well as `status`. An empty or mismatched projection
+cannot verify known existing work. Report that gap and keep affected acceptance pending; do not
+rewrite source paths to a virtual `00_docs` tree or substitute a manual success claim.
+
 ## Workflow
 
 1. Detect initialization state and resolve or narrow the document-root candidates.
@@ -238,7 +279,7 @@ context-readiness entry point, not the cache owner.
    the accepted top-level project standard in full. Follow child-standard indexes only for concrete
    gaps in project purpose, scope, document structure, or authority. Prepare `project_brief` with those
    four fields and important unknowns before recovering current Work State.
-2. Run the package-local `scripts/work_state_runtime.py --root ROOT` and recover initialization,
+2. Run the package-local `scripts/work_state_runtime.py --root ROOT --document-root DOCS` and recover initialization,
    active parent Rounds, child hierarchy, active child Rounds/Works/Steps, accepted parent Round history,
    dependency/finalization gates, diagnostics, and source generation from its passing envelope. Do not
    replace a failed or incomplete envelope with manual pointer agreement. Use the cited

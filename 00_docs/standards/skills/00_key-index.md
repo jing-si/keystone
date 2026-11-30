@@ -42,6 +42,9 @@ key:
 7. `ideas/00_key-index.md`
    - `keystone-ideas`의 가벼운 노트 CRUD, 단계적 검색과 공통 표 출력 계약을 정의한다.
 
+8. `connect/00_key-index.md`
+   - 외부 기준서 저장소의 생성·연결·동기화·제출·병합과 재개 계약을 정의한다.
+
 <!-- key: id=key.standard.skills.index.planned-skill-standards refs=key.topic.skill-contract key.doc.standard -->
 ## 계획된 스킬별 기준서
 

@@ -363,6 +363,97 @@ def write_sources(root, sources):
 
 
 class WorkStateRuntimeTest(unittest.TestCase):
+    def test_custom_root_recovers_state_with_real_paths_and_history(self):
+        for document_root in ("docs/project", "docs/works/project"):
+            with self.subTest(root=document_root), tempfile.TemporaryDirectory() as directory:
+                sources = {path.replace("00_docs/", document_root + "/", 1): raw
+                           for path, raw in base_sources().items()}
+                write_sources(Path(directory), sources)
+                result = RUNTIME.evaluate_repository(Path(directory), document_root)
+                self.assertEqual("pass", result["status"])
+                self.assertEqual("initialized", result["state"]["initialization"])
+                self.assertEqual(["R010/S04"], result["state"]["active_steps"])
+                self.assertEqual(len(sources), result["generation"]["source_count"])
+                self.assertTrue(result["state"]["active_works"][0]["path"].startswith(
+                    document_root + "/"))
+                self.assertEqual("valid", result["state"]["historical_acceptance"]["status"])
+                self.assertNotIn("00_docs/", json.dumps(result))
+
+    def test_custom_root_child_state_and_cli_preserve_physical_locations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = {path.replace("00_docs/", "docs/project/", 1): raw
+                       for path, raw in hierarchical_sources().items()}
+            write_sources(root, sources)
+            process = subprocess.run(
+                [sys.executable, "-B", str(CANONICAL), "--root", str(root),
+                 "--document-root", "docs/project"], capture_output=True, text=True)
+            result = json.loads(process.stdout)
+            self.assertEqual(0, process.returncode, result)
+            self.assertEqual(["R010-a/S01"], result["state"]["active_steps"])
+            self.assertTrue(all(item["path"].startswith("docs/project/")
+                                for item in result["state"]["round_hierarchy"]))
+            self.assertNotIn("00_docs/", process.stdout)
+
+    def test_custom_root_malformed_source_reports_actual_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sources = {path.replace("00_docs/", "docs/project/", 1): raw
+                       for path, raw in base_sources().items()}
+            bad_path = "docs/project/works/r010-active/runtime/key-progress.md"
+            sources[bad_path] = b"\xff invalid UTF-8 source"
+            write_sources(Path(directory), sources)
+            result = RUNTIME.evaluate_repository(Path(directory), "docs/project")
+            self.assertEqual("fail", result["status"])
+            self.assertTrue(any(item.get("path") == bad_path for item in result["diagnostics"]))
+            self.assertNotIn("00_docs/", json.dumps(result))
+
+    def test_custom_root_gate_and_event_diagnostics_keep_physical_paths(self):
+        sources = base_sources()
+        sources["00_docs/works/r009-history/accepted/key-work-accepted.md"] = frontmatter("""
+doc_type: work_order
+key: {id: key.work.accepted.order}
+""")
+        order_path = "00_docs/works/r010-active/runtime/key-work-runtime.md"
+        sources[order_path] = frontmatter("""
+doc_type: work_order
+key:
+  id: key.work.runtime.order
+  defined_steps: [S04]
+  relations:
+    depends_on: [key.work.accepted.order]
+work_gates:
+  - dependency: key.work.accepted.order
+    applies_to: {steps: [S04], work_completion: true}
+    condition: {work_status: complete, approval_state: accepted}
+    optional: false
+""")
+        sources = {path.replace("00_docs/", "docs/project/", 1): raw
+                   for path, raw in sources.items()}
+        result = RUNTIME.derive_work_state(sources, document_root="docs/project")
+        self.assertEqual("pass", result["status"], result["diagnostics"])
+        gate = result["state"]["dependency_evaluations"][0]
+        self.assertEqual("satisfied", gate["result"])
+        self.assertEqual(order_path.replace("00_docs/", "docs/project/"), gate["source_path"])
+        events_path = "docs/project/works/key-acceptance-events.json"
+        sources[events_path] = b'{"schema_version": 99}'
+        result = RUNTIME.derive_work_state(sources, document_root="docs/project")
+        findings = result["state"]["historical_acceptance"]["diagnostics"]
+        self.assertTrue(any(item.get("path") == events_path for item in findings))
+        self.assertNotIn("00_docs/", json.dumps(result))
+
+    def test_custom_root_excludes_other_corpora_and_rejects_invalid_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = {path.replace("00_docs/", "docs/project/", 1): raw
+                       for path, raw in base_sources().items()}
+            write_sources(root, sources)
+            write_sources(root, hierarchical_sources())
+            result = RUNTIME.evaluate_repository(root, "docs/project")
+            self.assertEqual(["R010/S04"], result["state"]["active_steps"])
+            for invalid in ("", ".", "../other", "/absolute"):
+                with self.subTest(root=invalid), self.assertRaises(RUNTIME.WorkStateError):
+                    RUNTIME.evaluate_repository(root, invalid)
+
     def codes(self, result):
         return {item["code"] for item in result["diagnostics"]}
 

@@ -4,7 +4,7 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-08-06"
+  accepted_at: "2026-11-18"
   accepted_by: main
 key:
   id: key.standard.bootstrap
@@ -112,6 +112,10 @@ Keystone은 Lite, Standard, Graph, Orchestrated 같은 도입 profile을 두지 
 Artifact Graph relation, Linker report, Coordinator 문서나 worker report의 부재만으로
 `partial` 또는 `conflicted`가 되지 않는다.
 
+프로젝트 진입 안내의 파일 적용·실제 호스트 로딩은 foundation 상태와 별도로 보고한다.
+기존 ready 프로젝트의 AGENTS.md 안내 부재만으로 재초기화하지 않는다. 명시적 안내 적용·갱신은
+Init configure 쓰기 범위에서 처리하며 기존 원천 문서를 일괄 복구하지 않는다.
+
 <!-- key: id=key.standard.bootstrap.document-root refs=key.topic.initialization key.topic.document-system -->
 ## Document root 결정
 
@@ -137,7 +141,8 @@ Artifact Graph relation, Linker report, Coordinator 문서나 worker report의 �
 1. R000의 목표는 프로젝트 기준서를 만들고 이후 작업을 문서에서 복구할 수 있게 하는 것이다.
 2. 기본 S01 이름은 `Establish Project Standards`다. `R000`의 `000`은 기준서가 아직 없는
    foundation round를 뜻하며 step 번호는 다른 round와 같이 `S01`부터 시작한다.
-3. Init은 고정된 R000 scaffold와 작업서 template까지만 만든다.
+3. Init은 고정된 R000 scaffold와 작업서 template, Init 기준이 정한 프로젝트 AGENTS.md의
+   Keystone 진입 안내 구역만 만든다. 사용자 지침을 보존하고 프로젝트 의미는 작성하지 않는다.
 4. 프로젝트 의미를 담은 `standards/01_key-project-standard.md`는 Author가 만든다.
 5. 이미 내용이 있는 프로젝트에서는 Main이 보통의 repository 조사 능력으로 code, README,
    설정과 구조를 읽고 확인한 사실을 Author input으로 제공한다.
@@ -281,3 +286,18 @@ project context를 복구하는 것은 Init이 아니라 Reader context readines
    Reader/Linker는 source 직접 탐색으로 fail-soft fallback한다.
 4. Owner/ref index와 typed graph projection은 source에서 재생성 가능하고 repository 밖에 있으며
    초기화 scaffold나 소비 프로젝트의 권위 문서가 아니다.
+
+<!-- key: id=key.standard.bootstrap.connected-standards refs=key.standard.project.std-keystone-065 -->
+## 연결된 기준서와 초기화 준비 상태
+
+- document root는 현재 작업의 로컬 탐색 root로 유지한다. 그 아래 등록한 외부 기준서의 독립
+  Git 소유권은 복수 document root 충돌과 구분한다. standards index·Context Map에서 실제
+  로컬 진입점을 안내하며 여러 프로젝트 기준을 명시적으로 연결할 수 있다.
+- 새 프로젝트는 수락된 내부 최상위 기준서 하나에서 하위 기준서로 연결한다. 기존 외부 전용
+  구성은 이전 수락 근거를 보존하고 Author가 내부 최상위 문서를 마련한다. 복수 기준은 합의한 적용 역할과
+  범위로 해석하며 실제 충돌은 질문한다. pending 기준의 accepted baseline 규칙은 그대로 적용한다.
+- 미복제·미접근 원천은 준비된 것으로 보고하지 않는다. 최초 연결은 Init의 승인된 준비 절차로
+  넘긴다. 기존 로컬 원문이 있고 원격만 확인 불가하면 foundation 상태와 현재 작업의 동기화
+  판단을 분리하며 STD-KEYSTONE-066의 현재 작업 한정 질문을 적용한다.
+- 현재 저장소의 works/state만 복구한다. 기준서 연결은 legacy/managed 상태 이전이나 외부 작업
+  기록 병합을 허용하지 않는다. 내부 전용 프로젝트의 기존 초기화 경로는 유지한다.

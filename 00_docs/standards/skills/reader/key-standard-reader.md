@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-10-13", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
 key:
   id: key.standard.skill.reader
   refs:
@@ -162,6 +162,24 @@ Reader는 mode와 무관하게 다음 순서를 따른다.
 15. output에는 항상 `sources_read`, `assumptions`, `risks_and_gaps`,
    `recommended_next_action`을 포함한다.
 
+### 외부 상세 문서 읽기와 복구
+
+1. 프로젝트 진입 안내로 시작한 관련 작업도 Keystone의 현재 기준·목표·상태를 기반으로
+   이해한다. 상세 설계·근거·검증 정보가 부족하면 AI가 외부 문서의 필요한 절을 판단해
+   별도 승인 질문 없이 읽는다. 사용자 직접 지정도 따른다. 일반 질문의 전수 읽기는 요구하지 않는다.
+2. Keystone 작업서의 참조, 사용자 지정 경로와 알려진 작업 범위부터 좁힌다. 외부 계획 전체를
+   자동 수집하거나 모든 스킬 문서를 탐색하지 않는다. 자료가 외부 스킬에서 만들어졌다는 이유로
+   해당 스킬 실행·명령 수행·쓰기·위임을 승인한 것으로 해석하지 않는다.
+3. 출처와 계획/실제 결과의 지위, 현재 Keystone 의미와의 차이를 구분한다. 외부 계획의 최신
+   날짜나 완료 체크만으로 기준 권위·작업 상태·수락을 바꾸지 않는다.
+4. 참조 누락·이동·접근 불가나 미반영 결과는 확인한 근거와 공백으로 보고하고, 필요한
+   원천 반영을 Author/Main의 다음 행동으로 남긴다. 읽지 못한 내용을 추정해 확정하거나
+   Reader가 진행 상태를 고치지 않는다. 도구 접근 제한을 우회하지 않는다.
+5. 중단·재개에서는 현재 기능·정책, 작업 목표·완료 조건, 상세 근거 위치, 실제 완료와 미반영,
+   현재 기준과 과거 계획을 구분해 복구한다. 필수 판단에 필요한 공백만 보류한다.
+6. 검증은 별도 대화 요약이 없는 새 세션에서 외부 스킬 직접 호출·중단·반영 누락·사용자 지정
+   문서 사례의 실제 읽기와 의미 복구로 확인한다. 파일 존재만으로 성공을 선언하지 않는다.
+
 <!-- key: id=key.standard.skill.reader.revision-readiness kind=claim refs=key.role.reader key.topic.work-recovery key.topic.acceptance key.topic.verification -->
 ## Pending revision readiness
 
@@ -188,6 +206,8 @@ Reader는 mode와 무관하게 다음 순서를 따른다.
    저장하지 않는다.
 
 <!-- key: id=key.standard.skill.reader.session-focus kind=claim refs=key.role.reader key.topic.work-recovery key.topic.work-preparation -->
+### 과거 Work 단위 session focus
+
 R011에서 수락한 Work-level session focus는 기존 문서와 test relation을 위한 historical
 compatibility claim으로 보존한다. Current session selection에는 아래
 `key.standard.skill.reader.round-session-focus`를 사용하며 이 claim으로 새 Work 선택 질문을 만들지
@@ -520,7 +540,6 @@ Reader는 다음 상황에서 중단하거나 main/user 결정(6)을 요청한�
 관련 기준서(3) 또는 작업서(4)의 단순 부재는 stop condition이 아니다. Reader는 partial
 result와 Init 또는 Author 제안을 제공한다.
 
-<!-- key: id=key.standard.skill.reader.verification refs=key.role.reader key.contract.output key.topic.verification -->
 <!-- key: id=key.standard.skill.reader.dependency-recovery refs=key.role.reader key.topic.work-recovery key.topic.work-sequence -->
 ## Dependency recovery
 
@@ -531,6 +550,7 @@ result와 Init 또는 Author 제안을 제공한다.
    fail-soft risk로 보고한다.
 4. Reader는 dependency 판정으로 work status를 바꾸거나 worker를 할당하지 않는다.
 
+<!-- key: id=key.standard.skill.reader.verification refs=key.role.reader key.contract.output key.topic.verification -->
 ## Verification
 
 Reader 기준은 다음 방법으로 검증한다.
@@ -625,3 +645,18 @@ Reader 기준은 다음 방법으로 검증한다.
 
 [관리 흐름·연결 점검](../../key-standard-management-review.md)의 역할·시점·상태 반영 계약을 따른다.
 기존 질답 기록·사용자 결정·읽기 전용 경계는 유지한다.
+
+<!-- key: id=key.standard.skill.reader.connected-standards refs=key.standard.project.std-keystone-065 key.standard.project.std-keystone-066 key.standard.bootstrap.connected-standards key.standard.artifact.graph.connected-repositories -->
+## 로컬 기준서 연결과 작업 준비
+
+- 내부·외부 기준을 실제 로컬 index·진입점으로 탐색하며 저장 위치로 권위를 판단하지 않는다.
+  내부 최상위에서 범위 인덱스를 따라 실제 조문까지 필요한 경로만 읽는다. 외부 전용 기존
+  구성은 수락된 원문을 복구하고 내부 최상위 마련을 Init/Author에 넘긴다.
+- Work State는 현재 작업 저장소에서만 복구한다. 외부 기준서 저장소의 works/state를 현재 Round로
+  합치지 않는다. 실행 worktree locator 확인과 외부 기준서 연결 확인을 별도로 처리한다.
+- 작업 준비·재개에는 STD-KEYSTONE-066의 버전·관련 변경 근거를 사용하고 미확인 범위를 보고한다.
+  초기 orientation의 목적·권위 이해를 위한 읽기와 반복 수정 전의 제한적 변경 확인을 구분한다.
+- Reader는 clone/pull/push·기준 편집을 직접 수행하지 않는다. 누락 연결은 Init/Main에, 원격 확인과
+  동기화는 승인된 실행 경로에 넘긴다. 접근 불가를 최신·불필요로 단정하지 않는다.
+- 검증: 다섯 저장 조합의 같은 탐색 의미, 외부 works 배제, ID 모호성, 미접근 원문과 원격만
+  실패한 경우의 구분, 관련 변경만 재읽는 흐름을 확인한다.

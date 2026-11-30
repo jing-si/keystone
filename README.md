@@ -3,7 +3,7 @@
 Keystone is a document-mediated control plane for keeping human intent,
 standards, work recovery, artifact links, and bounded agent execution aligned.
 
-Human-readable source documents are the authority:
+Human-readable source documents define project meaning:
 
 ```text
 project foundation -> standards and work orders -> artifact graph -> implementation
@@ -13,17 +13,19 @@ Keystone separates long-lived project meaning from task execution details:
 
 - 기준서 define reusable policies, architecture, terminology, authority, and
   verification expectations.
-- 작업서 and progress records make interrupted work recoverable from documents.
+- 작업서 preserve goals, scope, plans, and work history. Current execution state comes
+  from the project's selected state backend: managed state or legacy progress records.
 - The Artifact Graph connects documents to code, config, schema, API, and test
   artifacts without making every missing relation a blocker.
 
 ## Skills
 
-Keystone consists of seven independent, cooperating Codex skills:
+Keystone consists of eight independent, cooperating Codex skills:
 
 | Skill | Responsibility |
 |---|---|
-| `keystone-init` | Inspect, initialize, or safely repair the minimum Keystone foundation and R000 work recovery scaffold. |
+| `keystone-init` | Inspect, initialize, or safely repair the minimum Keystone foundation and R000 scaffold; configure an explicitly requested optional integration. |
+| `keystone-connect` | Create/connect external standards repositories, check and bring updates, and submit changes through GitHub policy. |
 | `keystone-author` | Create and revise project standards, work orders, progress records, decisions, indexes, and Change Sets. |
 | `keystone-reader` | Read existing Keystone documents, recover active work, and prepare a focused context brief. |
 | `keystone-ideas` | Keep lightweight idea notes; search and manage them with a consistent ID, title, reason, and recording-date table. |
@@ -38,14 +40,14 @@ specifications for Keystone itself.
 
 ## Local Installation
 
-Install or refresh all seven skills from this checkout:
+Install or refresh all eight skills from this checkout:
 
 ```bash
 bash ./reinstall-local-keystone-skills.sh
 ```
 
 The script installs into `${CODEX_HOME}/skills` when `CODEX_HOME` is set and
-otherwise uses `~/.codex/skills`. It validates all seven packages in a temporary
+otherwise uses `~/.codex/skills`. It validates all eight packages in a temporary
 staging directory before replacing the same-named Keystone skill directories,
 keeps replaced packages under `.keystone-backups`, records the source revision
 and package version from [`VERSION`](VERSION) in `.keystone-install.json`, and
@@ -59,6 +61,17 @@ CODEX_HOME=/path/to/codex-home bash ./reinstall-local-keystone-skills.sh
 ```
 
 Restart Codex after installation so the updated skill definitions are loaded.
+
+When developing shared runtime or review-guidance sources in this repository,
+regenerate their package copies before reinstalling:
+
+```bash
+python3 scripts/generate_work_state_runtimes.py
+python3 scripts/generate_work_state_runtimes.py --check
+bash ./reinstall-local-keystone-skills.sh
+```
+
+The installer checks generated-file parity; it does not regenerate stale copies.
 
 ## Release Verification
 
@@ -109,6 +122,87 @@ empty project, Init and Author use only explicit user input and verified facts;
 Clarify is used when project purpose, policy, terminology, or authority requires
 an actual user decision.
 
+For an initialized project, start with read-only orientation or explicitly request execution:
+
+```text
+$keystone-reader Show the current Rounds and recover the next executable Step.
+$keystone-coordinator Proceed with the selected Round within its approved scope.
+```
+
+Reader does not create or execute work. Creating a Round or accepting its plan does
+not by itself authorize implementation; request execution explicitly, either with
+creation or afterward.
+
+## Work Structure and Review Timing
+
+Round and Step are the basic work units. Work and Task are optional:
+
+```text
+Round — one goal; creation is decided by the user
+  Work — optional grouping of tasks within the goal
+    Step — required execution stage; AI drafts it and the user can adjust it
+      Task — optional execution detail managed by AI
+```
+
+A simple Round can contain Steps directly. A user may also create child Rounds
+for separately bounded work; child Rounds are not nested further. AI may propose
+that split and may create Works within an existing Round after explaining why and
+what they cover. Each unit does not require its own file.
+
+Durable implementation starts with standards alignment and ends with verification
+that the standards, implementation, and work results agree. Existing standards may
+remain unchanged when they already express the intended behavior. A material
+change in requirements calls for renewed alignment before affected implementation
+continues.
+
+At initialization, or the first relevant Round creation/closure when no mode is
+configured, Keystone explains the structure and asks for a review mode:
+
+| Mode | Review timing |
+|---|---|
+| General (`일반형`) | Check each Round's scope at closure; offer a full connection review after every five accumulated Round closures, including child Rounds. |
+| Sprint (`스프린트형`) | Check child Round scopes and plan a full connection review at the top-level sprint's end. |
+
+These checks examine whether work changes are reflected in standards and whether
+documents connect correctly to code and other artifacts. Application behavior
+tests remain a separate verification responsibility. Ordinary Reader orientation
+does not repeat the mode question or trigger a review.
+
+The full explanation appears as an ordinary assistant message. A selection UI,
+when used, contains only a short question and the two mode choices. The mode can
+be changed later by explicit choice.
+
+A full review uses a committed snapshot in a separate review worktree, then
+integrates findings into the current sources. Completion clears only the reviewed
+closure occurrences; newer closures remain pending. Declining a review preserves
+the pending list. When a review is deferred for named Rounds, reminders wait for
+those Rounds to close and then resume at each Round closure until review completes.
+
+## Current State and Work History
+
+Keystone supports an explicitly adopted managed backend alongside the legacy
+document-based backend. Installing updated skills does not migrate a project.
+
+| Backend | Current-state authority | Work history |
+|---|---|---|
+| Managed | One `{document_root}/state/current.json` file, grouping Round/Work/Step entries by execution state | Dated creation, update, closure, and reopening events in the owning Work Order |
+| Legacy | Existing owning Progress and Round documents | Existing work and progress records |
+
+Managed mode is selected by `{document_root}/state/manifest.json` containing
+`{"schema_version":1,"mode":"managed"}` after an explicit adoption. Creating a
+directory or updating skills alone does not select it. Invalid managed state is
+reported as an error rather than silently replaced with legacy status.
+
+Execution, approval, and finalization are separate. Completed work remains listed
+until it is explicitly closed; closure removes it from current state while keeping
+its Work Order history. Task details are not separate managed-state entries.
+Review mode and pending review lists share the same current-state file.
+
+Routine state listing reads current state; execution recovery additionally reads
+the relevant plans and exact dependencies. Historical work is loaded only as
+needed. Existing projects retain their legacy behavior until migration is
+explicitly authorized and completed.
+
 ## Bootstrap Document Model
 
 Init creates only the bounded foundation scaffold and does not invent or approve
@@ -142,12 +236,14 @@ reserved for the exceptional Project Foundation round before standards exist.
 
 ## Operating Boundaries
 
-- Source documents remain authoritative; internal handoff payloads are hidden
+- Source documents own project meaning, and the selected backend owns current work state;
+  internal handoff payloads are hidden
   unless they are needed for audit, debugging, or verification.
-- Stable source-owned IDs and refs provide the default lookup path. Reader starts
-  with docs-only context readiness; Linker reconstructs repository artifact
-  context from current source when semantic traversal needs it. A disposable
-  cache is optional and never a permission prerequisite.
+- Stable source-owned IDs and refs provide the default lookup path. Routine discovery
+  starts from known sources and follows selected relations within explicit budgets.
+  Linker reconstructs artifact context when needed; full audits are reserved for
+  requested audits, release verification, or scope conflicts. A disposable cache is
+  optional and never a permission prerequisite.
 - Freshness covers worktree identity, the sorted discovery path set, and raw file
   bytes. Cache loss, staleness, corruption, or contention falls back to source
   discovery and never makes the cache authoritative.
@@ -159,15 +255,15 @@ reserved for the exceptional Project Foundation round before standards exist.
 - Without an external coding skill, Coordinator may execute bounded repository work directly. With an
   external skill, that worker owns implementation while Coordinator owns context provisioning and
   Keystone closure supervision through Linker and Author.
-- Keystone does not force a worktree, workspace, concurrency, or delegation
+- Ordinary implementation does not require a fixed worktree, concurrency, or delegation
   strategy. The user, host, or injected worker contract chooses the execution
-  environment.
+  environment. Full connection reviews use the snapshot worktree described above.
 - Missing optional cache or historical trust material produces a source-backed partial/structural
   result, not an external-folder permission request. It never becomes a fake authority pass.
 
 ## Repository Status and Sources
 
-The authoritative current round and acceptance state remain in the source documents so README status
+The authoritative current work and acceptance state remain in the selected backend, so README status
 does not become a competing authority. Runtime packages include lean current closure plus read-only
 historical compatibility adapters and Artifact Graph synchronization contracts; consult these sources
 for current status:
@@ -176,9 +272,9 @@ for current status:
 - [`00_docs/standards/01_key-project-standard.md`](00_docs/standards/01_key-project-standard.md)
 - [`00_docs/standards/bootstrap/key-standard-bootstrap.md`](00_docs/standards/bootstrap/key-standard-bootstrap.md)
 - [`00_docs/works/00_key-index.md`](00_docs/works/00_key-index.md)
-- [`00_docs/works/r008-skill-graph-traceability/00_key-index.md`](00_docs/works/r008-skill-graph-traceability/00_key-index.md)
-- [`00_docs/works/r009-coordinator-keystone-closure/00_key-index.md`](00_docs/works/r009-coordinator-keystone-closure/00_key-index.md)
-- [`00_docs/works/r010-production-control-plane-hardening/00_key-index.md`](00_docs/works/r010-production-control-plane-hardening/00_key-index.md)
+- [`00_docs/standards/key-standard-managed-work-state.md`](00_docs/standards/key-standard-managed-work-state.md)
+- [`00_docs/standards/key-standard-management-review.md`](00_docs/standards/key-standard-management-review.md)
+- [`skills/keystone-init/references/work-structure-and-review-mode.ko.md`](skills/keystone-init/references/work-structure-and-review-mode.ko.md)
 
 The older `work-package-doc-architect` and `subagent-work-coordinator` projects
 remain historical prototype references, not runtime dependencies.

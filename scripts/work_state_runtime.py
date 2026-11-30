@@ -90,6 +90,7 @@ class SourceRecord:
     frontmatter: Mapping[str, Any]
     json_value: Optional[Any] = None
     source_error: Optional[str] = None
+    document_root: str = "00_docs"
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,7 @@ def policy_digest() -> str:
             "acceptance_ref", "manifest_digest", "envelope_digest",
             "author_runner_status",
         ],
+        "document_root_matching": "root-relative-classification-physical-source-paths-v1",
         "schema_v6_finalization_digest": "binding-neutral-canonical-json-v1",
     }
     return _digest_bytes(canonical_json_bytes(policy))
@@ -360,13 +362,15 @@ def _strict_json(raw: bytes, path: str) -> Any:
         raise WorkStateError("invalid JSON in %s: %s" % (path, error)) from error
 
 
-def _round_from_path(path: str) -> Optional[str]:
-    identity = _round_identity_from_path(path)
+def _round_from_path(path: str, document_root: str = "00_docs") -> Optional[str]:
+    identity = _round_identity_from_path(path, document_root)
     return identity[1] if identity is not None else None
 
 
-def _round_identity_from_path(path: str) -> Optional[Tuple[str, str]]:
-    parts = PurePosixPath(path).parts
+def _round_identity_from_path(
+    path: str, document_root: str = "00_docs",
+) -> Optional[Tuple[str, str]]:
+    parts = PurePosixPath(_classification_path(path, document_root)).parts
     try:
         index = parts.index("works")
     except ValueError:
@@ -398,7 +402,24 @@ def _parent_round_ref(round_ref: str) -> Optional[str]:
     return None
 
 
-def _source_kind(path: str) -> Optional[str]:
+def _document_root(document_root: str) -> str:
+    declared = PurePosixPath(document_root)
+    if declared.is_absolute() or not declared.parts or ".." in declared.parts:
+        raise WorkStateError("document_root must be repository-relative")
+    return declared.as_posix()
+
+
+def _classification_path(path: str, document_root: str) -> str:
+    """Use the existing layout grammar only for classification, never for output paths."""
+    try:
+        relative = PurePosixPath(path).relative_to(document_root)
+    except ValueError:
+        return ""
+    return (PurePosixPath("00_docs") / relative).as_posix()
+
+
+def _source_kind(path: str, document_root: str = "00_docs") -> Optional[str]:
+    path = _classification_path(path, document_root)
     if path == "00_docs/works/00_key-index.md":
         return "root_index"
     if path == "00_docs/key-context-map.md":
@@ -432,18 +453,20 @@ def _source_kind(path: str) -> Optional[str]:
 
 def _records_from_sources(
     sources: Mapping[str, bytes], diagnostics: List[Dict[str, str]],
+    document_root: str = "00_docs",
 ) -> Tuple[SourceRecord, ...]:
     records: List[SourceRecord] = []
     for path in sorted(sources):
         raw = sources[path]
-        if _ROUND_DEPTH_OVERFLOW.match(path):
+        layout_path = _classification_path(path, document_root)
+        if _ROUND_DEPTH_OVERFLOW.match(layout_path):
             diagnostics.append(_diagnostic(
                 "work_state_round_depth_invalid",
                 "Round nesting cannot exceed one parent and one child level.",
                 path,
             ))
             continue
-        if _INVALID_CHILD_ROUND_INDEX.fullmatch(path):
+        if _INVALID_CHILD_ROUND_INDEX.fullmatch(layout_path):
             try:
                 invalid_shape_frontmatter = parse_frontmatter(raw.decode("utf-8"))
             except (UnicodeError, WorkStateError):
@@ -456,7 +479,7 @@ def _records_from_sources(
                     path,
                 ))
                 continue
-        kind = _source_kind(path)
+        kind = _source_kind(path, document_root)
         if kind is None:
             continue
         source_error: Optional[str] = None
@@ -491,7 +514,7 @@ def _records_from_sources(
             digest_bytes = canonical_json_bytes(normalized)
         records.append(SourceRecord(
             path, raw, _digest_bytes(digest_bytes), kind, frontmatter, json_value,
-            source_error,
+            source_error, document_root,
         ))
     return tuple(records)
 
@@ -619,7 +642,7 @@ def _historical_projection(records: Sequence[SourceRecord], through_round: str) 
     rounds: List[Dict[str, Any]] = []
     steps: List[Dict[str, Any]] = []
     for record in records:
-        round_ref = _round_from_path(record.path)
+        round_ref = _round_from_path(record.path, record.document_root)
         if round_ref is None or int(round_ref[1:]) > boundary:
             continue
         if record.kind == "round_index":
@@ -646,11 +669,13 @@ def _historical_projection(records: Sequence[SourceRecord], through_round: str) 
 
 
 def historical_projection_digest(
-    sources: Mapping[str, bytes], through_round: str = "R009",
+    sources: Mapping[str, bytes], through_round: str = "R009", *,
+    document_root: str = "00_docs",
 ) -> str:
     """Digest the accepted-history semantic projection through one Round."""
     diagnostics: List[Dict[str, str]] = []
-    records = _records_from_sources(sources, diagnostics)
+    document_root = _document_root(document_root)
+    records = _records_from_sources(sources, diagnostics, document_root)
     if diagnostics:
         raise WorkStateError(diagnostics[0]["message"])
     return _digest_bytes(canonical_json_bytes(
@@ -659,7 +684,8 @@ def historical_projection_digest(
 
 
 def validate_acceptance_event_chain(
-    raw_events: Any, historical_digest: str,
+    raw_events: Any, historical_digest: str, *,
+    source_path: str = ACCEPTANCE_EVENT_PATH,
 ) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, str]]]:
     """Validate the forward-only accepted-Round chain and return its head."""
     diagnostics: List[Dict[str, str]] = []
@@ -667,14 +693,14 @@ def validate_acceptance_event_chain(
         return None, [_diagnostic(
             "acceptance_event_source_invalid",
             "acceptance event source must be a schema-version 1 object.",
-            ACCEPTANCE_EVENT_PATH,
+            source_path,
         )]
     events = raw_events.get("events")
     if not isinstance(events, list) or not events:
         return None, [_diagnostic(
             "acceptance_event_chain_missing",
             "acceptance event source requires at least the R009 migration genesis.",
-            ACCEPTANCE_EVENT_PATH,
+            source_path,
         )]
     required = {
         "id", "sequence", "previous_event_ref", "round_ref", "accepted_steps",
@@ -684,7 +710,7 @@ def validate_acceptance_event_chain(
     by_sequence: Dict[int, Mapping[str, Any]] = {}
     children: Dict[Optional[str], List[str]] = {}
     for index, event in enumerate(events):
-        path = "%s#events[%d]" % (ACCEPTANCE_EVENT_PATH, index)
+        path = "%s#events[%d]" % (source_path, index)
         if not isinstance(event, Mapping) or set(event) != required:
             diagnostics.append(_diagnostic(
                 "acceptance_event_schema_invalid",
@@ -746,7 +772,7 @@ def validate_acceptance_event_chain(
         diagnostics.append(_diagnostic(
             "acceptance_event_genesis_invalid",
             "Genesis must bind the R009 migration boundary and historical projection digest.",
-            ACCEPTANCE_EVENT_PATH,
+            source_path,
         ))
     if children.get(None) != [genesis.get("id")]:
         diagnostics.append(_diagnostic(
@@ -1020,15 +1046,15 @@ def derive_work_state(
     sources: Mapping[str, bytes], *, complete: bool = True,
     discovery_diagnostics: Sequence[Mapping[str, str]] = (),
     prerequisite_closures: Any = None,
+    document_root: str = "00_docs",
 ) -> Dict[str, Any]:
     """Derive the canonical work-state envelope from captured source bytes."""
     diagnostics = [dict(item) for item in discovery_diagnostics]
-    records = _records_from_sources(sources, diagnostics)
+    document_root = _document_root(document_root)
+    records = _records_from_sources(sources, diagnostics, document_root)
     root_index = next((item for item in records if item.kind == "root_index"), None)
     context_map = next((item for item in records if item.kind == "context_map"), None)
-    if root_index is None and context_map is None and not any(
-        item.path.startswith("00_docs/") for item in records
-    ):
+    if root_index is None and context_map is None and not records:
         initialization = "uninitialized"
     elif root_index is None or context_map is None:
         initialization = "partial"
@@ -1050,7 +1076,7 @@ def derive_work_state(
     for record in records:
         if record.kind not in {"round_index", "child_round_index"}:
             continue
-        identity = _round_identity_from_path(record.path)
+        identity = _round_identity_from_path(record.path, record.document_root)
         if identity is None:
             diagnostics.append(_diagnostic(
                 "work_state_round_identity_invalid",
@@ -1179,7 +1205,7 @@ def derive_work_state(
         directory = str(PurePosixPath(record.path).parent)
         effective_state = effective_work_states[directory]
         status = effective_state.work_status
-        identity = _round_identity_from_path(record.path)
+        identity = _round_identity_from_path(record.path, record.document_root)
         if identity is None:
             diagnostics.append(_diagnostic(
                 "work_state_round_identity_invalid",
@@ -1418,11 +1444,11 @@ def derive_work_state(
             event_findings.append(_diagnostic(
                 "acceptance_event_source_invalid",
                 event_record.source_error,
-                ACCEPTANCE_EVENT_PATH,
+                event_record.path,
             ))
         else:
             event_head, event_findings = validate_acceptance_event_chain(
-                event_record.json_value, historical_digest
+                event_record.json_value, historical_digest, source_path=event_record.path
             )
     latest_accepted = event_head.get("round_ref") if event_head is not None else None
     progress_by_step = {
@@ -1471,7 +1497,7 @@ def derive_work_state(
         pointer_sources.append(context_map)
     pointer_sources.extend(
         record for record in rounds.values()
-        if _round_from_path(record.path) in active_rounds
+        if _round_from_path(record.path, record.document_root) in active_rounds
     )
     pointer_sources.extend(record for record in all_work_records if record.path.rsplit("/", 1)[0] in active_work_directories)
     claims = [claim for claim in (_pointer_claim(item) for item in pointer_sources) if claim]
@@ -1613,9 +1639,7 @@ def _safe_relative(path: Path, root: Path) -> Optional[str]:
 def _discover_sources(root: Path, document_root: str) -> Tuple[Dict[str, bytes], bool, List[Dict[str, str]]]:
     diagnostics: List[Dict[str, str]] = []
     repository = root.resolve()
-    declared = PurePosixPath(document_root)
-    if declared.is_absolute() or not declared.parts or ".." in declared.parts:
-        raise WorkStateError("document_root must be repository-relative")
+    declared = PurePosixPath(_document_root(document_root))
     docs = repository.joinpath(*declared.parts)
     if not docs.exists():
         return {}, True, diagnostics
@@ -1634,7 +1658,7 @@ def _discover_sources(root: Path, document_root: str) -> Tuple[Dict[str, bytes],
         try:
             for candidate in works.rglob("*"):
                 relative = _safe_relative(candidate, repository)
-                if relative is not None and _source_kind(relative) is not None:
+                if relative is not None and _source_kind(relative, document_root) is not None:
                     paths.append(candidate)
         except OSError as error:
             diagnostics.append(_diagnostic(
@@ -1680,6 +1704,7 @@ def evaluate_repository(
     managed: bool = False,
 ) -> Dict[str, Any]:
     """Discover repository sources and return one canonical work-state envelope."""
+    document_root = _document_root(document_root)
     marker = Path(repository_root) / document_root / "state/manifest.json"
     if managed or marker.exists() or marker.is_symlink():
         module_path = Path(__file__).with_name("managed_work_integration.py")
@@ -1701,7 +1726,7 @@ def evaluate_repository(
     )
     return derive_work_state(
         sources, complete=complete, discovery_diagnostics=diagnostics,
-        prerequisite_closures=prerequisite_closures,
+        prerequisite_closures=prerequisite_closures, document_root=document_root,
     )
 
 

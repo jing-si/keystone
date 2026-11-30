@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
 key:
   id: key.standard.artifact.graph
   refs:
@@ -1048,3 +1048,21 @@ R018의 수락된 탐색 계약은 `../01_key-project-standard.md`의
 「키메타 중심 제한 탐색 (R018)」을 따른다. 이 pending 기준서 전체를 수락된 권위로 승격하지
 않는다. 일반 준비는 명시적 `targeted`, owner 검색은 `lookup`, 전체 검사는 `audit`로 구분한다.
 Cache fallback은 확인된 bounded source set 안에서 수행하며 자동 full scan을 하지 않는다.
+
+<!-- key: id=key.standard.artifact.graph.connected-repositories refs=key.standard.project.std-keystone-065 key.standard.project.std-keystone-066 key.standard.artifact.graph.locator -->
+## 연결 저장소의 identity·locator·revision
+
+1. 등록된 기준서 저장소 식별과 문서 `key.id`를 함께 사용해 owner를 구분한다. 다른 저장소의
+   같은 ID는 동일 owner로 병합하지 않는다. 기존 ID를 일괄 rename하지 않고 모호한 무자격 참조는
+   unresolved로 보고해 명시적인 연결로 해소한다. 구체 wire/schema는 C에서 호환 검증한다.
+2. locator는 해당 소유 저장소와 현재 로컬 파일에 결속한다. 실제 경로가 등록 범위를 벗어나거나
+   원천 remote·역할이 일치하지 않으면 탐색·쓰기를 확장하지 않는다. 상위 Git의 추적 제외는
+   등록한 기준서의 읽기 제외가 아니며, 외부의 works/state는 현재 실행 상태로 수집하지 않는다.
+3. 원격에서 확인한 revision, 로컬 HEAD·미커밋 내용 digest, 작업이 적용한 기준 버전을 구별한다.
+   기존 local freshness digest를 원격 최신 증명으로 사용하지 않는다. source path set과 digest,
+   연결 identity가 달라지면 영향받은 조회를 무효화하고 필요한 source만 재해석한다.
+4. Git 변경 경로를 먼저 얻고 현재 작업의 기준·연결 문맥과 대조하는 제한 탐색을 재사용한다.
+   rename/delete/new/참조 변경과 미커밋 파일도 고려한다. 탐색하지 않은 owner는 unknown이지
+   없음이 아니며 전체 graph pass로 보고하지 않는다.
+5. `key.worktree.path`의 동일 Git common directory 검증은 그대로 유지한다. 외부 기준서는
+   독립 연결이며 실행 worktree locator에 넣어 그 검증을 우회하지 않는다.

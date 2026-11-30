@@ -1019,6 +1019,52 @@ def _markdown_headings(text: str, fenced):
     return tuple(sorted(set(headings)))
 
 
+def markdown_heading_locations(text: str) -> Tuple[Tuple[int, int], ...]:
+    """Visible heading offsets and levels, shared with clause locator verification."""
+    return _markdown_headings(text, _fenced_ranges(text))
+
+
+def markdown_inline_destinations(text: str) -> Iterable[str]:
+    """Yield ordinary inline Markdown links in prose; ignore examples and images."""
+    front = re.match(r"^\ufeff?---\r?\n.*?\r?\n---(?:\r?\n|$)", text, re.DOTALL)
+    excluded = list(_fenced_ranges(text))
+    if front:
+        excluded.append((0, front.end()))
+    excluded.extend(match.span() for match in re.finditer(
+        r"<!--.*?(?:-->|$)|<(?P<tag>pre|code|script|style)\b[^>]*>.*?(?:</(?P=tag)>|$)",
+        text, re.IGNORECASE | re.DOTALL))
+    # Inline code spans may cross a newline within a paragraph. Match delimiter runs of
+    # equal length, so shorter backticks inside an example cannot expose a sample link.
+    for paragraph in re.finditer(r"[^\n]+(?:\n(?![ \t]*\n)[^\n]+)*", text):
+        ticks = list(re.finditer(r"`+", paragraph.group()))
+        following = {}
+        pairs = {}
+        for index in reversed(range(len(ticks))):
+            run = ticks[index]
+            if _in_ranges(paragraph.start() + run.start(), excluded):
+                following.clear()
+                continue
+            length = len(run.group())
+            if length in following:
+                pairs[index] = following[length]
+            following[length] = index
+        index = 0
+        while index < len(ticks):
+            if index in pairs:
+                end = pairs[index]
+                excluded.append((paragraph.start() + ticks[index].start(),
+                                 paragraph.start() + ticks[end].end()))
+                index = end
+            index += 1
+    pattern = (r"(?<![!\\])\[[^\[\]\n]*\]\([ \t]*(?:<([^<>\n]+)>|([^()\s]+))"
+               r'''(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)''')
+    for match in re.finditer(pattern, text):
+        if (_in_ranges(match.start(), excluded) or _inside_inline_code(text, match.start())
+                or _inside_passive_markdown_line(text, match.start())):
+            continue
+        yield match.group(1) or match.group(2)
+
+
 @dataclass(frozen=True)
 class GenericLineCommentAdapter:
     surface: str = "code_anchor"

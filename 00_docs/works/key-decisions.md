@@ -924,3 +924,22 @@ key:
   Round의 Step·상태를 변경하거나 스킬 소스·설치본 적용을 완료한 것으로 간주하지 않는다.
 - 이유: 작업 도중 계획이 바뀌었을 때 기준서 검토가 누락되거나 과거 완료 기록으로 대체되는
   일을 막고, 사용자와 다음 세션의 AI가 변경 이유와 구현 재개 근거를 복구할 수 있게 한다.
+
+<!-- key: id=key.work.decisions.dec-works-037 refs=key.standard.project.std-keystone-006 key.standard.project.std-keystone-050 key.work.r028-a.planning.order key.work.r028-b.standards-alignment.order -->
+## DEC-WORKS-037: Keystone 진입 안내와 외부 상세 문서 병용
+
+- 결정일: 2026-11-18
+- 상태: accepted
+- 결정: Init은 프로젝트 AGENTS.md의 관리 구역에 Keystone 진입·반영·복구 책임을 연결한다.
+  기존 사용자 지침을 보존하고 신규 초기화 및 기존 프로젝트의 명시적 적용·갱신 범위에서
+  처리한다. 파일 적용과 실제 호스트에서의 지침 로딩은 별도로 검증한다.
+- 결정: 현재 의미·목표·범위·완료 조건·결과는 Keystone에 요약하고 외부 스킬의 상세 계획을
+  참조한다. AI가 필요한 외부 자료를 승인 질문 없이 읽거나 사용자 지정을 따를 수 있지만,
+  문서 읽기는 스킬 실행·쓰기·위임 승인과 다르다.
+- 결정: 외부 계획 채택 시 연결하고, 새 의미의 추가까지 기준서 영향을 확인하며, Main이
+  실행 스킬과 무관하게 완료·재개 시 반영을 확인한다. 원천 문서 반영은 Author가 담당한다.
+- 근거: R028-A 작업서의 선택·보완 계약, 질답 기록 G01·G02 및 사용자 B 진행 요청.
+- 적용: Project·Init·Reader·Author·Bootstrap 기준을 정합화한다. Coordinator의 기존 pending
+  문서 전체는 수락하지 않으며 이번 공통 책임은 수락된 Project·Author 계약을 따른다.
+- 한계: 스킬 source 구현·전역 설치·소비 프로젝트 자동 복구는 완료되지 않았다.
+  실제 새 세션·중단·누락 복구 효과는 R028-C·D에서 검증한다.

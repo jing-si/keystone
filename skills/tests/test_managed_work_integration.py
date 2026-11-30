@@ -140,6 +140,57 @@ work_gates:
         self.change("reopen", dict(self.items["R001/first"], execution="planned", approval="pending"))
         self.assertEqual("waiting", self.evaluate()["state"]["dependency_evaluations"][0]["result"])
 
+    def test_shared_order_keeps_closed_work_identity_after_each_close(self):
+        self.write_plan("R001", "first", "  defined_steps: [S01, S02]\n")
+        self.gate('''work_state_targets:
+  key.work.first.order:
+    ref: R001/first
+    order_path: 00_docs/works/r001-first/key-work-first.md
+''')
+        for ref in ("R001/S01", "R001/S02", "R001/first", "R001"):
+            self.complete(ref)
+            self.change("close", self.items[ref], reason="complete")
+            result = self.evaluate()
+            self.assertEqual("pass", result["status"], result["diagnostics"])
+            if ref in {"R001/first", "R001"}:
+                self.assertNotIn("key.work.first.order", result["state"]["work_registry"])
+                self.assertEqual("satisfied",
+                                 result["state"]["dependency_evaluations"][0]["result"])
+                inspected = self.store.inspect("R001/first", self.items[ref]["order_path"])
+                self.assertEqual("closed", inspected["status"])
+                self.assertEqual("complete", inspected["last_event"]["reason"])
+        self.change("reopen", dict(self.items["R001"], execution="planned", approval="pending"))
+        self.change("reopen", dict(self.items["R001/first"],
+                                   execution="planned", approval="pending"))
+        self.assertEqual("waiting", self.evaluate()["state"]["dependency_evaluations"][0]["result"])
+
+    def test_shared_order_without_locator_does_not_use_parent_round_as_target(self):
+        self.write_plan("R001", "first", "  defined_steps: [S01, S02]\n")
+        self.gate()
+        for ref in ("R001/S01", "R001/S02", "R001/first"):
+            self.complete(ref)
+            self.change("close", self.items[ref], reason="complete")
+        result = self.evaluate()
+        self.assertEqual("pass", result["status"], result["diagnostics"])
+        self.assertNotIn("key.work.first.order", result["state"]["work_registry"])
+        self.assertEqual("unresolvable", result["state"]["dependency_evaluations"][0]["result"])
+
+    def test_direct_round_retains_identity_after_last_step_closes(self):
+        path = self.write_plan("R003", "direct", "  defined_steps: [S01, S02]\n")
+        for ref, kind, parent in (("R003", "round", None), ("R003/S01", "step", "R003"),
+                                  ("R003/S02", "step", "R003")):
+            item = dict(ref=ref, kind=kind, parent=parent, order_path=path,
+                        execution="complete", approval="accepted", finalization="complete")
+            self.change("create", item)
+            self.items[ref] = item
+        for ref in ("R003/S01", "R003/S02"):
+            self.change("close", self.items[ref], reason="complete")
+            result = self.evaluate()
+            self.assertEqual("pass", result["status"], result["diagnostics"])
+            self.assertEqual("R003", result["state"]["work_registry"]["key.work.direct.order"]["ref"])
+        self.change("close", self.items["R003"], reason="complete")
+        self.assertEqual("pass", self.evaluate()["status"])
+
     def test_absence_is_unresolvable_and_optional_does_not_block(self):
         self.gate(target="key.work.absent.order", optional=True)
         result = self.evaluate()
@@ -149,6 +200,7 @@ work_gates:
         self.assertEqual("R002/S01", result["state"]["step_execution"][1]["selected_step"])
 
     def test_skipped_closure_cannot_satisfy_gate(self):
+        self.write_plan("R001", "first", "  defined_steps: [S01, S02]\n")
         self.gate('''work_state_targets:
   key.work.first.order: {ref: R001/first, order_path: 00_docs/works/r001-first/key-work-first.md}
 ''')
