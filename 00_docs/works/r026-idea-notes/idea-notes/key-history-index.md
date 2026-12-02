@@ -1,5 +1,5 @@
 ---
-doc_type: work
+doc_type: index
 created_at: "2026-10-12"
 document_lifecycle: active
 approval: {state: accepted, accepted_at: "2026-10-12", accepted_by: main}

@@ -103,10 +103,11 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 | R023 Session Title Work Authoring Gate | `00_docs/works/r023-session-title-work-authoring-gate/00_key-index.md` | accepted | 작업서 생성·수정 착수를 예정 또는 기존 Round ref의 native title로 연결하도록 구현·검증함 |
 | R024 상태 통합 관리 | `00_docs/works/r024-unified-state-management/00_key-index.md` | accepted | 2026-10-13 S05 단일 상태 파일 정정 수락·관리 종료; 설치와 corpus 개편은 후속 |
 | R025 작업 계층 정의 | `00_docs/works/r025-work-hierarchy-definition/00_key-index.md` | accepted | 선택적 Work·Task와 사용자 Round 생성 권한의 정의·기준·사례 검증 완료; runtime 적용은 후속 |
-| R026 아이디어 노트 | `00_docs/works/r026-idea-notes/00_key-index.md` | accepted | 아이디어 노트·공통 표·CRUD 스킬과 제한적 검색을 구현·검증함 |
+| R026 아이디어 노트 | `00_docs/works/r026-idea-notes/00_key-index.md` | accepted | 아이디어 CRUD 및 R026-A 작업서 반영 직후 삭제 확인을 구현·검증함 |
 | R027 질답 기록과 질문 변경 규칙 | `00_docs/works/r027-clarify-question-recording/00_key-index.md` | accepted | 2026-10-13 사용자 수락·클로즈; 질답 기록 계약 완료, 스킬 교체는 전체 작업 후 별도 진행 |
 | R028 외부 AI 스킬 병용 사용성 강화 | `00_docs/works/r028-external-skill-interoperability/00_key-index.md` | accepted | A~D·부모 완료·수락; 병용·상태 복구 수정과 실제 행동 검증 완료 |
-| R029 기준서·코드 저장소 분리 | `00_docs/works/r029-document-code-repository-separation/00_key-index.md` | active / pending | A~C 수락. D 통합 검증과 E Init 상황 검증 진행 중. F 기준서 분리 상황 대기 |
+| R029 기준서·코드 저장소 분리 | `00_docs/works/r029-document-code-repository-separation/00_key-index.md` | accepted | A~F 수락. 실제 토큰 만료·재로그인 안내와 Windows 실기는 미검증으로 종료 |
+| R030 코드 수정 전 작업서 필요 여부 판단 | [Round 색인](works/r030-code-edit-work-orders/00_key-index.md) | accepted | 프로젝트별 작업서 판단 기준을 Init 안내에 반영하고 신규 생성·갱신을 검증했다 |
 | Document Tree Setup | `00_docs/works/r001-bootstrap-keystone/document-tree-setup/00_key-index.md` | accepted | `works/` tree 재정비 |
 | Project Standard | `00_docs/works/r001-bootstrap-keystone/project-standard/00_key-index.md` | accepted | 전체 공통 기준서 |
 | Reader Standard | `00_docs/works/r001-bootstrap-keystone/reader-standard/00_key-index.md` | accepted | `keystone-reader` 기준서 |

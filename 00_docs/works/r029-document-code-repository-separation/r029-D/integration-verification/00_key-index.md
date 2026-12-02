@@ -2,7 +2,7 @@
 doc_type: work
 created_at: "2026-11-16"
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-12-01", accepted_by: main}
 work_id: r029-d-integration-verification
 title: 통합 검증과 종료 점검
 key:

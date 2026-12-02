@@ -43,6 +43,29 @@ class ProjectGuidanceTest(unittest.TestCase):
         self.assertTrue(self.target.read_bytes().startswith(original + b"\n"))
         self.assertEqual(self.apply(), "no_change")
 
+    def test_new_and_preexisting_guidance_include_work_order_decision(self):
+        prefix, suffix = b"# Team rules\n", b"\n# Local policy\n"
+        for existing in (False, True):
+            with self.subTest(existing=existing):
+                if existing:
+                    self.target.write_bytes(prefix + guidance.START + b"\nOld guidance\n"
+                                            + guidance.END + suffix)
+                self.assertEqual(self.apply(), "updated")
+                content = self.target.read_bytes()
+                block = b" ".join(content.split(guidance.START)[1].split(guidance.END)[0].split())
+                for rule in (
+                    b"Before asking to edit code", b"before the first edit",
+                    b"reuse that review", b"finding from a feature check",
+                    b"verify against it", b"no functional impact can proceed without a work order",
+                    b"prepare the work order before editing code", b"propose a new Round",
+                    b"cannot waive a required order",
+                ):
+                    self.assertIn(rule, block)
+                if existing:
+                    self.assertTrue(content.startswith(prefix))
+                    self.assertTrue(content.endswith(suffix))
+                self.assertEqual(self.apply(), "no_change")
+
     def test_replace_preserves_prefix_suffix_exactly(self):
         prefix, suffix = b"# User\r\nKeep this\r\n", b"\r\n# Other\nPreserve me\xff"
         old = guidance.render_guidance("old_docs").rstrip(b"\n")

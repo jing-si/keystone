@@ -2,8 +2,8 @@
 doc_type: work_round
 created_at: "2026-11-16"
 document_lifecycle: active
-approval: {state: pending}
-round_status: active
+approval: {state: accepted, accepted_at: "2026-12-01", accepted_by: main}
+round_status: accepted
 key:
   id: key.work.round.r029-d.index
   refs:
@@ -18,6 +18,6 @@ key:
 - 부모: [R029 기준서·코드 저장소 분리](../00_key-index.md)
 - 작업서: [통합 검증과 종료 점검](integration-verification/key-work-integration-verification.md)
 - 진행 기록: [진행 기록](integration-verification/key-progress.md)
-- Active Steps: [R029-D/S01]
+- Active Steps: []
 
-A 결과에 따라 구체화할 후속 초안이다. 선행 gate 충족과 명시적 실행 요청 뒤 착수한다.
+2026-12-01 Main이 S01의 미검증 제한과 [S02 종료 점검](integration-verification/key-progress-closure-review.md)을 확인하고 R029-D를 수락했다.

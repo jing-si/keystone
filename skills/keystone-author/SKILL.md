@@ -51,6 +51,39 @@ reuse an explicit choice for this edit. For a local exception identify the commo
 A PR-impact decision authorizes only the selected course for the current work. For repeated mounts
 of the same GitHub repository, base branch and clause, select one working copy and one upstream PR.
 
+### Writing standards used by several roles
+
+**Routine updates.** Start a feature addition or change at the clause that explains the affected
+behavior, or in the standard that owns the topic if the behavior is new. If only one role's
+procedure changes, edit that procedure. For example, a renamed admin
+menu needs an update wherever that name guides the operator. Reuse an existing shared clause when
+it still answers the question.
+
+Revise or add a shared clause when another role would otherwise predict the wrong result, or when
+a new feature introduces an outcome several roles need to know. Follow that changed case through
+the procedures or verification guidance that depend on it. Keep implementation steps and completion
+criteria for this change in the Work Order. Choose wording and placement within established ownership.
+Ask the owner about a product outcome that is undecided or conflicts with accepted evidence.
+Routine updates need no per-role checklist or rationale for each untouched document.
+
+**Initial authoring or separation.** When first establishing standards for several roles or splitting
+a combined standard for the first time, use representative questions to shape the collection.
+
+1. Before drafting, choose representative questions the affected roles must answer. Draw on available
+   decisions, support questions, procedures or regression tests. Cover ordinary use and a boundary
+   where the answer changes, especially when one role's action changes what someone else sees.
+2. For each case, write the shared outcome in its owning clause, including who is affected, under
+   what conditions, and what they can observe. Keep implementation, tests and operating steps with
+   the roles that perform them. Link directly to the shared clause where each role uses it. When
+   splitting a standard, use the parent to route readers' questions and keep related conditions and
+   exceptions together in the child. Identify behavior known only from code or tests by version and
+   evidence. A product commitment requires an accepted source or an owner's decision.
+3. Before handoff, follow the same question from each role's document. Check that all paths lead to
+   the same clause and that it supplies enough detail to predict the outcome. For example, if an
+   operator hides a ranking entry, can each reader tell which category lists and detail pages are
+   affected? If the answer exists only in a procedure or test, add the supported outcome to the
+   shared clause and link to it. If sources disagree, identify the condition that needs a decision.
+
 ## Purpose
 
 Create and revise human-readable Keystone source documents within the user's request and accepted
@@ -68,6 +101,15 @@ routine note edits through Author or require initialization, Work State, or grap
 For an explicit request to turn an idea into work, preserve the relevant meaning, title and recording
 date in the Work Order. IDEA numbers can be reused after deletion: they are not stable graph IDs.
 A note or a link to work does not authorize execution or establish completion.
+
+After creating or amending the Work Order, reread the saved text against the source idea, including
+its reason, details and constraints. If it fully captures the idea, immediately show the source
+entry in the `ID | 제목 | 필요했던 이유 | 기록일` table. Below the table, identify the Work Order and
+ask the worker whether to delete that original note. Ask at this point, before implementation.
+Skip the question for a lookup, a link alone, partial adoption, or an unverified write.
+Keep the note on a keep response or no answer. For an explicit yes to this deletion question,
+pass the selected entry and its reviewed contents to Ideas for its existing delete procedure.
+Only the confirmed original is authorized for deletion; changed or reused entries need a fresh choice.
 
 ## Initialization Gate
 

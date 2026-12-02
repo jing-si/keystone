@@ -2,8 +2,8 @@
 doc_type: work_round
 created_at: "2026-11-16"
 document_lifecycle: active
-approval: {state: pending}
-round_status: active
+approval: {state: accepted, accepted_at: "2026-12-01", accepted_by: main}
+round_status: accepted
 child_rounds: [R029-A, R029-B, R029-C, R029-D, R029-E, R029-F]
 key:
   id: key.work.round.r029.index
@@ -52,7 +52,7 @@ key:
 | [R029-A](r029-A/00_key-index.md) | 문제 조사와 계획 구체화 | accepted |
 | [R029-B](r029-B/00_key-index.md) | 기준 정합화 | accepted |
 | [R029-C](r029-C/00_key-index.md) | 구현·적용 | accepted |
-| [R029-D](r029-D/00_key-index.md) | 통합 검증과 종료 점검 | active / pending |
+| [R029-D](r029-D/00_key-index.md) | 통합 검증과 종료 점검 | accepted |
 
 - A에서 조사·아이디어 스케치·방향 결정과 B·C·D 계획 구체화를 수행한다.
 - B·C·D의 최초 계획은 A의 합의를 바탕으로 대상 기준·구현 항목·검증 시나리오를 구체화했다.
@@ -60,7 +60,7 @@ key:
   임시판에서 발견한 문제와 저장소 소스에서 재현할 [다중 저장소 검증](r029-D/integration-verification/key-work-integration-verification.md#다중-저장소-검증)은 D/S01에 기록한다.
 - A → B → C → D를 기본 순서로 준비한다. 후속 Work의 구조화 gate는 직전 Work의
   complete/accepted를 요구한다. Gate 충족 자체는 실행 승인이 아니다.
-- Active Steps: [R029-D/S01, R029-E/S01]
+- Active Steps: []
 
 ## 실사용 검증 기준서
 
@@ -68,8 +68,8 @@ key:
 
 | 하위 Round | 검증 기준서 | 공통 작업서 | 상태 |
 |---|---|---|---|
-| [R029-E](r029-E/00_key-index.md) | [Init 상황](r029-E/key-standard-init.md) | [신규·기존 도입, 복구, 재호출](r029-E/init/key-work-init.md) | 진행 중 |
-| [R029-F](r029-F/00_key-index.md) | [기준서 분리 상황](r029-F/key-standard-standards-separation.md) | [최초 준비, 운영 중 추가·이전](r029-F/standards-separation/key-work-standards-separation.md) | 대기 |
+| [R029-E](r029-E/00_key-index.md) | [Init 상황](r029-E/key-standard-init.md) | [신규·기존 도입, 복구, 재호출](r029-E/init/key-work-init.md) | [검증 완료·수락](r029-E/init/key-progress.md#r029-es02-결과와-인계) |
+| [R029-F](r029-F/00_key-index.md) | [기준서 분리 상황](r029-F/key-standard-standards-separation.md) | [최초 준비, 운영 중 추가·이전](r029-F/standards-separation/key-work-standards-separation.md) | [검증 완료·수락](r029-F/standards-separation/key-progress.md#r029-fs02-결과와-기준-연결-점검) |
 
 2026-11-26. 기존 일곱 사례의 통과 조건을 두 기준서 안에 모았다. 신규 Init에서 확보한 도구 실행 근거와 실제 대화 검증의 재개 지점은 [E 진행 기록](r029-E/init/key-progress.md)에 있다. E의 설정·내부 원문·소비 프로젝트 상태를 F의 출발 자료로 사용한다. 원격 쓰기와 자료 이전은 격리된 시험 저장소에서 검증한다.
 
@@ -79,6 +79,8 @@ key:
 2. A~F 결과가 각각 완료·수락되고 미확인/보류 항목의 처리와 제한이 기록되어 있다.
 3. 최종 기준서 의미, 실제 산출물, 필요한 검증과 작업 기록이 일치한다.
 4. D의 연결 점검이 부모 범위까지 포함하며 Main이 부모 결과를 별도로 검토·수락한다.
+
+2026-12-01 부모 종료 검토. Main은 A의 문제·해법, B의 기준과 C의 구현, D의 통합 검증 및 E·F의 실사용 결과를 위 네 조건과 대조했다. 모든 하위 Round의 수락과 검증 범위를 확인하고 부모 R029를 수락했다. 실제 토큰 만료와 만료 후 로그인 안내, Windows 실기 호환성은 미검증으로 남는다. [S02 점검 근거와 제한](r029-D/integration-verification/key-progress-closure-review.md)
 
 ## 공통 제약과 미확정 사항
 

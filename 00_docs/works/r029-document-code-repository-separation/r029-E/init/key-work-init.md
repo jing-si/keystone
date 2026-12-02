@@ -2,7 +2,7 @@
 doc_type: work_order
 created_at: "2026-11-26"
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-11-30", accepted_by: main}
 key:
   id: key.work.r029-e.init-new.order
   defined_steps: [S01, S02]
@@ -24,7 +24,9 @@ key:
 
 ### R029-E/S01 · Init 실사용 검증
 
-[검증 기준서](../key-standard-init.md)의 네 사례를 차례로 실행한다. 요청, 실제로 주어진 답, 파일 경로와 관찰 결과를 사례별로 같은 진행 기록에 덧붙인다. 앞에서 정한 설정을 다시 묻거나 미커밋 수정이 달라졌다면 원래 값과 함께 기록한다. 현재 재개 지점은 신규 Init의 첫 대화와 재호출 응답 확인이다.
+[검증 기준서](../key-standard-init.md)의 네 사례를 차례로 실행한다. 요청, 실제로 주어진 답, 파일 경로와 관찰 결과를 사례별로 같은 진행 기록에 덧붙인다. 앞에서 정한 설정을 다시 묻거나 미커밋 수정이 달라졌다면 원래 값과 함께 기록한다. 현재 재개 지점은 [진행 기록](key-progress.md)에서 확인한다.
+
+기존 제품 도입은 두 시점에서 확인한다. Init 직후에는 기존 규칙의 위치와 소유 Git, 소비 문서의 링크, 작업 중인 수정을 대조한다. 이어서 도입 결과의 사본에 기존 규칙 하나를 별도 비공개 GitHub 저장소로 분리하도록 명시적으로 요청한다. Connect의 원격 작업, 원문·링크 전환, 새 소비 프로젝트 복제본에서의 복구 결과를 구분해 기록한다.
 
 ### R029-E/S02 · 결과와 기준 연결 점검
 

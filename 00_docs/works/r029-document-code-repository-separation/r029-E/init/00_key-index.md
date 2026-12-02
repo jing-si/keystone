@@ -2,7 +2,7 @@
 doc_type: work
 created_at: "2026-11-26"
 document_lifecycle: active
-approval: {state: pending}
+approval: {state: accepted, accepted_at: "2026-11-30", accepted_by: main}
 work_id: r029-e-init-new
 title: Init 상황
 key:

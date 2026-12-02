@@ -465,6 +465,67 @@ class ConnectedStandardsTest(unittest.TestCase):
         with self.assertRaisesRegex(standards.StandardsError,'external_work_state_excluded'):
             connected.connected_readiness(self.root, {'common':['works/key-work.md']})
 
+    def test_repeated_mounts_compare_requested_clause_before_selecting_an_owner(self):
+        first = self.external_repo()
+        peer = dict(self.external, id='peer', path='00_docs/standards/peer')
+        self.configure([self.external, peer])
+        second = self.root / peer['path']
+        initialize(second)
+        command(second, 'remote', 'add', 'origin', peer['remote'])
+        text = '<!-- key: id=key.rule -->\n## Rule\nOriginal\n\n## Other\nUnrelated\n'
+        path = 'key-standard.md'
+        (first / path).write_text(text)
+        (second / path).write_text(text.replace('key.rule', 'other.rule'))
+        commit(second)
+        request = {'common': [path], 'peer': [path]}
+
+        def lookup(repository=''):
+            view = connected.connected_readiness(self.root, request)
+            return connected.lookup_owner(view, 'key.rule', repository)
+
+        self.assertEqual(lookup()['status'], 'review_required')
+        self.assertEqual(lookup('common')['status'], 'review_required')
+        self.assertEqual(lookup()['replicas'][1]['status'], 'missing')
+        absent = 'key.absent'
+        empty = connected.connected_readiness(self.root, request, owner_id=absent)
+        self.assertEqual(connected.lookup_owner(empty, absent)['status'], 'missing')
+        request_file = self.root / 'sources.json'
+        request_file.write_text(json.dumps(request))
+        cli = [sys.executable, '-B', connected.__file__, '--root', str(self.root),
+               '--request', str(request_file), '--owner', 'key.rule']
+        result = subprocess.run(cli, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)['data']['owner_lookup'], lookup())
+        (second / path).write_text(text.replace('## Other', '<!-- key: id=key.other -->\n## Other')
+                                   .replace('Unrelated', 'Different sibling text'))
+        self.assertEqual(lookup()['status'], 'unique')
+        self.assertEqual(len(lookup()['replicas']), 2)
+        self.assertEqual(json.loads(subprocess.check_output(cli))['data']['schema_version'], 2)
+        (second / path).write_text(text.replace('Original', 'Changed'))
+        conflict = lookup()
+        self.assertEqual(conflict['status'], 'review_required')
+        self.assertEqual(conflict['issues'], ['different'])
+        self.assertEqual(lookup('peer')['status'], 'review_required')
+        (second / path).unlink()
+        self.assertEqual(lookup()['replicas'][1]['status'], 'unverified')
+        (second / path).write_text(text)
+        (second / 'unrelated.md').write_text('# Another file\n')
+        request['peer'] = ['unrelated.md']
+        self.assertEqual(lookup()['replicas'][1]['status'], 'unverified')
+        (second / path).rename(second / 'relocated.md')
+        request['peer'] = ['relocated.md']
+        self.assertEqual(lookup()['status'], 'unique')
+        detached = second.rename(second.with_name('detached'))
+        self.assertEqual(lookup()['replicas'][1]['status'], 'unverified')
+        detached.rename(second)
+        self.configure([self.external, dict(peer, branch='release')])
+        self.assertEqual(lookup()['status'], 'ambiguous')
+        self.assertEqual(lookup('common')['status'], 'unique')
+        different_remote = 'https://github.com/example/independent.git'
+        command(second, 'remote', 'set-url', 'origin', different_remote)
+        self.configure([self.external, dict(peer, remote=different_remote)])
+        self.assertEqual(lookup()['status'], 'ambiguous')
+
     def test_secure_storage_and_no_secret_trace_on_both_os(self):
         with patch.dict(os.environ, {'GCM_CREDENTIAL_STORE':'plaintext','GCM_TRACE_SECRETS':'1',
                                      'GH_DEBUG':'api','GH_TOKEN':'do-not-use'}):

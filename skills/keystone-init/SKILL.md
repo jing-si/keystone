@@ -20,8 +20,9 @@ choices** in `references/connected-standards.md`. This presentation guidance als
 internal-only setup. Use the prescribed formats below for current settings and review-mode selection.
 
 - Uninitialized: skip the current-settings menu and start first-time setup, reusing explicit choices.
-- Interrupted bootstrapping/partial: recover the original request, settled choices and unfinished work;
-  resume or repair the missing foundation without repeating the menu or completed setup questions.
+- Interrupted bootstrapping/partial: recover the original request, settled choices and unfinished work.
+  For an unfinished first-time Init, verify the saved review mode under Operating Mode Guidance.
+  Resume or repair the missing foundation without repeating the menu or settled questions.
 - Explicit settings lookup (e.g. `현재 설정을 보여 주세요` or `현재 설정만 보여 주세요`):
   inspect the requested values and end the reply after reporting them. Omit the change menu,
   follow-up question and invitation to edit. The word `만` is optional.
@@ -62,6 +63,26 @@ selection UI. Keep the selection UI limited to a short question and general/spri
 in `references/management-review.md`. This explicit choice also authorizes the
 bounded review configuration in the single managed state file; it does not authorize corpus migration.
 Use the package-local state helper under the referenced contract. Never reconfigure from inspect alone.
+
+During first-time Init, including a resumed R000 from that setup, apply these steps as soon as the
+document root and the user's review-mode choice are known, before pausing or reporting completion:
+
+1. Take the explicit choice from the current request, the selection response or the unfinished
+   setup record. Map 일반형 to `general` and 스프린트형 to `sprint`. Read the package-local
+   `scripts/managed_work_state.py --root ROOT --document-root DOCS list` result. A choice recorded
+   in Markdown alone still needs saving. An already matching `result.review.mode` needs no write.
+2. If the stored mode is absent, use that user's choice without repeating the selection. If the
+   stored mode and recovered choice disagree, ask once which to keep before changing either.
+   With only a stored mode, reuse it. If neither is known, use the selection flow above.
+3. To save, pass a temporary JSON payload containing the chosen `mode` to the same CLI's
+   `review --operation configure --payload-json FILE --expected-digest DIGEST`. Use
+   `result.sources[DOCS/state/current.json]` from the list, or `none` when the file is absent.
+   List again and verify `result.review.mode`. On stale state reread and compare before retrying.
+   On failure, retain the choice and pending save in the R000 record.
+
+This saves only review configuration. Never create a managed manifest just to save the mode.
+During settings lookup, unrelated repair or inspection of an established legacy project, leave
+review state untouched. If the choice exists only in notes, identify it as recorded but not configured.
 
 ## Connected Standards
 
@@ -218,9 +239,13 @@ missing block does not make an otherwise ready foundation partial or trigger rei
    no write and one material decision to the user. A helper cannot determine semantic compatibility.
 2. Use this package's `scripts/project_guidance.py --project-root <root> --document-root <resolved-root>`
    to inspect a plan without writing. Read its proposed block and the current AGENTS.md. It names the
-   Context Map, standards and works entry points, bounded reading, external-plan adoption, minimum
+   Context Map, standards and works entry points, bounded reading, the work-order decision before
+   requesting code edits (or before the first explicitly requested edit), external-plan adoption, minimum
    current meaning, and Main/Author completion and resume responsibilities. Do not copy policy bodies
    or external Tasks, force whole-corpus reading for general questions, or auto-run/delegate skills.
+   In both new and updated guidance, check that a reviewed Step can be reused for its exact criterion,
+   that feature-check findings are matched to expected behavior, and that functional changes go through
+   work-order authoring before implementation. Keep the exception for edits with no functional impact.
 3. Only after conflict-free semantic review, apply with the same arguments plus `--apply
    --semantic-reviewed --expected-baseline <baseline-from-plan>`. A changed baseline requires fresh
    reading/review/replanning. The flag records the caller's review, not automatic semantic detection.
@@ -342,7 +367,7 @@ rewrite source paths to a virtual `00_docs` tree or substitute a manual success 
    project-standard drafting or existing-standard applicability review to Author with evidence,
    actual local entrypoints and accepted decisions.
 10. After Author returns, Main verifies and accepts the project standard when no User Decision remains.
-11. Validate actual files, links, statuses, document root, R000 recovery, and project-standard acceptance before reporting `ready`.
+11. Validate actual files, links, statuses, document root, R000 recovery, and project-standard acceptance before reporting `ready`. For first-time Init or its resume, also verify the selected review mode in the state CLI's list result.
 12. Resume the original skill, request, and exact interrupted step automatically.
 
 Initialization and repair are idempotent: never overwrite an existing file unconditionally, duplicate valid scaffold, move existing documents, perform broad normalization, or migrate document, section, item, or claim metadata automatically. Preserve user and other-agent changes.

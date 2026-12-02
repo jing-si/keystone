@@ -138,12 +138,22 @@ With connected bundles, Linker uses `scripts/connected_standards.py --root ROOT 
 The request maps repository/bundle IDs to explicit relative source paths:
 `{"local":["00_docs/works/.../key-work.md"],"common":["key-standard.md"]}`.
 External works/state are excluded; the `local` view excludes external bundle directories. The response
-is a v1 wrapper around the existing per-repository graph views; their own schema versions are preserved. Preserve `(repository, id)` and local locator
-in context/handoffs. The same unqualified ID in multiple repositories is ambiguous, not one owner.
+keeps the per-repository graph versions. A request without repeated external mounts keeps the v1
+wrapper. Requests covering multiple mounts of the same registered remote and base branch return
+v2 with `replica_checks`; `owners` retains the observed declarations at each mount. Preserve
+`(repository, id)` and local locator in context/handoffs. The same ID in independent origins is ambiguous.
 Resolve it with the explicit repository and path; do not rename existing IDs or infer an undeclared
 cross-repository relation. `lookup_owner` supports an optional explicit repository. Follow references
 by another bounded request to that owner. Remote revision is unknown until separately checked.
 A partial view or unresolved reference is not a full-graph pass. Work State is recovered separately.
+
+For an edit, include the known relevant mounts and explicit paths in one fresh request and pass
+`--owner ID`. Use `owner_lookup` for the decision. For matching copies it returns one logical
+candidate and lists the checked replicas. Choose one working copy and one upstream PR. For
+`review_required`, show the affected routes and clause locators. Compare the indicated sections
+when digests differ and ask once which change to keep. A missing declaration, an unreadable path
+or unsupported comparison keeps selection pending even for a repository-qualified lookup. Refresh
+older saved views before choosing an edit target. Checks cover only the requested local sources.
 
 ### Following a clause and recovering an interrupted move
 

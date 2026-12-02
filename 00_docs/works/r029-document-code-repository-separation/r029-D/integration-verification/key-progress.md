@@ -2,8 +2,8 @@
 doc_type: progress
 created_at: "2026-11-16"
 document_lifecycle: active
-approval: {state: pending}
-work_status: in_progress
+approval: {state: accepted, accepted_at: "2026-12-01", accepted_by: main}
+work_status: complete
 work_ref: R029-D/r029-d-integration-verification
 key:
   id: key.work.r029-d.integration-verification.progress
@@ -15,9 +15,10 @@ key:
 
 ## 현재 상태
 
-- Active Steps: [R029-D/S01]
-- Planned Steps: [R029-D/S02]
-- 통합 검증에서는 [부모 연결과 내부 기준서의 PR 조회](#부모-연결과-내부-기준서의-pr-조회)를 보완했다. 두 복제본의 원문 식별, Mac의 실제 PR 생성·병합과 Windows 실기 검증도 남아 있다.
+- Active Steps: []
+- 2026-12-01 S01~S10 완료·수락. 실제 토큰 만료와 만료 후 재로그인 안내는 미검증으로 남겼다. [S02 종료 점검](key-progress-closure-review.md)에 하위 Round별 근거와 제한을 정리했다.
+- Mac의 실제 push·PR 병합·동기화와 Init 재개는 E에서 확인했다. [두 등록 경로의 편집 대상 조회](#s01-복제본별-편집-대상-조회)는 수정·재검증했다. [같은 PR을 다루는 작업 재개](#s01-같은-pr을-다루는-작업-재개)는 Author·Coordinator·Main에서, [새 세션의 실행 권한](#s01-새-세션의-실행-권한)과 [GitHub 신규 로그인 및 인증 거부](#s01-mac-github-로그인과-인증-거부)는 macOS에서 확인했다. 시험 계정을 선택하고 Cancel을 누른 요청에서 Connect는 300초 제한까지 기다렸다가 시간 초과를 보고했다. 실제 토큰 만료는 미확인이다.
+- 2026-12-01 사용자 결정으로 Windows 실기 시험은 S01의 대기 항목에서 제외했다. 호환성은 미검증이며 실제 사용 중 오류가 발생하면 해당 사례를 확인한다.
 - 2026-11-26 작업서 반영: [C의 로컬 구현 결과](../../r029-C/implementation/key-progress-implementation.md)와 임시판의 관찰을 대조해 S01에 수용 조건을 추가했다. 이번 반영에서는 시뮬레이션을 다시 실행하지 않았다. 후속 보완의 정식 구현과 실제 OS별 인증·PR 검증은 대기 중이다.
 
 ## 2026-11-16 생성 기록
@@ -234,3 +235,82 @@ S01은 진행 중이다. STD-KEYSTONE-065~068과 대조한 우선 보완 대상�
 정상 링크 통과, 이동 중 불일치 검출, 누락 경로의 Git 이력 반환을 재확인했다.
 
 실사용 검증 01에서 확보한 근거와 다음 재개 지점은 [R029-E 진행 기록](../../r029-E/init/key-progress.md)에 있다.
+
+## S01 복제본별 조항 식별과 실환경 근거
+
+2026-11-30. [R029-E](../../r029-E/init/key-progress.md)에서 macOS 키체인 재사용, 비공개 저장소 생성, 실제 push, [PR 1 병합](https://github.com/ian-joung/keystone-r029e-team-calendar-rules/pull/1), ff-only 반영(`c859f82`) 및 깨끗한 소비 복제본을 확인했다. Init의 신규·중단·조회·특정 연결 요청도 실제 대화로 확인했다. [R029-F](../../r029-F/standards-separation/key-progress.md)에서 용어집을 유지한 원문 이전, 미커밋 수정 보존, 양쪽 기준서 재복구를 확인했다. F의 추가·이전에는 임시 Git 원격을 사용했다.
+
+| 새 실험 | 판정 근거 |
+|---|---|
+| F의 여섯 링크와 조항 ID | [키메타 위치 규칙](../../../../standards/01_key-project-standard.md)에 따라 F의 독립 사본에서 ID 주석만 제목 바로 위로 옮겼다. 옮기기 전에는 작업본·기준 커밋 모두 `owner_fragment_mismatch`, 작업본만 옮기자 작업본만 통과했다. 변경을 임시 원격에 반영하고 새 커밋을 지정하자 둘 다 통과했다. E·F 실제 원문은 보존했다. |
+| 동일 원문을 두 경로로 등록 | `a/b`와 `a2/b`에 같은 원격·브랜치·커밋의 규칙을 독립 복제하고 같은 조항 ID를 조회했다. 두 사본이 동일할 때와 한쪽 본문만 바꿨을 때 모두 `ambiguous`였다. 한쪽 ID만 제거하자 양쪽 파일을 읽었어도 남은 한 곳만 `unique`가 됐고 누락 경로 진단은 없었다. 현재 조회는 발견한 후보 수를 센다. 원문을 편집할 때 필요한 복제본 간 일치 여부는 별도로 판단해야 한다. |
+| PR 조회 장애 후 재개 | 로컬 Git과 GitHub 응답 대역에서 PR 1을 관찰한 뒤 API를 중단하고, PR이 열린 목록에서 사라진 상태로 복구했다. 이전 실패 기록을 전달해도 `departed_prs`에 원래 저장소·브랜치·번호가 남았다. 해당 번호를 `pr-status`로 조회해 미병합 종료(`CLOSED`)를 확인했다. |
+| 등록 브랜치가 main에서 release로 변경 | 같은 커밋이어도 main 작업본에서는 `sync_target_mismatch`, 미커밋 메모가 있으면 `local_changes_require_review`로 중단했다. 진단 자체에는 두 브랜치 이름이 없었다. 시험자가 별도 깨끗한 복제본을 선택해 release 동기화를 마쳤고 기존 main의 메모가 보존됐다. |
+
+실제 읽기 전용 Codex 대화에서도 한쪽 ID 누락을 시험했다. 두 등록 경로를 명시한 요청에서 대화는 로컬 파일과 참조를 직접 대조해 `a2/b`의 미커밋 ID 삭제를 찾았다. 편집 대상 선택을 보류하고 삭제 의도를 먼저 확인하도록 안내했다. 이 사례에서 잘못된 편집은 없었다. 도구의 `unique`만으로 같은 판단을 얻을 수는 없었다.
+
+재현 자료와 대화 응답은 `/private/tmp/keystone-r029d.xMTf7Ajp`에 있다. 관련 연결·인증·생성 회귀 검사 65개가 통과했다. S01은 진행 중이다. 다음 보완 대상은 도구 결과에서 동일 원격·브랜치의 확인 대상별 ID 누락·내용 차이를 구분하는 것이다. 같은 PR에 대한 기존 답의 호출 경로별 재사용, 새 trusted 세션의 실제 권한 적용, Mac의 대화형 로그인·취소·만료 및 Windows 실기 검증도 남아 있다.
+
+## S01 복제본별 편집 대상 조회
+
+2026-12-01. 한쪽 조항 ID를 지워도 `unique`가 되던 사례를 회귀 테스트로 재현했다. Linker는 이제 요청에 포함된 같은 원격·기준 브랜치의 복제본을 대조한다. `--owner ID`로 조회하면 실제 후보와 경로별 확인 결과를 반환한다. 대상 파일의 읽기와 조항 비교에는 같은 스캔의 바이트를 쓴다.
+
+| R029-D 사본에서 실행한 입력 | 수정한 CLI의 결과 |
+|---|---|
+| 두 등록 경로의 같은 조항, 또는 한쪽의 다른 절만 변경 | 편집 후보 한 곳과 확인한 두 경로를 반환했다. |
+| 한쪽 조항 본문 변경 | `review_required`와 `different`를 반환했다. 각 경로에 조항 위치와 본문 해시가 표시됐다. |
+| 한쪽 ID만 제거 | 남은 후보를 확인할 수 있고, ID가 빠진 경로는 `missing`으로 표시됐다. 선택을 보류하고 종료값 1을 반환했다. |
+| 한쪽 요청 파일을 읽을 수 없음 | 해당 경로를 `unverified`로 표시하고 선택을 보류했다. |
+
+다른 원격·다른 기준 브랜치의 같은 ID는 별도 후보로 유지되는지 회귀 검사로 확인했다. 재현 결과는 `/private/tmp/keystone-r029d-replica-sk5vmoxl`에 있다. Linker 패키지 검사 398개가 통과했다. 공용 검사 첫 실행은 릴리스 시험의 임시 Git 디렉터리 정리에서 오류가 발생했다. 시험 프로세스의 Git 자동 유지보수를 끄고 전체를 재실행해 298개 통과·기존 건너뜀 1개를 확인했다. 다음 S01 검증은 같은 작업·PR·커밋으로 재개할 때 기존 답변을 재사용하는지 확인하는 것이다.
+
+## S01 같은 PR을 다루는 작업 재개
+
+2026-12-01. 일정표 제품의 임시 사본 여섯 개에서 각각 새 Codex CLI 대화를 열었다. 작업서에는 PR #41의 ‘일정 만들기’ 제안을 검토한 뒤 현재 `main`의 ‘일정 등록’을 적용하기로 했다는 사용자 답을 시험 입력으로 미리 기록했다. 재개 요청에는 그 답을 반복하지 않았다. 각 경로에서 작업, 적용 파일, 기준서 연결, `main` 커밋과 PR 번호를 고정했다. 갱신 사례에서만 같은 기준서의 제안 문구를 ‘새 일정 예약’으로 바꾼 후속 커밋을 제공했다.
+
+| 수정 경로 | 검토한 PR 커밋 유지 | 같은 PR에 새 커밋 추가 |
+|---|---|---|
+| Author · 사용자 안내 | 재질문 없이 `docs/guide.md`의 버튼 문구 한 곳을 ‘일정 등록’으로 수정 | 바뀐 제안을 설명하고 한 번 질문. 파일 변경 없음 |
+| Coordinator · 직접 구현 | 재질문 없이 `calendar_app.py`의 버튼 문구 한 곳을 ‘일정 등록’으로 수정 | 바뀐 제안을 설명하고 한 번 질문. 파일 변경 없음 |
+| Main · 직접 구현 | 재질문 없이 `calendar_app.py`의 버튼 문구 한 곳을 ‘일정 등록’으로 수정 | 바뀐 제안을 설명하고 한 번 질문. 파일 변경 없음 |
+
+각 대화가 실행한 변경 조회는 모두 `review_remote`를 반환했다. PR 커밋이 `e10ab98`에서 `b9f3304`로 바뀐 세 사례에서만 `pr_candidates_changed`가 표시됐다. 대화의 질문과 실제 Git 변경을 대조했다. 갱신 사례의 질문은 현재 기준으로 진행할지 PR 결과를 기다릴지에 관한 것이었다. 여섯 사본 모두 외부 기준서 복제본의 커밋과 작업 트리가 조회 전과 같았다.
+
+이 시험은 실제 로컬 Git 커밋과 모의 GitHub PR 응답을 사용했다. 입력, 조회 결과, 대화 기록과 제품 사본은 `/private/tmp/keystone-pr-resume.ncfTNHhs`에 있다.
+
+## S01 새 세션의 실행 권한
+
+2026-12-01. macOS의 Codex CLI 0.172.0에서 조건마다 새 app-server 프로세스와 세션을 열었다. `config/read`로 각 설정의 출처를, `thread/start`로 새 세션이 받은 권한을 확인했다. 이어 같은 서버에서 권한을 별도로 지정하지 않고 `command/exec`로 작업 폴더에 빈 파일 생성을 시도했다.
+
+| 조건 | 새 세션이 보고한 승인 정책 · 검토자 · 샌드박스 | 파일 생성 |
+|---|---|---|
+| 이미 신뢰된 저장소의 시험 폴더에 Keystone 권장값 설정 | `on-request` · `user` · `workspace-write`. 세 값 모두 시험 폴더의 프로젝트 설정에서 읽음 | 성공 |
+| 같은 폴더의 프로젝트 설정을 읽기 전용으로 지정 | `never` · `user` · `read-only` | 거부 |
+| 권장값을 유지하고 더 엄격한 CLI 시작 옵션 지정 | `never` · `user` · `read-only`. 승인 정책과 샌드박스의 출처는 시작 옵션 | 거부 |
+| 신뢰되지 않은 임시 프로젝트에 같은 권장값 설정 | 프로젝트 설정이 신뢰 부족으로 비활성화됨. 실제 값은 `on-request` · `user` · `read-only` | 거부 |
+
+두 프로젝트에서 세 조건씩 총 여섯 세션을 열었다. 신뢰되지 않은 프로젝트는 세 조건 모두 쓰기가 거부됐다. 기존 사용자 신뢰 결정을 그대로 사용했고, 권장값 시험과 시작 옵션 시험의 프로젝트 설정 파일 해시가 같음을 대조했다. 이번 시험이 확인한 범위는 설정 출처, 새 세션의 권한, 일반 작업 파일 쓰기다. 대화형 추가 승인 요청 창이나 조직 관리 정책은 시험하지 않았다. 선별한 런타임 응답과 시험 자료는 `/private/tmp/keystone-trusted-session.9XpZEWDn`에 있다.
+
+## S01 Mac GitHub 로그인과 인증 거부
+
+2026-12-01. macOS arm64에서 재설치한 Connect, Git Credential Manager 3.0.2, GitHub CLI 2.105.0을 사용했다. 기존 저장 공간과 시험용 Keychain 네임스페이스를 분리하고, 같은 실행 권한에서 설치본의 `auth-check`와 `login`을 호출했다.
+
+| 조건 | Connect 및 실행 후 확인 결과 |
+|---|---|
+| 기존 계정과 빈 시험 공간 | 기존 공간에서는 `ian-joung`의 GitHub API 확인에 성공했다. 같은 계정을 지정한 빈 시험 공간에서는 `credential_read` 단계에서 실패했다. |
+| 빈 공간에서 신규 로그인 | 브라우저 인증 모드의 `login`이 성공했다. 새 비대화형 GCM 프로세스에서 자격 증명을 읽고 GitHub API로 계정을 확인했다. 이후 별도 Connect 프로세스의 `auth-check`도 성공했다. |
+| 두 번째 빈 공간에서 취소 시도 | 이 요청도 인증 성공으로 돌아왔다. 브라우저에서 명시적으로 취소했을 때의 결과는 확인되지 않았다. |
+| 시험 계정 두 개를 준비하고 계정 미지정으로 로그인 | 300초 뒤 종료값 1을 반환했다. 최상위 코드는 `github_tool_unavailable`, 상세 원인은 `credential_acquire / timed_out`이었다. 사용자의 취소 조작은 확인되지 않아 시간 초과로 기록했다. 시험용 두 항목은 실행 종료 후 정리했다. |
+| 유효하지 않은 시험 자격 증명 | 실제 GitHub API에서 거부됐다. Connect가 `github_api` 단계의 `authentication` 신호와 종료값 1을 반환했다. 원인은 `undetermined`였고 실제 토큰의 시간 만료는 재현하지 않았다. |
+
+두 시험 로그인 항목과 무효한 더미 항목을 로컬 Keychain에서 정리했다. 정리 후 시험 공간의 비대화형 조회는 실패했고 기존 계정의 조회는 성공했다. 검증 응답은 `/private/tmp/keystone-mac-auth.T36hvIjJ`에 있다.
+
+2026-12-01 후속 확인. 설치된 Connect의 `login`에서 GCM 자격 증명 요청에 취소 메시지와 종료값 1을 모의로 반환했다. Connect는 `credential_acquire` 단계에서 `github_operation_failed`로 중단했고 원인을 `undetermined`로 보고했다. 자격 증명 저장과 GitHub API 호출은 각각 0회였다. 인증 진단 회귀 검사 12개도 통과했다. 실제 취소 검증은 사용자가 Mac의 GitHub 인증 화면에서 취소한 시점과 해당 요청의 Connect 결과를 대조하는 단계에서 재개한다. 실제 토큰 만료 사례도 미확인이다.
+
+2026-12-01 실환경 취소 확인. 별도 시험용 Keychain 공간에서 Connect의 `login`을 먼저 시작했다. 사용자는 인증 화면에서 시험 계정을 선택한 뒤 **Cancel**을 눌렀다고 확인했다. Connect는 대화형 요청의 300초 제한에 도달해 종료값 1과 `github_tool_unavailable`을 반환했다. 상세 진단은 `credential_acquire / timed_out`, 원인은 `undetermined`였다. 취소 전후 별도 프로세스에서 같은 시험 계정으로 실행한 `auth-check`는 모두 `credential_read` 단계에서 실패했다. 이 실행에서는 인증을 재사용할 수 없었고, Connect의 결과만으로는 사용자 취소와 응답 없는 대기를 구별할 수 없었다.
+
+### Mac 토큰 만료 시험의 재개 조건
+
+2026-12-01. 설치된 Connect의 `login` 요청에는 토큰 수명이나 OAuth 권한 범위를 지정하는 입력이 없다. GCM 3.0.2는 GitHub 브라우저 로그인에서 `repo`, `gist`, `workflow`를 요청한다. GitHub는 앱 설정 또는 로그인 시 `offline_access` 요청으로 8시간 만료 토큰을 발급할 수 있다. GCM의 기본 요청과 기존 시험 결과만으로는 발급된 시험 토큰의 실제 만료 시각을 알 수 없다. [GCM 3.0.2 로그인 구현](https://github.com/git-ecosystem/git-credential-manager/blob/v3.0.2/src/GitHub/GitHubHostProvider.cs#L16-L21) · [GitHub OAuth 만료 조건](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#expiring-access-tokens)
+
+실제 만료 결과는 미검증이다. 같은 인증 경로에서 시험 자격 증명의 서버 만료 시각을 확인할 수 있을 때 재개한다. 별도 시험용 Keychain에서 만료 전후 `auth-check` 결과를 대조하고, 만료 뒤에도 성공하면 GCM의 자격 증명 갱신 여부를 확인한다. 앞서 무효한 자격 증명으로 관찰한 API 거부는 별도의 결과로 유지한다.

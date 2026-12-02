@@ -140,5 +140,14 @@ after, ensure each appears once, and do not silently merge or rewrite notes. No 
 For an explicit request to develop an idea into work, hand the selected idea to Author/the normal work
 flow with its title, date and relevant context. A work link is not implementation completion; preserve
 necessary meaning in the work document because the note can be deleted and its number reused.
+Pass the original entry, including its reason and details, to the Work Order writer. Once the writer
+has verified full adoption in the saved Work Order, the writer immediately shows the original in the
+common table and asks below it whether to delete the note, naming the Work Order. This also applies
+when amending an existing order. A lookup, recommendation, link alone, partial adoption, or failed
+save or verification does not trigger a deletion question. Keep the note unless the worker explicitly
+chooses deletion. On that reply, use Update and delete above without repeating the writer's question.
+Recheck the original against the confirmed entry: if it changed or the ID was reused, ask for a fresh
+choice on the current entry. If the original is gone, report that and leave other entries alone.
+
 Reader may reuse only this read/search flow for a selected Work and present candidates in the same
 table. Do not scan all notes at session start or change notes while preparing work context.

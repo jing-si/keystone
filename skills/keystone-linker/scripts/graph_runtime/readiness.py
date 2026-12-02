@@ -16,7 +16,7 @@ def context_readiness(repository_root, cache_path, *, initiator, artifact_contex
                       document_root="00_docs", includes=(), excludes=(), discovery_mode=None,
                       anchors=(), source_paths=(), owner_paths=None, relation_types=(),
                       follow_refs=False, max_depth=1, lookup_roots=(),
-                      max_files=128, max_total_bytes=50 * 1024 * 1024):
+                      max_files=128, max_total_bytes=50 * 1024 * 1024, on_targeted_sources=None):
     if discovery_mode is None and (anchors or source_paths or lookup_roots):
         discovery_mode = "targeted"
     if initiator not in {"reader", "linker"}:
@@ -49,6 +49,8 @@ def context_readiness(repository_root, cache_path, *, initiator, artifact_contex
         result = scanner.scan_discovery(
             discovery, include_typed_graph=materialize_graph and discovery_mode != "lookup",
             include_source_views=include_source_views and discovery_mode != "lookup")
+        if discovery_mode == "targeted" and on_targeted_sources is not None:
+            on_targeted_sources(discovery.sources)
         if discovery_mode == "lookup":
             requested_ids = {anchor["id"] for anchor in anchors}
             result = replace(result, owners=tuple(owner for owner in result.owners
