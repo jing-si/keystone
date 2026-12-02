@@ -2,7 +2,7 @@
 doc_type: standard
 created_at: "2026-05-31"
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-02", accepted_by: main}
 key:
   id: key.standard.project
   refs:
@@ -305,6 +305,15 @@ normative truth다. 다음 문서를 포함한다.
 1. 기준서: 프로젝트 정책, 표준, 도메인 규칙, 재사용 가능한 guidance를 정의한다.
 2. 작업서: AI 작업의 구체적 목표, 범위, 순서, 완료 기준, 중단/보고 조건, 검증 경로를
    정의한다.
+
+실사용 검증을 문서화할 때는 다음과 같이 나눈다.
+
+1. 기준서에는 여러 작업에서 공통으로 지켜야 할 행동과 그 행동이 달라지는 조건을 적는다.
+2. 작업서의 검증 Step은 해당 기준서 조항을 참조하고, 시험의 시작 상태, 사용자 요청이나
+   질문의 예시, 실행 순서, 기대 결과를 적는다.
+3. 같은 준비와 절차를 다른 작업이나 릴리스에서도 반복할 때는 그 시험 묶음을 별도 시나리오
+   문서로 분리하고 각 작업서에서 참조한다.
+4. 진행 기록에는 실행 중 관찰한 실제 응답과 결과, 통과 여부를 남긴다.
 
 새 기준서를 작성하거나 수정할 때는 다음 구조를 우선한다.
 
