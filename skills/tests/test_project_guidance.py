@@ -54,17 +54,29 @@ class ProjectGuidanceTest(unittest.TestCase):
                 content = self.target.read_bytes()
                 block = b" ".join(content.split(guidance.START)[1].split(guidance.END)[0].split())
                 for rule in (
-                    b"Before asking to edit code", b"before the first edit",
+                    b"Before asking to edit code or configuration", b"before the first edit",
+                    b"Tell the user which path applies and why", b'bare "yes" during a review',
                     b"reuse that review", b"finding from a feature check",
+                    b"existing Step record", b"reason no standard revision is needed",
+                    b"report the code result and the outstanding record separately",
                     b"verify against it", b"no functional impact can proceed without a work order",
                     b"prepare the work order before editing code", b"propose a new Round",
-                    b"cannot waive a required order",
+                    b"outside the approved scope before writing documents or code",
+                    b"already approved together",
+                    b"`keystone-coordinator` section `Standards Realignment During Implementation`",
+                    b"additional alignment Step a prerequisite", b"verification and Main acceptance",
+                    b"before the affected production edit",
                 ):
                     self.assertIn(rule, block)
                 if existing:
                     self.assertTrue(content.startswith(prefix))
                     self.assertTrue(content.endswith(suffix))
                 self.assertEqual(self.apply(), "no_change")
+
+    def test_realignment_section_is_available_in_the_coordinator_package(self):
+        coordinator = SCRIPT.parents[2] / "keystone-coordinator/SKILL.md"
+        self.assertIn("## Standards Realignment During Implementation",
+                      coordinator.read_text(encoding="utf-8").splitlines())
 
     def test_replace_preserves_prefix_suffix_exactly(self):
         prefix, suffix = b"# User\r\nKeep this\r\n", b"\r\n# Other\nPreserve me\xff"

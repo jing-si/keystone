@@ -41,19 +41,34 @@ Document root: `{root}`. For project work, start with the relevant pointers in
 `{prefix}/works/00_key-index.md`; read only the applicable standards and current work.
 General questions do not require loading the whole corpus or automatically running skills.
 
-Before asking to edit code, decide whether the change needs a work order. For an explicit edit
-request, decide before the first edit and reuse approval already given for the same scope.
+Before asking to edit code or configuration, compare the change with the applicable standard and
+work-order criterion. Tell the user which path applies and why. An existing Step may cover the
+change, its order may need amendment, a new Round may be needed, or the edit may proceed without
+a Round. If an edit is already requested, including a bare "yes" during a review, make this
+decision visible before the first edit.
 - If you already checked the applicable Step and completion criterion for this exact change,
   cite them and reuse that review. A different behavior discovered during review needs its own check.
 - For a finding from a feature check, look up only the relevant expected behavior. Fix a defect
-  covered by an existing criterion under that Step and verify against it. A typo, spacing or
-  coordinate adjustment with no functional impact can proceed without a work order.
+  covered by an existing criterion under that Step and verify against it. Before reporting
+  completion, check the existing Step record for the clause, criterion, reason no standard revision
+  is needed, and verification result. Add missing evidence within the approved scope. If recording
+  it is outside that scope, report the code result and the outstanding record separately.
+- A typo, spacing or coordinate adjustment with no functional impact can proceed without a work order.
 - For new or changed behavior or completion criteria, prepare the work order before editing code.
   Amend the existing order within its Round goal, or propose a new Round for an independent goal.
   If the expected behavior is unclear and affects this choice, clarify it first. For example, a SQL
   filter may restore the rows an order already specifies or change which rows should be returned.
-- When approval is needed, say which work order will be created or amended and whether implementation
-  will follow. A yes to code edits alone cannot waive a required order or authorize a new Round.
+- Include required standard or work-order changes and subsequent implementation in the approval
+  question. After a yes to code alone, ask only for any standard or work-order amendment or new
+  Round outside the approved scope before writing documents or code. If already approved together,
+  proceed without asking again.
+
+When a selected Round's policy, behavior or completion criteria change, Main follows the installed
+`keystone-coordinator` section `Standards Realignment During Implementation`, including on resume.
+The user need not invoke it again. If a standard must change, the work order makes the additional
+alignment Step a prerequisite. Confirm its verification and Main acceptance in the work record
+before the affected production edit. If this review finds the existing standard sufficient,
+record the clause and reason in the current work.
 
 At Step start/resume and immediately before code or source-document edits, Main checks applicable
 standard versions even without Coordinator. If `.keystone/standards.json` exists, use Keystone's

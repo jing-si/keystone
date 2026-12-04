@@ -242,10 +242,16 @@ missing block does not make an otherwise ready foundation partial or trigger rei
    Context Map, standards and works entry points, bounded reading, the work-order decision before
    requesting code edits (or before the first explicitly requested edit), external-plan adoption, minimum
    current meaning, and Main/Author completion and resume responsibilities. Do not copy policy bodies
-   or external Tasks, force whole-corpus reading for general questions, or auto-run/delegate skills.
-   In both new and updated guidance, check that a reviewed Step can be reused for its exact criterion,
-   that feature-check findings are matched to expected behavior, and that functional changes go through
-   work-order authoring before implementation. Keep the exception for edits with no functional impact.
+   or external Tasks, force whole-corpus reading for general questions, or auto-run/delegate external skills.
+   For new and updated guidance, verify that Main explains the applicable Step, order amendment, new
+   Round proposal or no-Round rationale before requesting code/config edits or acting on a user's
+   "yes" during review. Ask only for any document changes or new Round outside the approved scope.
+   Reuse approval that already covers documents and implementation. For changed policy, behavior or
+   completion criteria in a selected Round, point Main to the installed Coordinator's
+   `Standards Realignment During Implementation` section, including its pre-implementation acceptance
+   check. The user need not re-invoke Coordinator. A covered defect uses the existing Step record
+   for the reviewed clause, reason and verification. If the missing entry is outside the approved
+   scope, report it alongside the code result. Keep the exception for edits with no functional impact.
 3. Only after conflict-free semantic review, apply with the same arguments plus `--apply
    --semantic-reviewed --expected-baseline <baseline-from-plan>`. A changed baseline requires fresh
    reading/review/replanning. The flag records the caller's review, not automatic semantic detection.

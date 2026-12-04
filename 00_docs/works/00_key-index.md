@@ -50,7 +50,7 @@ key:
 | R027 | 질답 기록과 질문 변경 규칙 | `r027-clarify-question-recording/00_key-index.md` | accepted | 2026-10-13 사용자 수락·클로즈; 질답 기록 계약 구현·검증 완료, 스킬 교체는 전체 작업 후 별도 진행 |
 | R028 | 외부 AI 스킬 병용 사용성 강화 | `r028-external-skill-interoperability/00_key-index.md` | accepted | A~D·부모 완료·수락; 병용·상태 복구 수정과 실제 행동 검증 완료 |
 | R029 | 기준서·코드 저장소 분리 | `r029-document-code-repository-separation/00_key-index.md` | accepted | A~F 수락. 실제 토큰 만료·재로그인 안내와 Windows 실기는 미검증으로 종료 |
-| R030 | 코드 수정 전 작업서 필요 여부 판단 | `r030-code-edit-work-orders/00_key-index.md` | accepted | 프로젝트별 작업서 판단 기준을 Init 안내에 반영하고 신규 생성·갱신을 검증했다 |
+| R030 | 코드 수정 전 작업서 필요 여부 판단 | `r030-code-edit-work-orders/00_key-index.md` | accepted | 검토 후 첫 편집의 판단·승인 범위와 기준 재검토를 Init 안내에 반영하고 새 세션에서 검증했다 |
 
 <!-- key: id=key.work.index.common-decisions refs=key.doc.decision key.doc.work key.topic.work-round -->
 ## 공통 결정

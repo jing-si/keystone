@@ -4,7 +4,7 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-11-18"
+  accepted_at: "2026-12-04"
   accepted_by: main
 key:
   id: key.standard.skill.init
@@ -128,8 +128,10 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
 
 #### 코드 수정 전 작업서 필요 여부 판단
 
-프로젝트의 `AGENTS.md`는 Main이 코드 수정 동의를 묻기 전에 아래 기준을 적용하도록 안내한다.
-이미 수정을 명시적으로 요청받았다면 첫 편집 전에 판단하고, 승인 범위가 같으면 다시 묻지 않는다.
+프로젝트의 `AGENTS.md`는 Main이 코드·설정 수정 동의를 묻기 전에 적용 기준과 작업서의
+완료 조건을 대조하고, 기존 Step 사용·기존 작업서 보완·새 Round 제안·Round 없이 진행 중
+선택한 방식과 근거를 사용자에게 간단히 밝히도록 안내한다. 검토 대화에서 코드 수정만 묻고
+이미 “네”를 받았다면 첫 편집 전에 같은 판단과 설명을 한다.
 
 1. 같은 수정에 적용할 기존 Step과 완료 조건을 이미 확인했으면 그 근거를 짚고 검토 결과를 재사용한다.
    작업서를 읽다가 발견했더라도 다른 동작에 관한 제안은 별도로 판단한다.
@@ -141,7 +143,12 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
    원래 기대 결과를 확인할 수 없고 그 차이가 판단을 바꾸면 먼저 의도를 확인한다. 예를 들어
    SQL 조회 조건 변경은 기존 작업서가 정한 대상을 복원하는 경우와 조회 대상 자체를 바꾸는 경우로 나뉜다.
 4. 작업서 작성·보완이 필요하면 승인 요청에 그 범위와 후속 구현 여부를 명시한다.
-   코드 수정만 물어 받은 긍정은 필요한 작업서를 생략하거나 새 Round를 생성할 근거가 되지 않는다.
+   코드 수정만 승인받았다면 아직 승인되지 않은 기준서·작업서 개정이나 새 Round는 쓰기 전에
+   해당 범위만 묻는다. 이미 문서와 구현을 함께 승인받았으면 같은 동의를 반복하지 않는다.
+5. 선택된 Round의 정책·동작·완료 조건이 바뀌면 Main은 사용자 재호출 없이 설치된
+   Coordinator의 `Standards Realignment During Implementation` 절을 적용한다. 기준 개정이
+   필요하면 추가 정합화 Step의 검증·수락이 작업 기록에서 확인된 뒤 관련 구현을 시작하거나
+   재개한다. 기존 기준으로 충분하면 검토한 조항과 이유를 해당 작업 기록에 남긴다.
 
 <!-- key: id=key.standard.skill.init.codex-session-title kind=claim refs=key.role.init key.topic.initialization key.boundary.bounded-edit key.standard.project.std-keystone-063 -->
 ## Codex project integration write authority
