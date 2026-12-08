@@ -1,3 +1,5 @@
 Use the bundled project_guidance.py to plan and, where authorized, update the managed AGENTS.md block. Read the project's existing instructions first. On Claude Code 2.1.277+ direct loading of AGENTS.md depends on the instruction-file setting and existing CLAUDE.md files in the directory hierarchy. If necessary, explain how the user can import @AGENTS.md from their project CLAUDE.md. Report actual new-session loading separately from applying the file.
 
 Skip the Codex title question, queue, title hook and optional Codex project approval configuration in all routes, including first-time initialization, repair and the settings menu. Use Claude Code's active permission mechanism for scoped Git operations. Continue the shared Git preparation, review-mode choice, document-root resolution and bootstrap workflow.
+
+If the user requests Round-based Claude session names, the Claude installer accepts `--title-project PROJECT` and the optional `--document-root DOCS`. It merges the Claude UserPromptSubmit hook into that project's .claude/settings.local.json. The ordinary package installation remains independent of project title settings.

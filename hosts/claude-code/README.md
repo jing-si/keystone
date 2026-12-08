@@ -15,3 +15,17 @@
 새 세션에서 `/keystone-reader`로 현재 Round를 조회한다. 나머지 진입점은 `/keystone-init`, `/keystone-clarify`, `/keystone-author`, `/keystone-linker`, `/keystone-coordinator`, `/keystone-ideas`, `/keystone-connect`다. 프로젝트 진입 안내는 Init이 관리하는 AGENTS.md를 공유한다. Claude가 해당 파일을 직접 로드하지 않는 환경에서는 사용자가 프로젝트 CLAUDE.md에 `@AGENTS.md`를 추가하고 새 세션에서 로딩을 확인할 수 있다. [공식 프로젝트 지침 문서](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd)
 
 Round 선택은 대화에서 처리한다. Codex 제목 훅과 권한 설정 메뉴는 Claude 배포에서 사용하지 않는다. Claude의 기본 권한 확인을 따르며 위임은 승인된 범위에 한한다. [Claude Code 스킬 문서](https://code.claude.com/docs/en/skills)
+
+### Round를 세션 이름으로 표시하기
+
+소비 프로젝트 경로를 지정해 스킬을 설치하고 해당 프로젝트의 제목 훅을 활성화한다. 문서 루트가 `00_docs`와 다르면 `--document-root project-docs`처럼 함께 지정한다.
+
+```sh
+python3 hosts/claude-code/install.py --title-project /path/to/project
+```
+
+설치기는 프로젝트의 `.claude/settings.local.json`에 `UserPromptSubmit` 훅을 병합한다. 같은 명령을 반복해도 기존 훅과 권한 설정을 보존한다. 훅은 Claude Code 2.1.94 이상에서 동작한다. 신뢰한 프로젝트의 새 세션에서 다음과 같이 확인할 수 있다. [Claude Code 훅 문서](https://code.claude.com/docs/en/hooks#userpromptsubmit)
+
+- `R031 세션 제목 작업을 진행하죠` → 선택 가능한 R031이 있으면 세션 이름이 `R031:세션제목`이 된다.
+- `/keystone-reader`로 목록을 본 뒤 다음 메시지로 `R031-A`를 선택하면 해당 하위 Round 제목에서 주제를 가져온다. 주제는 단어 경계를 우선해 5자까지 표시한다.
+- 상태 질문, 여러 Round를 언급한 요청, 현재 후보에 없는 Round는 이름을 유지한다. 훅 입력에 기존 사용자 지정 제목이 있으면 보존한다. 직접 바꾸려면 `/rename R031:새주제`를 사용한다.

@@ -53,3 +53,9 @@ key:
 호스트 설치 회귀 4개 및 Linker·Author·Coordinator·Reader·Ideas 기존 패키지 검사 548개가 통과했다. 공통 검사 302개 중 299개 통과, 1개 건너뜀, 2개 실패다. 두 실패 모두 변경 전 커밋 `7c224f8`의 독립 사본에서도 재현했다. R008 self-host 검사는 문서 전용 탐색에서 R030의 `key.runtime.project-guidance` 참조를 해석하지 못했고, release gate 검사는 임시 Git 디렉터리 정리 중 실패했다. 생성된 Work State 런타임은 원본과 일치한다.
 
 **재개 지점**은 로그인된 Claude Code에서 S03 직접 호출과 S04의 일반 요청 시험을 실행하는 것이다. 격리 설정에서 시험할 때는 그 세션의 실제 인증도 별도로 확인한다. S05의 새 세션 인계·병행·실패 복구와 S06 최종 수용은 열려 있다. 외부 Connect 쓰기 시험에는 대상 저장소와 승인된 원격 작업 범위가 필요하다.
+
+### Claude Code의 Round 세션 제목
+
+프로젝트별로 `--title-project`를 지정하면 Claude용 Reader가 선택 가능한 Round를 확인하고 `UserPromptSubmit`의 `sessionTitle`로 `라운드:주제`를 설정한다. Codex와 Claude는 같은 Round 후보·원천 제목을 읽는다. [설치 및 활성화](../../../../hosts/claude-code/README.md)
+
+Claude Code 2.1.337의 격리된 CLI 세션에서 직접 작업을 지정했을 때 `R031:세션제목`, Reader 호출 뒤 같은 세션에서 `R031`을 선택했을 때 `R031:알림설정`이 세션 기록에 남았다. 호스트 회귀 6개에서 하위 Round, 사용자 제목 보존, 조회·복수 후보 제외, 다른 세션과의 격리, 설정 충돌과 재설치를 확인했다. 로그인한 대화형 세션의 화면 표시는 후속 확인 항목이다.
