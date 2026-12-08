@@ -447,6 +447,12 @@ a final worker assignment.
 
 ## Default User Response
 
+When a Round has been selected or explicitly opened (including read-only inspection by name),
+start its first response with the hierarchy and then the full execution flow of that Round from
+`references/selected-round-display.md`. Load that reference at selection time. Apply it to the
+selected local Round only, after checking its plan and current state. A bare Reader invocation
+still uses the Round selection list above. Opening a Round to inspect it assigns no execution.
+
 Give a concise human-facing brief with the initialization/work state, key finding, unavailable context
 or conflict, recommended next action, and key sources. When multi-active session focus is required,
 return the compact candidate list and one focus question instead of a deep context brief. Do not expose

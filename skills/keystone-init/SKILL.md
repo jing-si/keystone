@@ -1,6 +1,6 @@
 ---
 name: keystone-init
-description: "Inspect, initialize, repair, or configure bounded project guidance or an optional Keystone integration. Use for direct initialization requests, Init handoffs, and explicit requests to enable Keystone session title display in one ready project; inspect is read-only, initialize/repair own the fixed scaffold and R000, and configure may change only its named project-local integration."
+description: "Inspect, initialize, repair, or configure bounded project guidance or an optional Keystone integration. Use for direct initialization requests, Init handoffs, explicit session-title requests, and bare Init in a ready project to refresh its managed AGENTS.md block and show settings; inspect is read-only, initialize/repair own the fixed scaffold and R000, and configure may change only its named project-local integration."
 ---
 
 <!-- keystone: id=key.skill.init kind=output_artifact artifact_kind=skill_source -->
@@ -25,8 +25,12 @@ internal-only setup. Use the prescribed formats below for current settings and r
   Resume or repair the missing foundation without repeating the menu or settled questions.
 - Explicit settings lookup (e.g. `현재 설정을 보여 주세요` or `현재 설정만 보여 주세요`):
   inspect the requested values and end the reply after reporting them. Omit the change menu,
-  follow-up question and invitation to edit. The word `만` is optional.
-- Ready with unclear intent (including bare Init), or a request to choose a setting to change: show the current
+  follow-up question and invitation to edit. The word `만` is optional. Leave even stale guidance untouched.
+- Direct bare Init in a ready project: use the installed Project Entry Guidance planner before showing the
+  usual current-settings menu. This invocation authorizes syncing only the project-root Keystone block.
+  Use the actual resolved document root and package contents, even when version labels match or are absent.
+  Follow **Ready-project settings display** below.
+- Other unclear intent, or a request to choose a setting to change in a ready project: show the current
   settings list below. Merely displaying it is read-only and grants no edit authority.
 - Clear intent: skip the menu and handle only that purpose. Explicit read-only inspection always wins
   over setup/resume. Resolve real conflicts before dependent writes rather than choosing a default.
@@ -40,6 +44,17 @@ freshness. Do not fetch just to display the menu, invent defaults, show placehol
 or silently convert this repository's legacy configuration to a new format. Only when offering
 the change menu, end with the selection prompt:
 `변경할 항목의 번호를 선택하거나, 원하는 작업을 말씀해 주세요.`
+
+**Ready-project settings display** (direct bare invocation only):
+- A plan with `summary.change == no_change` goes straight to the usual settings menu. Skip apply.
+  Omit sync commentary, version comparisons, “최신입니다” and “변경 사항 없음” from the response.
+- For `add` or `replace`, review the actual old and proposed instructions, then use the bounded apply
+  procedure below. Replacement drops retired text inside the markers. After verifying the write,
+  show the current settings and briefly name what was added, replaced or removed before the usual
+  selection prompt. Never report a planned change as applied.
+- If the plan, semantic review or write is blocked, show the settings and the concrete conflict or
+  failure. Ask only for the decision needed to resolve a conflict instead of a generic menu question.
+  Do not update any other settings, hooks, project documents or work state as part of this sync.
 
 A clear request to change an existing Keystone setting routes to its bounded configure/owning workflow;
 repair addresses missing foundation, Connect handles external standards, and inspect only reports.
@@ -117,8 +132,8 @@ Make a project recoverable by creating or repairing Keystone's minimum document 
 - `inspect`: detect and report state without writing.
 - `initialize`: create the fixed scaffold for an uninitialized project.
 - `repair`: fill only missing, non-conflicting scaffold in a partial project.
-- `configure`: apply explicitly requested project guidance or one optional Keystone integration in a ready project without
-  changing bootstrap state.
+- `configure`: sync project guidance on direct bare Init in a ready project, or apply explicitly
+  requested guidance or an optional integration without changing bootstrap state.
 
 This installed contract is self-contained. Never require a project standard, Context Map, work order, progress record, Artifact Graph, or project-local Init/Author/Clarify standard as a prerequisite. Never create `standards/skills/**` in a consuming project.
 
@@ -229,8 +244,8 @@ Give every newly created Markdown scaffold document an immutable `created_at: "Y
 
 Keystone remains the document base when external skills are used. Initialization consent includes
 one bounded project-root `AGENTS.md` block. Announce the target and content before applying it; do not
-ask for the same consent again. For an existing ready project, an explicit request to add/update this
-guidance selects `configure`; repair may change it only within the approved guidance scope. Inspect
+ask for the same consent again. For an existing ready project, direct bare Init or an explicit request to
+add/update this guidance selects `configure`; repair may change it only within the approved guidance scope. Inspect
 and Reader never write it. This is independent of the optional session-title opt-in below, and a
 missing block does not make an otherwise ready foundation partial or trigger reinitialization.
 
@@ -262,7 +277,8 @@ missing block does not make an otherwise ready foundation partial or trigger rei
    a rejection or replace the whole file. Re-read the result and verify preserved user instructions.
 5. Limit writes to the selected root's AGENTS.md. Never add global hooks, other host instruction files,
    a daemon, or a new state store. Do not resolve a conflict by silently changing the target project.
-6. Report guidance installation separately from foundation readiness and actual host loading.
+6. For bare Init follow Ready-project settings display. When reporting a write, distinguish the
+   file update from foundation readiness and actual host loading.
    Deterministic file tests do not prove that a fresh host/agent follows the guidance; verify that
    independently with external-skill-only entry, interruption recovery and missing reflection cases.
 
@@ -354,14 +370,14 @@ rewrite source paths to a virtual `00_docs` tree or substitute a manual success 
 ## Workflow
 
 1. Apply Intent and State Routing: inspect the user purpose, repository state, relevant settings, root
-   candidates, scaffold and existing-change risk. For ready/unclear intent show the read-only settings
-   list and wait for a selection; do not continue into initialization automatically.
+   candidates, scaffold and existing-change risk. For a direct bare invocation in a ready project, sync the managed guidance
+   and show settings as specified above. Other unclear ready-project requests only display the menu.
 2. Return a no-write state report immediately in `inspect` mode.
 3. Resolve safe built-in settings or ask Init's own concise setup question when needed. For requested
    Git preparation use Optional Git Execution Setup, recovering existing choices before asking.
 4. During `initialize` or `repair`, recover the title choice or ask once if unresolved, and apply or skip it
-   according to the answer. In `configure`, apply only the explicitly requested project guidance or optional integration
-   and do not scaffold or repair Keystone sources.
+   according to the answer. In `configure`, stay within Project Entry Guidance or the explicitly requested
+   optional integration.
 5. Handoff one semantic conflict or User Decision topic to Clarify only when necessary, then resume.
 6. For `uninitialized`, create missing fixed scaffold files and R000 templates, then apply Project Entry Guidance.
 7. For `partial`, preserve all existing files and dates, and repair only missing non-conflicting scaffold. Never replace `created_at` with the repair date or infer a missing legacy date.
@@ -427,7 +443,7 @@ init_result:
   recommended_next_action:
 ```
 
-By default, tell the user only the state, root, created/repaired items, conflicts or limits, verification, resume result, and next action. Do not dump raw structured payloads unless requested or required for handoff/audit/debug/verification.
+For ready-project settings use the routing and display rules above. For setup or repair, tell the user only the state, root, created/repaired items, conflicts or limits, verification, resume result, and next action. Do not dump raw structured payloads unless requested or required for handoff/audit/debug/verification.
 
 ## Fail-soft and Stop Conditions
 

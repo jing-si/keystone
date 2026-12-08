@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-08", accepted_by: main}
 key:
   id: key.standard.skill.reader
   refs:
@@ -263,6 +263,18 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
    별도 사용자 지정이 없으면 dependency와 `work_gates`를 만족하는 active Step 중 번호가 가장
    낮은 Step을 기본 대상으로 삼는다. 가장 낮은 Step이 blocked이면 그 이유와 다음 실행 가능
    Step을 알리며 상태나 priority를 자동 변경하지 않는다.
+   Round를 선택하거나 직접 열 때의 첫 응답은 다음 두 도식으로 시작한다.
+   - **계층도**는 해당 local Round 전체의 Work와 Step을 `ID [상태] 이름`으로 적는다.
+     Round 직속 Step은 Work와 같은 깊이에 두며 Task는 Step 상세 요청 때만 펼친다. 명시된
+     선행 Step만 `(D:S02,S03)`로 표시하고 다른 Round의 Step은 전체 참조를 쓴다.
+   - 각 항목의 원천 상태에 따라 계획·진행·차단·완료(수락 대기)·수락·반려·스킵(생략 종료)·
+     취소·대체 중 하나를 두 글자로 표시한다. 근거가 부족하면 미상이다. Work와 Round는
+     자체 상태를 읽는다. 작업서 예시, 다른 Work의 상태 또는 단순 번호 순서로 추정하지 않는다.
+   - **진행 순서도**는 현재 세션의 Step에만 ▶를 붙이고, 번호와 상태만 세로 고정폭으로 표시한다.
+     순차는 중앙의 │ 한 줄, 확인된 병렬 분기는 ┌─┴─┐, 합류는 └─┬─┘로 연결한다.
+     선택한 Round의 첫 Step부터 마지막 Step까지 계획의 실행 순서를 따른다. 계층도의 모든
+     Step을 상태와 개수에 관계없이 한 번씩 표시한다. 모두 종료된 Round도 전체를 그린다.
+     수락 대기로 차단된 경우 해당 Step과 이유를 아래 한 줄에 적는다.
 6. `Keystone 세션 제목 표시`가 구성된 trusted project에서는 `accepted`, `cancelled`가 아닌 기존
    Round 수행 또는 작업서 생성·수정 착수 의도가 명확할 때 Work/Step이 어떤 작업인지 사용자의
    주 언어로 설명하는 5자 이내 대표 문구를 만든다. Child 실행은 `R015-AE:{대표 문구}`처럼 local

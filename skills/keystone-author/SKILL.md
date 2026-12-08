@@ -215,6 +215,20 @@ rewrite source paths to a virtual `00_docs` tree or substitute a manual success 
 
 ## Round Creation and Execution Boundary
 
+Within each local Round, create a Work only for a result with its own scope and completion
+condition worth tracking. Give new Works display numbers W01, W02, …; use the lowercase segment
+in new managed Work refs, e.g. `R033/w02`. Preserve legacy identities and locators. Use a Step
+for a verifiable handoff or resume point; keep checklist items with the same completion criterion
+as optional Tasks inside the Step. Promote a Task when it gains an independent handoff or resume point.
+
+Before assigning an ID, check the Round's declared and previously allocated IDs across its Work
+sections/orders, direct Steps and retained history. Append after the highest allocated number
+of that kind, including on insertion; never renumber or reuse an ID. After W01-S01 and W01-S02,
+the first Step of W02 is W02-S03. S39 is followed by S40. Keep the owner and title with the plan;
+declare the local S IDs in `key.defined_steps`, and use `R033/S03` for state and resume. A
+direct Step uses the same sequence. Record actual sequencing, dependencies and independently
+parallel scopes in the plan so Reader can recover them. A display label is not a state ref.
+
 Use Round and Step as the primary user-facing execution terms. A Work Order is the source document
 that preserves a Round's Goal, Scope, completion criteria, and verification; do not present Work Order
 creation as a separate execution phase.

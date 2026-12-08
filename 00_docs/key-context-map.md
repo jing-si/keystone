@@ -108,6 +108,9 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 | R028 외부 AI 스킬 병용 사용성 강화 | `00_docs/works/r028-external-skill-interoperability/00_key-index.md` | accepted | A~D·부모 완료·수락; 병용·상태 복구 수정과 실제 행동 검증 완료 |
 | R029 기준서·코드 저장소 분리 | `00_docs/works/r029-document-code-repository-separation/00_key-index.md` | accepted | A~F 수락. 실제 토큰 만료·재로그인 안내와 Windows 실기는 미검증으로 종료 |
 | R030 코드 수정 전 작업서 필요 여부 판단 | [Round 색인](works/r030-code-edit-work-orders/00_key-index.md) | accepted | 검토 후 첫 편집의 판단·승인 범위와 기준 재검토를 Init 안내에 반영하고 새 세션에서 검증했다 |
+| R031 Claude Code용 Keystone 8개 스킬 이식 및 검증 | [작업서](works/r031-skill-host-compatibility/compatibility/key-work-compatibility.md) | planned | Claude Code 설치, 공통 절차 적용, 새 세션 재개와 병행 검증 |
+| R032 Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](works/r032-init-guidance-sync/00_key-index.md) | accepted | 기존 프로젝트의 지침 갱신과 설정 조회를 독립 세션 3개에서 확인했다. |
+| R033 Work·Step·Task 분할 기준과 번호 체계 | [작업서](works/r033-work-step-numbering/w01/key-work-numbering.md) | accepted | Work·Step 번호와 Reader 도식을 적용하고 독립 세션 세 개에서 확인했다. |
 | Document Tree Setup | `00_docs/works/r001-bootstrap-keystone/document-tree-setup/00_key-index.md` | accepted | `works/` tree 재정비 |
 | Project Standard | `00_docs/works/r001-bootstrap-keystone/project-standard/00_key-index.md` | accepted | 전체 공통 기준서 |
 | Reader Standard | `00_docs/works/r001-bootstrap-keystone/reader-standard/00_key-index.md` | accepted | `keystone-reader` 기준서 |

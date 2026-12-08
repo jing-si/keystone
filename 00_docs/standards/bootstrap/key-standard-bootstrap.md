@@ -4,7 +4,7 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-11-18"
+  accepted_at: "2026-12-04"
   accepted_by: main
 key:
   id: key.standard.bootstrap
@@ -113,8 +113,8 @@ Artifact Graph relation, Linker report, Coordinator 문서나 worker report의 �
 `partial` 또는 `conflicted`가 되지 않는다.
 
 프로젝트 진입 안내의 파일 적용·실제 호스트 로딩은 foundation 상태와 별도로 보고한다.
-기존 ready 프로젝트의 AGENTS.md 안내 부재만으로 재초기화하지 않는다. 명시적 안내 적용·갱신은
-Init configure 쓰기 범위에서 처리하며 기존 원천 문서를 일괄 복구하지 않는다.
+기존 ready 프로젝트의 AGENTS.md 안내 부재만으로 재초기화하지 않는다. ready 상태의 Init 단독 호출과 명시적 안내 적용·갱신은
+Init configure의 프로젝트 안내 범위에서 처리한다. 명시적 설정 조회는 읽기 전용이다.
 
 <!-- key: id=key.standard.bootstrap.document-root refs=key.topic.initialization key.topic.document-system -->
 ## Document root 결정

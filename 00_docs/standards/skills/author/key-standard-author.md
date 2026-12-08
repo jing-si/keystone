@@ -4,7 +4,7 @@ created_at: "2026-06-10"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-11-18"
+  accepted_at: "2026-12-08"
   accepted_by: main
 key:
   id: key.standard.skill.author
@@ -524,7 +524,10 @@ R024 저장 wire를 바꾸지 않는다. 구현·전환 전까지 기존 source 
    Step·Task 때문에 별도 파일을 강제하지 않는다.
 4. Work 없는 경우 Round 작업서에 전체 목표·범위·완료 조건과 Step 소속을 기록한다.
    Work가 있으면 각 과제의 목표·범위·완료 조건·소속 Step을 명시한다. 새 Step 번호는 local
-   Round 안에서 중복하지 않으며 기존 식별자·이력은 이동·재번호화하지 않는다.
+   Round 안에서 중복하지 않으며 기존 식별자·이력은 이동·재번호화하지 않는다. STD-KEYSTONE-026에
+   따라 새 Work에는 W 번호를 붙이고, 소속 표시와 저장 참조를 구분한다. 작업서를 나누거나 기존
+   Work에 Step을 추가할 때에도 같은 Round의 전체 할당 이력을 확인한다. 독립적으로 인계·재개할
+   필요가 생긴 Task는 새 Step으로 작성하고 원래 Step과의 분담 및 실제 선행 조건을 적는다.
 5. Task는 AI가 Step 안에서 필요할 때 생성·수정·생략한다. 재개에 필요한 내용만 Step 기록에
    남기고 독립 상태·수락·필수 ID·파일·전수 이력을 요구하지 않는다. Task 완료가 Step의
    완료 조건·검증·수락을 대체하지 않는다.

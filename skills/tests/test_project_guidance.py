@@ -157,6 +157,25 @@ class ProjectGuidanceTest(unittest.TestCase):
         self.assertEqual((code, result["diagnostics"][0]["code"]), (1, "stale_baseline"))
         self.assertEqual(self.target.read_bytes(), first)
 
+    def test_preview_identifies_managed_change_without_writing(self):
+        current = guidance.render_guidance("custom docs")
+        prefix, suffix = b"# Team rules\n", b"\n# Other rules\n"
+        old = guidance.START + b"\nRetired guidance\n" + guidance.END
+        for before, change in ((None, "add"), (prefix, "add"),
+                               (prefix + old + suffix, "replace"),
+                               (prefix + current.rstrip(b"\n") + suffix, "no_change")):
+            with self.subTest(change=change, absent=before is None):
+                if before is not None:
+                    self.target.write_bytes(before)
+                code, preview = self.cli()
+                self.assertEqual(code, 0)
+                self.assertEqual(preview["summary"]["change"], change)
+                self.assertEqual(guidance.read_target(self.target), before)
+                if change == "replace":
+                    self.cli("--apply", "--semantic-reviewed", "--expected-baseline",
+                             preview["summary"]["baseline"])
+                    self.assertEqual(self.target.read_bytes(), prefix + current.rstrip(b"\n") + suffix)
+
 
 if __name__ == "__main__":
     unittest.main()

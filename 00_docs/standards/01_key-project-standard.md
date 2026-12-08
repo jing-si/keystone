@@ -2,7 +2,7 @@
 doc_type: standard
 created_at: "2026-05-31"
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-02", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-08", accepted_by: main}
 key:
   id: key.standard.project
   refs:
@@ -942,15 +942,20 @@ Subagent report status 값과 의미는 `standards/subagents/key-standard-subage
    생성할 수 있다. AI는 생성 후 분할 기준·이유, 각 Work의 목표·범위 및 Round·Work·Step
    관계와 실제 의존성을 안내한다. 사전 Work 생성 승인을 별도 의무로 만들지 않는다.
 2. 서로 다른 결과·완료 조건·담당 범위·의존성을 독립적으로 관리할 실익이 있으면 Work로
-   나눈다. 단순 수행 순서는 Step, Step 안의 세부 실행 항목은 Task로 표현할 수 있다.
+   나눈다. Step은 확인 가능한 중간 결과를 인계하거나 다음 세션에서 재개할 지점이다.
+   같은 Step의 완료 조건을 함께 입증하는 세부 항목은 Task로 둔다. Task에 독립적인
+   인계 결과와 재개 지점이 생기면 새 Step으로 승격한다.
    작업량·파일 수·worker 수만으로 Work를 강제하지 않는다.
 3. Work가 없으면 Round 작업서가 전체 목표·범위·완료 조건과 Step 소속을 직접 보존한다.
    Work가 있으면 해당 과제의 목표·범위·완료 조건·Step 소속을 Work section 또는 작업서에
    기록하고 Round는 전체 구성을 보존한다. 같은 Step의 논리적 소유자를 중복 지정하지 않는다.
 4. Work 없는 경우에도 Round와 Step의 실행·승인·최종 정리 책임은 남는다. 이를 표현하려고
    숨은 기본 Work를 생성하지 않는다. 상태 저장 위치·전환은 관리 상태 계약을 따른다.
-5. 각 local Round 안에서 새 Step은 S01부터 중복 없이 식별하며 Work별로 다시 S01을 만들지
-   않는다. Work는 제목·범위와 필요한 stable ID로 구분한다. 별도 W/T 번호 체계는 강제하지 않는다.
+5. 각 local Round에서 새 Work는 W01부터, 새 Step은 S01부터 각 종류의 마지막 할당 번호 다음을
+   사용한다. Work 소속과 Round 직속 Step은 한 번호열을 공유한다. W01-S01, W01-S02 다음
+   W02의 첫 Step은 W02-S03이다. S39 다음은 S40이며 Work용 S 번호 대역은 없다.
+   소속 표기 W02-S03의 Step 참조는 `Round/S03`이다. 새 관리형 Work W02는 `Round/w02`로
+   저장한다. 실행 중 앞 단계에 Step을 삽입하면 새 번호를 부여하고 순서·실제 선행 관계를 명시한다.
    기존 ID·Step 번호·수락 이력은 보존하며 모호한 legacy 참조는 정확한 source path로 좁힌다.
 6. AI는 상위 목표·범위 안에서 Work·Task 구성을 조정할 수 있지만 완료 조건을 약화하거나
    범위를 넓히지 않는다. 사용자가 명시한 구분과 충돌하면 사용자 판단을 받는다. 수락된 결과를
@@ -1251,8 +1256,9 @@ Author가 작성한다. 상태 탐지, write authority와 `ready` 판정은
 1. 신규 Init은 프로젝트 루트 `AGENTS.md`의 Keystone 관리 구역에 실제 document root와
    진입점, 관련 기준 확인, 외부 계획 채택 시 연결, 변경 의미 반영, 완료·재개 책임을 안내한다.
    초기화 요청 범위에서 변경 내용을 알리고 적용하며 같은 범위의 동의를 반복 요청하지 않는다.
-2. 기존 ready 프로젝트는 명시적 적용·갱신 요청 시 같은 관리 구역만 수정한다. 일반 Reader
-   조회가 쓰기를 시작하거나 기존 문서·상태를 재초기화하지 않는다.
+2. 기존 ready 프로젝트에서 Init을 단독 호출하면 현재 설정을 표시하며 같은 관리 구역을 설치본과 맞춘다.
+   명시적 안내 적용·갱신도 같은 범위로 제한한다. 일치하면 기존 설정 메뉴만 표시하고, 명시적 설정 조회와
+   일반 Reader 조회는 파일을 보존한다.
 3. 기존 사용자 지침과 구역 밖 내용을 보존하고 재실행해도 중복되지 않아야 한다.
    모호한 구역·기존 지침 충돌은 덮어쓰지 않는다. 세부 쓰기 계약은 Init 기준을 따른다.
 4. 안내는 프로젝트 이해·변경·복구에 필요한 관련 문서만 연결한다. 일반 질문의 전수 읽기나

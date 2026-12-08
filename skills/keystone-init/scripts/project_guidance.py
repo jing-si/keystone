@@ -25,6 +25,15 @@ class GuidancePlan:
     before: Optional[bytes]
     after: bytes
 
+    @property
+    def change(self) -> str:
+        """Describe the managed block in an already validated plan."""
+        if self.before == self.after:
+            return "no_change"
+        if self.before is None or START not in self.before:
+            return "add"
+        return "replace"
+
 
 def render_guidance(document_root: str) -> bytes:
     """Render the resolved document root without interpreting it as instructions."""
@@ -187,7 +196,7 @@ def main() -> int:
         if args.apply:
             outcome = apply_guidance(plan, semantic_reviewed=args.semantic_reviewed)
         result = {"schema_version": 1, "status": "pass", "diagnostics": [],
-                  "summary": {"outcome": outcome, "target": str(plan.target),
+                  "summary": {"outcome": outcome, "change": plan.change, "target": str(plan.target),
                               "baseline": digest, "proposed_block": render_guidance(args.document_root).decode()}}
     except (GuidanceConflict, OSError) as error:
         code = str(error) if isinstance(error, GuidanceConflict) else "filesystem_error"
