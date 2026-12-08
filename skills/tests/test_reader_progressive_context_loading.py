@@ -92,7 +92,7 @@ class ReaderProgressiveContextLoadingTest(unittest.TestCase):
             "no selectable Rounds",
             "A sole active Round is reported but never selected automatically",
             "unaccepted parent and child Rounds",
-            "`[검토]` / `[Review]`",
+            "`[△ 검토 대기]` / `[△ Review]`",
             "Exclude only `accepted` and `cancelled`",
             "Free-form follow-up",
         ):

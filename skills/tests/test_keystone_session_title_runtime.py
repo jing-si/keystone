@@ -132,7 +132,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
                 "",
                 "╭─ Round 선택 ─────────────────────────",
                 "│",
-                "│  1. R015 [진행]",
+                "│  1. R015 [● 진행 중]",
                 "│",
                 "╰─ 어느 Round에 집중할까요?",
             )),
@@ -228,8 +228,8 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         def render():
             return self.run_hook(state)["reason"]
         reason = render()
-        self.assertIn("R015 [검토] 결과 확인", reason)
-        self.assertIn("└─ R015-A [완료] 결과 확인", reason)
+        self.assertIn("R015 [△ 검토 대기] 결과 확인", reason)
+        self.assertIn("└─ R015-A [✓ 완료] 결과 확인", reason)
         path.write_text(path.read_text().replace("accepted", "rejected"))
         self.pending.clear(self.thread_id)
         self.assertIn("└─ R015-A [반려]", render())
@@ -244,8 +244,8 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         view["managed_items"] = [own, dict(kind="step", ref="R024/S01",
                                            execution="in_progress", parent="R024")]
         for execution, approval, finalization, expected in (
-            ("complete", "accepted", "pending", "[완료] · 정리 대기 · 하위 Step 진행 중"),
-            ("complete", "pending", "in_progress", "[검토] · 정리 중 · 하위 Step 진행 중"),
+            ("complete", "accepted", "pending", "[✓ 완료] · 정리 대기 · 하위 Step 진행 중"),
+            ("complete", "pending", "in_progress", "[△ 검토 대기] · 정리 중 · 하위 Step 진행 중"),
             ("blocked", "pending", None, "[차단] · 하위 Step 진행 중"),
             ("complete", "rejected", "complete", "[반려] · 하위 Step 진행 중"),
         ):
@@ -257,10 +257,10 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
     def test_managed_round_display_matrix_in_both_languages(self):
         # Column order is pending, accepted, rejected.
         labels = {
-            "planned": (("계획", "Planned"), ("계획", "Planned"), ("반려", "Rejected")),
-            "in_progress": (("진행", "In Progress"), ("진행", "In Progress"), ("반려", "Rejected")),
+            "planned": (("○ 계획", "○ Planned"), ("○ 계획", "○ Planned"), ("반려", "Rejected")),
+            "in_progress": (("● 진행 중", "● In Progress"), ("● 진행 중", "● In Progress"), ("반려", "Rejected")),
             "blocked": (("차단", "Blocked"), ("차단", "Blocked"), ("반려", "Rejected")),
-            "complete": (("검토", "Review"), ("완료", "Done"), ("반려", "Rejected")),
+            "complete": (("△ 검토 대기", "△ Review"), ("✓ 완료", "✓ Done"), ("반려", "Rejected")),
             "cancelled": (("취소", "Cancelled"),) * 3,
             "superseded": (("대체", "Superseded"),) * 3,
         }
@@ -286,7 +286,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         path.parent.mkdir(parents=True)
         document = "# R024 Round title\n"
         for number, (reason, execution, approval, label) in enumerate((
-                ("complete", "complete", "accepted", "Done"), ("skipped", "planned", "pending", "Skipped"),
+                ("complete", "complete", "accepted", "✓ Done"), ("skipped", "planned", "pending", "Skipped"),
                 ("cancelled", "cancelled", "pending", "Cancelled"), ("superseded", "superseded", "pending", "Superseded"))):
             ref = f"R{24 + number:03d}"
             item = dict(ref=ref, kind="round", parent=None, execution=execution,
@@ -536,7 +536,7 @@ class ManagedTitleIdentityTest(unittest.TestCase):
         self.assertEqual("accepted", candidates[0]["approval"])
         with tempfile.TemporaryDirectory() as directory:
             message = SESSION_TITLE._selection_reason(Path(directory), candidates)
-        self.assertIn("R024 [완료]", message)
+        self.assertIn("R024 [✓ 완료]", message)
         self.assertNotIn("수용 대기", message)
 
 

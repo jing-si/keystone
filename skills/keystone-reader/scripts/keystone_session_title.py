@@ -305,10 +305,12 @@ def _round_source(project_root: Path, candidate: Mapping[str, Any]):
 
 
 ROUND_LABELS = {
-    "Planned": "계획", "In Progress": "진행", "Blocked": "차단", "Review": "검토",
+    "Planned": "계획", "In Progress": "진행 중", "Blocked": "차단", "Review": "검토 대기",
     "Done": "완료", "Rejected": "반려", "Skipped": "스킵", "Cancelled": "취소",
     "Superseded": "대체", "Unknown": "미상",
 }
+
+STATUS_SYMBOLS = {"Planned": "○", "In Progress": "●", "Review": "△", "Done": "✓"}
 
 
 def _round_status(execution, approval):
@@ -333,6 +335,8 @@ def _round_row(project_root: Path, candidate: Mapping[str, Any], lang: str = "ko
         approval, finalization = source_state("approval"), source_state("finalization")
     status = _round_status(candidate.get("status"), approval)
     label = ROUND_LABELS[status] if lang == "ko" else status
+    if status in STATUS_SYMBOLS:
+        label = f"{STATUS_SYMBOLS[status]} {label}"
     row = "{} [{}]".format(candidate["round_ref"], label)
     if title != candidate["round_ref"]:
         row += " " + title
