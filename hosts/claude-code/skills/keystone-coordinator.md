@@ -1,0 +1,1 @@
+Use direct execution within the approved Step. For authorized delegation, use Claude Code's Agent tool with the bounded scope, source locations, stop conditions and expected evidence. If delegation is unavailable, report that condition and use direct execution only when authorized. Main verifies and accepts results.

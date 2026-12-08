@@ -4,10 +4,10 @@
 import argparse
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
+from .cache_location import cache_root
 from .readiness import context_readiness
 from .source_views import source_views_wire
 from .index_model import ReadinessResult
@@ -46,8 +46,7 @@ def _read_request(value):
 
 def _default_cache(repository_root):
     root_digest = hashlib.sha256(str(Path(repository_root).resolve()).encode("utf-8")).hexdigest()
-    codex_root = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
-    return codex_root / "cache" / "keystone" / root_digest / "reference-index.sqlite3"
+    return cache_root() / root_digest / "reference-index.sqlite3"
 
 
 def _diagnostic(item):

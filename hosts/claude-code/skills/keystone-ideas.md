@@ -1,0 +1,1 @@
+Use the packaged scripts/ideas.py and the resolved project document root. Retain stable idea IDs across sessions, present matches in the contract's table and obtain the user's duplicate-handling choice. A recorded idea grants no execution authority.

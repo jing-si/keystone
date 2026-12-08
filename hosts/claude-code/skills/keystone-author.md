@@ -1,0 +1,1 @@
+Use the current project's configured document root and the packaged state helpers. Write only the approved source surfaces and keep execution, approval and finalization distinct when recording progress. Use the caller's established scope when resuming a Clarify handoff.

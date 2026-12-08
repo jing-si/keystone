@@ -1,0 +1,17 @@
+# Claude Code용 Keystone
+
+저장소 루트에서 `python3 hosts/claude-code/install.py`를 실행한 뒤 새 Claude Code 세션을 연다. macOS·Linux와 Python 3.9 이상을 지원한다. 같은 명령으로 갱신한다.
+
+| 위치 | 관리 대상 |
+|---|---|
+| `hosts/claude-code/skills/keystone-*.md` | Claude에서 각 역할이 사용할 도구, 권한과 인계 방식 |
+| 저장소의 `skills/keystone-*/` | 공통 역할 계약, 참조 문서와 Python 스크립트 원천 |
+| `~/.claude/skills/keystone-*/SKILL.md` | Claude가 발견하는 8개 진입점. 각 패키지에 CONTRACT.md와 필요한 실행 파일이 함께 설치된다 |
+| `~/.claude/keystone-packages/current` | 설치기가 8개 역할을 모아 전환하는 배포본 |
+| `~/.claude/cache/keystone/` | Linker가 저장소별로 재생성하는 개인 캐시 |
+
+`CLAUDE_CONFIG_DIR`를 지정하면 설치기와 Linker가 해당 Claude 설정 디렉터리를 사용한다. 설치기가 관리하는 패키지의 수정은 저장소 원천에 반영한 뒤 재설치한다. 이미 같은 이름의 다른 스킬이 있으면 설치기가 충돌 경로를 표시하고 중단한다. 실패 원인을 해소한 뒤 같은 명령으로 재시도한다. 설치 후에는 원천 저장소와 Codex CLI 없이 실행할 수 있다.
+
+새 세션에서 `/keystone-reader`로 현재 Round를 조회한다. 나머지 진입점은 `/keystone-init`, `/keystone-clarify`, `/keystone-author`, `/keystone-linker`, `/keystone-coordinator`, `/keystone-ideas`, `/keystone-connect`다. 프로젝트 진입 안내는 Init이 관리하는 AGENTS.md를 공유한다. Claude가 해당 파일을 직접 로드하지 않는 환경에서는 사용자가 프로젝트 CLAUDE.md에 `@AGENTS.md`를 추가하고 새 세션에서 로딩을 확인할 수 있다. [공식 프로젝트 지침 문서](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd)
+
+Round 선택은 대화에서 처리한다. Codex 제목 훅과 권한 설정 메뉴는 Claude 배포에서 사용하지 않는다. Claude의 기본 권한 확인을 따르며 위임은 승인된 범위에 한한다. [Claude Code 스킬 문서](https://code.claude.com/docs/en/skills)

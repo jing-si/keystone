@@ -1,0 +1,1 @@
+Use the user's request to resolve session focus. Recover Work State with the bundled Python runtime and present eligible Rounds in the conversation when selection is needed. After selection, show the Round and Step flow. The title hook, queue and native Codex title hints are unavailable on this host. Skip their setup and execution. Reader remains read-only.

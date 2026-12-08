@@ -2,7 +2,7 @@
 doc_type: work_round
 created_at: "2026-12-04"
 document_lifecycle: active
-round_status: planned
+round_status: active
 approval: {state: pending}
 key:
   id: key.work.round.r031.index

@@ -20,7 +20,7 @@ Keystone separates long-lived project meaning from task execution details:
 
 ## Skills
 
-Keystone consists of eight independent, cooperating Codex skills:
+Keystone consists of eight independent, cooperating skills:
 
 | Skill | Responsibility |
 |---|---|
@@ -40,7 +40,30 @@ specifications for Keystone itself.
 
 ## Local Installation
 
-Install or refresh all eight skills from this checkout:
+### Claude Code
+
+The Keystone installer supports macOS and Linux with Python 3.9 or later. If you
+need the Claude Code CLI, follow [Anthropic's installation guide](https://code.claude.com/docs/en/setup#install-claude-code).
+
+From the root of this repository, install or update all eight Keystone skills:
+
+```bash
+python3 hosts/claude-code/install.py
+```
+
+The installer places the skills in `~/.claude/skills/`. If you use a custom
+Claude profile, set `CLAUDE_CONFIG_DIR` to the same value for installation and
+when starting Claude Code.
+
+Open a terminal in the project where you want to use Keystone and run `claude`.
+Complete sign-in if prompted. In the new session, use `/context` to confirm that
+the eight `keystone-*` skills appear. Use `/keystone-reader` to inspect an
+existing Keystone project or `/keystone-init` to set up a new one.
+See the [Claude Code guide](hosts/claude-code/README.md) for package layout and project guidance.
+
+### Codex
+
+For Codex, install or refresh all eight skills from this checkout:
 
 ```bash
 bash ./reinstall-local-keystone-skills.sh

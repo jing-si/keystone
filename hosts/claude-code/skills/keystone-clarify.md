@@ -1,0 +1,1 @@
+Ask the single pending decision with AskUserQuestion when available or directly in chat. Wait for the answer before resolving the topic. On resumption distinguish confirmed, withdrawn and pending items. Pass only settled changes in the current group to keystone-author.
