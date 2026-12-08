@@ -322,9 +322,9 @@ context-readiness entry point, not the cache owner.
    because the source title is written that way. Translate only the title instead of adding an
    explanation. Use the same Round status rules in the list and the opened hierarchy. In every Round or Step
    status label, prefix planned, in progress, review and done with ○, ●, △ and ✓ respectively,
-   in the display language. In Korean use [○ 계획], [● 진행], [△ 검토] and [✓ 완료]. Read the
+   in the display language. In Korean use [○ 계획], [● 진행], [△ 검수] and [✓ 완료]. Read the
    managed Round's own execution/approval or its legacy index. Complete with pending approval is
-   `[△ 검토]` / `[△ Review]`, complete with accepted approval is `[✓ 완료]` / `[✓ Done]`. Append finalization
+   `[△ 검수]` / `[△ Review]`, complete with accepted approval is `[✓ 완료]` / `[✓ Done]`. Append finalization
    and subordinate activity only when recorded. Use the mappings in `references/selected-round-display.md`.
 9. When the user explicitly assigns a selectable existing Round with execution language such as
    proceed, start, continue, switch, undertake, or execute, the hook uses `codex queue` to place an

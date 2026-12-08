@@ -228,7 +228,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         def render():
             return self.run_hook(state)["reason"]
         reason = render()
-        self.assertIn("R015 [△ 검토] 결과 확인", reason)
+        self.assertIn("R015 [△ 검수] 결과 확인", reason)
         self.assertIn("└─ R015-A [✓ 완료] 결과 확인", reason)
         path.write_text(path.read_text().replace("accepted", "rejected"))
         self.pending.clear(self.thread_id)
@@ -245,7 +245,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
                                            execution="in_progress", parent="R024")]
         for execution, approval, finalization, expected in (
             ("complete", "accepted", "pending", "[✓ 완료] · 정리 대기 · 하위 Step 진행 중"),
-            ("complete", "pending", "in_progress", "[△ 검토] · 정리 중 · 하위 Step 진행 중"),
+            ("complete", "pending", "in_progress", "[△ 검수] · 정리 중 · 하위 Step 진행 중"),
             ("blocked", "pending", None, "[차단] · 하위 Step 진행 중"),
             ("complete", "rejected", "complete", "[반려] · 하위 Step 진행 중"),
         ):
@@ -260,7 +260,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
             "planned": (("○ 계획", "○ Planned"), ("○ 계획", "○ Planned"), ("반려", "Rejected")),
             "in_progress": (("● 진행", "● In Progress"), ("● 진행", "● In Progress"), ("반려", "Rejected")),
             "blocked": (("차단", "Blocked"), ("차단", "Blocked"), ("반려", "Rejected")),
-            "complete": (("△ 검토", "△ Review"), ("✓ 완료", "✓ Done"), ("반려", "Rejected")),
+            "complete": (("△ 검수", "△ Review"), ("✓ 완료", "✓ Done"), ("반려", "Rejected")),
             "cancelled": (("취소", "Cancelled"),) * 3,
             "superseded": (("대체", "Superseded"),) * 3,
         }
