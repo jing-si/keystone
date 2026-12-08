@@ -78,7 +78,7 @@ class KeystoneSessionTitleContractTest(unittest.TestCase):
             "UserPromptSubmit",
             "codex queue",
             "unaccepted parent and child Rounds",
-            "`[△ 검토 대기]` / `[△ Review]`",
+            "`[△ 검토]` / `[△ Review]`",
             "MUST translate every displayed title",
             "{local Round ref}:{phrase}",
             "user's primary language",

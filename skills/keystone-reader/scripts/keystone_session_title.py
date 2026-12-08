@@ -305,7 +305,7 @@ def _round_source(project_root: Path, candidate: Mapping[str, Any]):
 
 
 ROUND_LABELS = {
-    "Planned": "계획", "In Progress": "진행 중", "Blocked": "차단", "Review": "검토 대기",
+    "Planned": "계획", "In Progress": "진행", "Blocked": "차단", "Review": "검토",
     "Done": "완료", "Rejected": "반려", "Skipped": "스킵", "Cancelled": "취소",
     "Superseded": "대체", "Unknown": "미상",
 }

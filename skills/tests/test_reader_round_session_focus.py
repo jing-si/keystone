@@ -45,7 +45,7 @@ class ReaderRoundSessionFocusContractTest(unittest.TestCase):
             "Do not infer selection merely because one active Round exists",
             "unaccepted parent and child Rounds",
             "never auto-select a sole candidate",
-            "`[△ 검토 대기]` / `[△ Review]`",
+            "`[△ 검토]` / `[△ Review]`",
             "Exclude only `accepted` and `cancelled`",
             "project's preferred language",
             "MUST translate every displayed title",

@@ -25,7 +25,7 @@ Round 선택 목록과 계층도는 같은 Round 행을 쓴다. 현재 Work Stat
 - 기존 문서 방식에서는 해당 Round 색인의 `round_status`와 `approval.state`를 조합한다.
   `accepted`로 종료된 Round는 [✓ 완료]다. `complete`인데 승인 근거가 없으면 [미상]이다.
 - 종료 사유 또는 취소·대체 실행값을 우선하고 이어서 결과 반려와 실행 상태를 확인한다.
-  `active`와 `in_progress`는 [● 진행 중]이다. Round와 Step의 한·영 표기는 아래 표를 따른다.
+  `active`와 `in_progress`는 [● 진행]이다. Round와 Step의 한·영 표기는 아래 표를 따른다.
 - Round 자신의 정리가 `pending`이면 제목 뒤에 `· 정리 대기`, `in_progress`이면 `· 정리 중`을 붙인다.
   그 밖의 정리값에는 덧붙이지 않는다. 같은 local Round의 하위 실행 상태가 Round 표시와 다르면
   `· 하위 Step 차단`이나 `· 하위 Step 진행 중`처럼 뒤에 적는다. 같은 실행 상태의 Step과 Work가 있으면
@@ -35,9 +35,9 @@ Step은 계층도와 진행 순서도에 같은 이름을 쓴다.
 
 | Round·Step 근거 | 한국어 | English |
 |---|---|---|
-| 계획 / 진행 중 | [○ 계획] / [● 진행 중] | [○ Planned] / [● In Progress] |
+| 계획 / 진행 중 | [○ 계획] / [● 진행] | [○ Planned] / [● In Progress] |
 | 실행 차단 또는 확인된 차단 gate | [차단] | [Blocked] |
-| 실행 완료·결과 확인 대기 (`complete` + `pending`) | [△ 검토 대기] | [△ Review] |
+| 실행 완료·결과 확인 대기 (`complete` + `pending`) | [△ 검토] | [△ Review] |
 | 실행 완료·결과 수락 (`complete` + `accepted`) | [✓ 완료] | [✓ Done] |
 | 결과 반려 | [반려] | [Rejected] |
 | 수행 생략 종료 / 취소 / 대체 | [스킵] / [취소] / [대체] | [Skipped] / [Cancelled] / [Superseded] |
@@ -69,7 +69,7 @@ Step은 계층도와 진행 순서도에 같은 이름을 쓴다.
 ```text
                S01 [✓ 완료]
           ┌──────────┴──────────┐
- ▶ S02 [● 진행 중]       S03 [● 진행 중]
+   ▶ S02 [● 진행]          S03 [● 진행]
           └──────────┬──────────┘
                 S04 [차단]
                      │
