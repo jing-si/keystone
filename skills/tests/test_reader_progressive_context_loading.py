@@ -75,24 +75,24 @@ class ReaderProgressiveContextLoadingTest(unittest.TestCase):
 
     def test_active_round_zero_one_and_multi_boundaries_are_preserved(self):
         for phrase in (
-            "Active parent Round가 없으면",
+            "선택 가능한 Round가 없으면",
             "하나뿐이어도 자동으로",
             "자유로운 검토·조사·확인",
         ):
             self.assertIn(phrase, self.project)
 
         for phrase in (
-            "Active parent Round가 0개이면",
+            "선택 가능한 Round가 0개이면",
             "후보가 하나여도 자동 선택하지 않는다",
             "자유로운 검토 범위",
         ):
             self.assertIn(phrase, self.standard)
 
         for phrase in (
-            "no incomplete Rounds",
+            "no selectable Rounds",
             "A sole active Round is reported but never selected automatically",
             "unaccepted parent and child Rounds",
-            "complete / pending · 수용 대기",
+            "`[검토]` / `[Review]`",
             "Exclude only `accepted` and `cancelled`",
             "Free-form follow-up",
         ):

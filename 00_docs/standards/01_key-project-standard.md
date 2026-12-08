@@ -1071,8 +1071,8 @@ work preparation, context brief 생성을 지원한다. Reader는 아티팩트 �
 있을 때만 관련 index를 따라 제한적으로 읽는다. 그 결과로 목적, 범위, 문서 구조, 권위와 중요한
 미해결 사항을 담은 간결한 project brief를 먼저 만들고, 그 다음 canonical Work State를 결합한다.
 
-Active parent Round가 없으면 빈 상태와 다음 actor만 보고하고 상세 Work 문서나 Linker를 확장하지
-않는다. 하나 이상이면 미완료 parent·child Round와 current Step을 안내하되 하나뿐이어도 자동으로
+선택 가능한 Round가 없으면 빈 상태와 다음 actor만 보고하고 상세 Work 문서나 Linker를 확장하지
+않는다. 하나 이상이면 해당 parent·child Round를 안내하되 하나뿐이어도 자동으로
 세션 focus를 선택하지 않는다. 사용자가 기존 Round 수행을 명시하거나 자유로운 검토·조사·확인
 범위를 제시한 뒤에만 그 문맥으로 진행한다. 선택된 Work를 준비할 때는 Work Order, Progress, 적용
 기준서와 feature 문서를 먼저 읽는다. Artifact context, owner/ref, 구현·테스트 후보가 실제로 필요할
@@ -1614,7 +1614,7 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
    comment를 보존한다. Invalid TOML, duplicate/conflicting table 또는 안전한 최소 edit가 불가능한
    구조는 no-write conflict로 보고한다.
 6. Thread title hint는 최초 Reader gate에서 다음 중 하나가 명확할 때 적용한다.
-   - 사용자가 `accepted`, `cancelled`가 아닌 기존 parent 또는 child Round ref와 `진행`, `시작`,
+   - 사용자가 선택 가능한 기존 parent 또는 child Round ref와 `진행`, `시작`,
      `계속`, `전환`, `착수`, `수행` 같은 수행 의미를 결합한다.
    - 사용자가 작업서 생성·작성·수정·개정을 실제로 시작하며 신규 또는 기존 Round 범위를
      명시한다.
@@ -1627,14 +1627,14 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
    않는다. Same-session 요청은 Author가 write 직전에 ref 충돌을 재검증하도록 명시한다. 충돌 시
    Author는 실제 source ref를 조정할 수 있지만 이미 생성된 native title의 retitle은 보장하지 않는다.
 8. Bare `$keystone-reader`가 들어오면 trusted project의 `UserPromptSubmit` hook은 accepted Reader
-   turn 전에 Work State의 `accepted`, `cancelled`가 아닌 parent·child Round를 안내한다.
+   turn 전에 관리형은 열려 있는 모든 Round를, 기존 문서 방식은 `accepted`, `cancelled`를 제외한 parent·child Round를 안내한다.
    Parent 번호 오름차순으로 정렬하고 각 parent 바로 아래에 child suffix를 Excel-column 오름차순으로
-   들여써서 묶는다. 미수용 parent와 child를 개수 제한 없이 모두 표시하며 `외 N개`로 생략하지 않는다.
+   들여써서 묶는다. 후보 parent와 child를 개수 제한 없이 모두 표시하며 `외 N개`로 생략하지 않는다.
    후보가 하나여도 자동 선택하지 않는다. Hook fail-open으로 Reader가 직접 안내할 때도 같은 집합,
-   정렬과 전체 표시 규칙을 사용한다. 첫 줄은 `Keystone ready · 미완료 Round N개`이며, 후보는
+   정렬과 전체 표시 규칙을 사용한다. 첫 줄은 `Keystone ready · 선택 가능한 Round N개`이며, 후보는
    `╭─ Round 선택`으로 시작하는 오른쪽 테두리 없는 열린 박스에 표시한다. 각 항목은
-   `{Round ref} · {status} · {제목}` 한 줄이다. `complete` Round는 구현·검증 완료 뒤 명시적 수용이
-   남은 상태이므로 `complete / pending · 수용 대기`로 표시한다. Parent 또는 독립 항목에는 번호를
+   `{Round ref} [상태] 제목` 한 줄이다. 목록과 계층도에서 Round 자체의 실행 완료·승인 대기는
+   [검토]/[Review], 실행 완료·수락은 [완료]/[Done]으로 표시한다. 정리 대기·진행과 하위 실행 상황은 제목 뒤에 덧붙인다. Parent 또는 독립 항목에는 번호를
    붙이고 child는
    parent 아래에서 `└─`로 연결하며 parent 그룹 사이는 빈 `│` 줄로 나눈다. 폭 맞춤용 공백은 넣지
    않고 `╰─ 어느 Round에 집중할까요?`로 닫는다. Pre-model hook은 canonical source 제목을 사용하고,
@@ -1647,7 +1647,7 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
 9. 사용자는 안내 뒤 기존 Round 수행, 작업서 authoring 착수 또는 자유로운 검토·조사·확인·상태
    조회를 입력할 수 있다. 앞의 두 경우는 title hint와 함께, 후자는 Keystone title hint 없이 원 Reader 요청과 결합해
    같은 session에 `codex queue`한다. 선택·후속 요청은 session ID별 OS 임시 파일에만 보관하고
-   resume 성공 즉시 삭제한다. 미완료 Round가 없으면 원 요청을 즉시 통과시킨다.
+   resume 성공 즉시 삭제한다. 선택 가능한 Round가 없으면 원 요청을 즉시 통과시킨다.
 10. Hook은 fail-open이다. Work State, 임시 상태 또는 `codex queue` 실패 시 원래 Reader 요청을 계속
    진행하며 `/rename`을 제안하지 않는다. 재진입 marker는 queue된 요청의 반복 차단을 방지한다.
    Codex SQLite, rollout, global config를 직접 수정하거나 plugin, MCP, daemon, watcher, App Server,

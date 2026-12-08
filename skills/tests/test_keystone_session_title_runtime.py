@@ -1,5 +1,7 @@
 # keystone: id=key.test.r020.keystone-session-title-runtime kind=output_artifact artifact_kind=test verifies=key.standard.project.std-keystone-063 key.standard.skill.reader.round-session-focus
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+import io
 import json
 from pathlib import Path
 import re
@@ -126,11 +128,11 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         self.assertFalse(result["suppressOutput"])
         self.assertEqual(
             "\n".join((
-                "Keystone ready · 미완료 Round 1개",
+                "Keystone ready · 선택 가능한 Round 1개",
                 "",
                 "╭─ Round 선택 ─────────────────────────",
                 "│",
-                "│  1. R015 · active · r015 work",
+                "│  1. R015 [진행]",
                 "│",
                 "╰─ 어느 Round에 집중할까요?",
             )),
@@ -141,6 +143,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
 
     def test_incomplete_rounds_include_unaccepted_complete_and_exclude_closed_statuses(self):
         result = self.run_hook(state_with_rounds([
+            ("R001", None),
             ("R010", "accepted", [("R010-AE", "planned")]),
             ("R015", "active", [("R015-AE", "complete")]),
             ("R018", "planned"),
@@ -149,13 +152,13 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         ]))
 
         reason = result["reason"]
-        self.assertNotIn("- R010 ·", reason)
-        self.assertNotIn("1. R010\n", reason)
+        self.assertNotIn("R001", reason)
+        self.assertNotIn("R010 [", reason)
         self.assertIn("R010-AE", reason)
         self.assertIn("R015", reason)
         self.assertIn("R018", reason)
-        self.assertIn("└─ R015-AE · complete / pending · 수용 대기", reason)
-        self.assertIn("R021 · complete / pending · 수용 대기", reason)
+        self.assertIn("└─ R015-AE [미상]", reason)
+        self.assertIn("R021 [미상]", reason)
         self.assertNotIn("R020", reason)
 
     def test_all_candidates_are_shown_in_round_ascending_order(self):
@@ -170,7 +173,7 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
 
         expected_refs = ["R015"] + ["R{:03d}".format(number) for number in range(30, 52)]
         self.assertEqual(expected_refs, [re.search(r"R\d+", line).group() for line in lines])
-        self.assertIn("미완료 Round 23개", result["reason"])
+        self.assertIn("선택 가능한 Round 23개", result["reason"])
         self.assertNotIn("외 ", result["reason"])
 
     def test_all_children_are_shown_beyond_the_former_limit(self):
@@ -186,8 +189,8 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
             re.search(r"R\d+-[A-Z]+", line).group() for line in lines if "└─" in line
         ]
         self.assertEqual(child_refs, displayed_children)
-        self.assertIn("미완료 Round 30개", result["reason"])
-        self.assertIn("│  2. R016 · complete / pending · 수용 대기", result["reason"])
+        self.assertIn("선택 가능한 Round 30개", result["reason"])
+        self.assertIn("│  2. R016 [미상]", result["reason"])
         self.assertNotIn("외 ", result["reason"])
 
     def test_children_are_nested_below_parent_in_excel_suffix_order(self):
@@ -214,6 +217,91 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         self.assertLess(child_b, child_ae)
         self.assertEqual("│", lines[parent_16 - 1])
         self.assertTrue(result["reason"].endswith("╰─ 어느 Round에 집중할까요?"))
+
+    def test_legacy_complete_reads_each_rounds_own_approval(self):
+        state = state_with_rounds([("R015", "complete", [("R015-A", "complete")])])
+        for ref, approval in (("R015", "pending"), ("R015-A", "accepted")):
+            path = self.root / "00_docs" / ref.lower() / "00_key-index.md"
+            path.parent.mkdir(parents=True)
+            path.write_text(f"---\nround_status: complete\napproval: {{state: {approval}}}\n"
+                            f"---\n# {ref} 결과 확인\n", encoding="utf-8")
+        def render():
+            return self.run_hook(state)["reason"]
+        reason = render()
+        self.assertIn("R015 [검토] 결과 확인", reason)
+        self.assertIn("└─ R015-A [완료] 결과 확인", reason)
+        path.write_text(path.read_text().replace("accepted", "rejected"))
+        self.pending.clear(self.thread_id)
+        self.assertIn("└─ R015-A [반려]", render())
+
+    def test_managed_own_state_survives_active_step_aggregation(self):
+        state = state_with_rounds([("R024", "active")])
+        view = state["state"]
+        view["mode"] = "managed_state"
+        view["round_hierarchy"][0]["management"] = "open"
+        own = dict(kind="round", ref="R024", execution="complete",
+                   approval="accepted", finalization="pending")
+        view["managed_items"] = [own, dict(kind="step", ref="R024/S01",
+                                           execution="in_progress", parent="R024")]
+        for execution, approval, finalization, expected in (
+            ("complete", "accepted", "pending", "[완료] · 정리 대기 · 하위 Step 진행 중"),
+            ("complete", "pending", "in_progress", "[검토] · 정리 중 · 하위 Step 진행 중"),
+            ("blocked", "pending", None, "[차단] · 하위 Step 진행 중"),
+            ("complete", "rejected", "complete", "[반려] · 하위 Step 진행 중"),
+        ):
+            with self.subTest(expected=expected):
+                own.update(execution=execution, approval=approval, finalization=finalization)
+                self.pending.clear(self.thread_id)
+                self.assertIn("R024 " + expected, self.run_hook(state)["reason"])
+
+    def test_managed_round_display_matrix_in_both_languages(self):
+        # Column order is pending, accepted, rejected.
+        labels = {
+            "planned": (("계획", "Planned"), ("계획", "Planned"), ("반려", "Rejected")),
+            "in_progress": (("진행", "In Progress"), ("진행", "In Progress"), ("반려", "Rejected")),
+            "blocked": (("차단", "Blocked"), ("차단", "Blocked"), ("반려", "Rejected")),
+            "complete": (("검토", "Review"), ("완료", "Done"), ("반려", "Rejected")),
+            "cancelled": (("취소", "Cancelled"),) * 3,
+            "superseded": (("대체", "Superseded"),) * 3,
+        }
+        suffixes = {None: ("", ""), "pending": (" · 정리 대기", " · Pending finalization"),
+                    "in_progress": (" · 정리 중", " · Finalizing"), "complete": ("", ""), "waived": ("", "")}
+        for execution, pairs in labels.items():
+            for approval, labels_by_language in zip(("pending", "accepted", "rejected"), pairs):
+                for finalization, suffix in suffixes.items():
+                    item = dict(kind="round", ref="R024-A", execution=execution,
+                                approval=approval, finalization=finalization)
+                    state = dict(mode="managed_state", managed_items=[item])
+                    entry, = SESSION_TITLE._incomplete_rounds(state)
+                    for lang, label, note in zip(("ko", "en"), labels_by_language, suffix):
+                        with self.subTest(execution=execution, approval=approval, finalization=finalization, lang=lang):
+                            self.assertEqual(f"R024-A [{label}]{note}", SESSION_TITLE._round_row(self.root, entry, lang))
+
+    def test_direct_open_uses_only_the_requested_rounds_verified_closure(self):
+        marker = self.root / "00_docs/state/manifest.json"
+        marker.parent.mkdir(parents=True)
+        marker.write_text('{"schema_version":1,"mode":"managed"}', encoding="utf-8")
+        order = "00_docs/works/r024/round/key-work-round.md"
+        path = self.root / order
+        path.parent.mkdir(parents=True)
+        document = "# R024 Round title\n"
+        for number, (reason, execution, approval, label) in enumerate((
+                ("complete", "complete", "accepted", "Done"), ("skipped", "planned", "pending", "Skipped"),
+                ("cancelled", "cancelled", "pending", "Cancelled"), ("superseded", "superseded", "pending", "Superseded"))):
+            ref = f"R{24 + number:03d}"
+            item = dict(ref=ref, kind="round", parent=None, execution=execution,
+                        approval=approval, finalization=None, order_path=order)
+            event = dict(ref=ref, result=item, at="2026-12-08", note="fixture")
+            for record in (dict(event, event="created"), dict(event, event="closed", reason=reason)):
+                document += "<!-- keystone-work-event " + json.dumps(record) + " -->\n"
+            path.write_text(document, encoding="utf-8")
+            args = ["--root", str(self.root), "--order-path", order, "--lang", "en", "--round-display"]
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(0, SESSION_TITLE.main(args + [ref]))
+            self.assertTrue(output.getvalue().startswith(f"{ref} [{label}]"))
+        with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+            self.assertEqual(1, SESSION_TITLE.main(args + ["R999"]))
 
     def test_no_incomplete_round_allows_reader_without_title_hint(self):
         result = self.run_hook(state_with_rounds([("R019", "accepted")]))
@@ -447,8 +535,8 @@ class ManagedTitleIdentityTest(unittest.TestCase):
         candidates = SESSION_TITLE._incomplete_rounds(state)
         self.assertEqual("accepted", candidates[0]["approval"])
         with tempfile.TemporaryDirectory() as directory:
-            message = SESSION_TITLE._selection_reason(Path(directory), state, candidates)
-        self.assertIn("complete / accepted · 관리 중", message)
+            message = SESSION_TITLE._selection_reason(Path(directory), candidates)
+        self.assertIn("R024 [완료]", message)
         self.assertNotIn("수용 대기", message)
 
 

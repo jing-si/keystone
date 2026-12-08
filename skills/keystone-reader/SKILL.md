@@ -292,9 +292,9 @@ context-readiness entry point, not the cache owner.
 4. Treat the selection as non-authoritative session context. When the user answers, resume automatically
    with the selected Round. Keep unselected Rounds unchanged and never persist the selection in project
    source, a cache, or a canonical pointer.
-5. Skip the focus question when there are no incomplete Rounds or the request asks for review,
-   investigation, confirmation, status, all active Rounds, or a cross-Round comparison. With no active
-   parent Rounds, report the empty set and next actor without detailed Work reading or Linker. A sole
+5. Skip the focus question when there are no selectable Rounds or the request asks for review,
+   investigation, confirmation, status, all active Rounds, or a cross-Round comparison. With no
+   selectable Rounds, report the empty set and next actor without detailed Work reading or Linker. A sole
    active Round is reported but never selected automatically.
 6. After the Round focus gate is resolved or skipped, inform the user of the current in-progress Steps
    in the explicitly selected Round. Do not ask the user to choose a Step. Without an explicit Step
@@ -303,16 +303,15 @@ context-readiness entry point, not the cache owner.
    executable Step. Do not change Step status or priority through this session choice.
 7. When `.codex/config.toml` opts in, its project-local `UserPromptSubmit` hook runs the package-local
    `scripts/keystone_session_title.py --hook` before the first Reader request is accepted. A bare Reader
-   request lists unaccepted parent and child Rounds in ascending parent number order, nesting each child
-   immediately below its parent in Excel-column suffix order. Include `complete` as
-   `complete / pending · 수용 대기`, because completed implementation still needs explicit acceptance.
-   Exclude only `accepted` and `cancelled`. Show every remaining Round entry without a count limit or
+   request lists every open managed Round. In legacy mode, list unaccepted parent and child Rounds.
+   Legacy candidates require a declared Round status. Exclude only `accepted` and `cancelled` among those statuses. Use ascending parent number order and nest
+   children immediately below each parent in Excel-column suffix order. Show every remaining Round entry without a count limit or
    an `외 N개` omission summary; never auto-select a sole candidate. Never emit an excluded parent as a grouping
    header. If only its child remains, render that child as a numbered entry with its full local ref.
 8. Whether the candidate list comes from the hook or Reader's own fail-open response, start with
-   `Keystone ready · 미완료 Round N개` and render an open-left selection box headed by
+   `Keystone ready · 선택 가능한 Round N개` and render an open-left selection box headed by
    `╭─ Round 선택`. Use one line per Round in the stable form
-   `{Round ref} · {status} · {title}`, number parent or standalone entries, and prefix a nested child
+   `{Round ref} [{status}] {title}`, number parent or standalone entries, and prefix a nested child
    with `└─`. Separate parent groups with a blank `│` line, use no right border or width padding, and
    close with `╰─ 어느 Round에 집중할까요?`. Do not add separate Step, gate, baseline, source, or
    rationale lines to the candidate list. The pre-model hook uses the concise canonical source title
@@ -321,8 +320,11 @@ context-readiness entry point, not the cache owner.
    source-title language is never display authority. Preserve identifiers and necessary proper nouns,
    but do not leave ordinary source-title wording in another language or mix display languages merely
    because the source title is written that way. Translate only the title instead of adding an
-   explanation.
-9. When the user explicitly assigns an incomplete existing Round with execution language such as
+   explanation. Use the same Round status rules in the list and the opened hierarchy. Read the
+   managed Round's own execution/approval or its legacy index. Complete with pending approval is
+   `[검토]` / `[Review]`, complete with accepted approval is `[완료]` / `[Done]`. Append finalization
+   and subordinate activity only when recorded. Use the mappings in `references/selected-round-display.md`.
+9. When the user explicitly assigns a selectable existing Round with execution language such as
    proceed, start, continue, switch, undertake, or execute, the hook uses `codex queue` to place an
    equivalent marked request back into the same session. Its title hint is `{local Round ref}:{phrase}`
    without a `프로그래스` prefix, and the phrase describes the work in the user's primary language using
@@ -498,8 +500,7 @@ Check that Reader:
     prevents Reader-Linker recursion in one call chain; Reader itself remains source read-only.
 12. Keeps global Round identity on the parent while preserving child-local status, Work ownership,
     active Steps, declared order, and unresolved child evidence from Work State schema v5.
-13. Lists unaccepted parent and child Rounds before a bare Reader turn, including complete/pending
-    acceptance work, never auto-selects a sole candidate, and preserves free-form review,
+13. Lists every managed Round still open or the legacy unaccepted parent and child Rounds before a bare Reader turn, never auto-selects a sole candidate, and preserves free-form review,
     investigation, confirmation, and status requests.
 14. Informs the user of in-progress Steps, selects the lowest executable Step without asking, and
     explains a blocked-lowest fallback without changing Step status or priority.
@@ -509,8 +510,8 @@ Check that Reader:
     for explicit audit, release verification, or scope conflict.
 17. Uses a selected Work's recorded exact worktree path before artifact discovery, falls back only to the
     current worktree when the field is absent, and reports stale/mismatch without global worktree search.
-18. Adds one prefix-free, five-character-or-shorter native title hint only for explicit execution of an
-    incomplete existing Round or actual Work Order authoring, derives but never reserves a new Round ref,
+18. Adds one prefix-free, five-character-or-shorter native title hint only for explicit execution of a
+    selectable existing Round or actual Work Order authoring, derives but never reserves a new Round ref,
     shows every candidate without truncation, and never persists selection or proposes a manual rename fallback.
 
 ## Bounded Discovery Request (R018)

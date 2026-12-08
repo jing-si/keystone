@@ -139,9 +139,9 @@ Reader는 mode와 무관하게 다음 순서를 따른다.
    `project_brief`를 만든다.
 6. Installed Reader package의 Work State runtime을 실행하고 passing envelope를 root/round/work
    index와 active Progress narrative에 결합해 active parent Round 집합을 찾는다.
-7. Accepted가 아닌 parent·child Round가 있으면 Work State 요약의 Round별 진행 중 Step까지만
+7. 선택 가능한 parent·child Round가 있으면 Work State 요약의 Round별 진행 중 Step까지만
    확인하고 아래 Round session focus gate를 적용한다. 후보가 하나여도 자동 선택하지 않는다.
-8. Active parent Round가 0개이면 빈 상태와 다음 actor를 보고하고 상세 Work 문서, repository 또는
+8. 선택 가능한 Round가 0개이면 빈 상태와 다음 actor를 보고하고 상세 Work 문서, repository 또는
    Linker 범위로 확장하지 않는다. 기존 Round 수행이 명시되거나 자유로운 검토 범위가 주어져 gate가
    해소되면 선택된 Round의 index와 active Work node index, 작업서(4), 진행 기록(5)을 읽어
    `round_id`, `work_id`, `active_steps`, `early_work`와 실행 가능 Step 후보를 함께 복구한다.
@@ -235,15 +235,16 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
 새 source 형식을 처리하는 실제 runtime이 준비되기 전에는 기존 Work node 기반 복구를 유지하고
 지원 한계를 보고한다. 이 기준 개정만으로 설치된 runtime이 새 형식을 지원한다고 주장하지 않는다.
 
-1. Passing Work State에 `accepted`, `cancelled`가 아닌 parent 또는 child Round가 있으면 session-title integration의
-   pre-submit hook은 bare Reader 요청 전에 각 local Round ref, status, Work와 현재 Step을 간결히
-   안내한다. Parent 번호와 child Excel suffix 오름차순으로 묶어 개수 제한 없이 모두 표시하고
+1. Passing Work State에서 session-title integration의 pre-submit hook은 bare Reader 요청에 관리 중인 모든 Round를 안내한다.
+   기존 문서 방식에서는 상태가 선언된 parent와 child Round 중 `accepted`, `cancelled`를 제외한 항목이 후보다. Parent 번호와 child Excel suffix 오름차순으로 묶어 개수 제한 없이 모두 표시하고
    `외 N개`로 생략하지 않는다.
    Hook이 fail-open되어 Reader가 직접 후보를 보여줄 때도 같은 집합과 정렬을 사용한다.
-   첫 줄은 `Keystone ready · 미완료 Round N개`로 전체 후보 수를 알리고, 후보는
+   첫 줄은 `Keystone ready · 선택 가능한 Round N개`로 전체 후보 수를 알리고, 후보는
    `╭─ Round 선택`으로 시작하는 오른쪽 테두리 없는 열린 박스 안에 표시한다. 각 항목은
-   `{Round ref} · {status} · {제목}` 한 줄로 제한한다. `complete` Round는 구현·검증 완료 뒤에도
-   명시적 수용이 남아 있으므로 `complete / pending · 수용 대기`로 표시한다. Parent 또는 독립
+   `{Round ref} [상태] 제목` 한 줄로 표시한다. 목록과 열린 계층도 모두 관리형은 Round 자체의
+   실행·승인값, 기존 문서 방식은 해당 Round 색인에서 상태를 읽는다. 실행 완료·승인 대기는 [검토],
+   실행 완료·수락은 [완료], 승인 근거가 빠진 실행 완료는 [미상]이다. 정리 대기·진행 및 Round와 다른
+   하위 실행 상태는 제목 뒤에 덧붙인다. Parent 또는 독립
    항목에는 번호를 붙이고,
    child는 parent 아래에서 `└─`로 연결하며 parent 그룹 사이는 빈 `│` 줄로 나눈다. 폭 맞춤용
    공백은 넣지 않고 `╰─ 어느 Round에 집중할까요?`로 닫는다. Pre-model hook은 canonical source
@@ -267,15 +268,17 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
    - **계층도**는 해당 local Round 전체의 Work와 Step을 `ID [상태] 이름`으로 적는다.
      Round 직속 Step은 Work와 같은 깊이에 두며 Task는 Step 상세 요청 때만 펼친다. 명시된
      선행 Step만 `(D:S02,S03)`로 표시하고 다른 Round의 Step은 전체 참조를 쓴다.
-   - 각 항목의 원천 상태에 따라 계획·진행·차단·완료(수락 대기)·수락·반려·스킵(생략 종료)·
-     취소·대체 중 하나를 두 글자로 표시한다. 근거가 부족하면 미상이다. Work와 Round는
-     자체 상태를 읽는다. 작업서 예시, 다른 Work의 상태 또는 단순 번호 순서로 추정하지 않는다.
+   - Step은 계획·진행·차단·검토·완료·반려·스킵·취소·대체·미상으로 표시한다. 영어 표기는
+     각각 Planned, In Progress, Blocked, Review, Done, Rejected, Skipped, Cancelled, Superseded,
+     Unknown이다. 수행을 마치고 결과 확인을 기다리면 [검토]/[Review], 결과까지 수락되면
+     [완료]/[Done]이다. Round는 선택 목록의 한·영 표기를 따르고 Work는 자체 기록과 기존 표기를 따른다. 작업서 예시나
+     번호 순서로 상태를 추정하지 않는다.
    - **진행 순서도**는 현재 세션의 Step에만 ▶를 붙이고, 번호와 상태만 세로 고정폭으로 표시한다.
      순차는 중앙의 │ 한 줄, 확인된 병렬 분기는 ┌─┴─┐, 합류는 └─┬─┘로 연결한다.
      선택한 Round의 첫 Step부터 마지막 Step까지 계획의 실행 순서를 따른다. 계층도의 모든
      Step을 상태와 개수에 관계없이 한 번씩 표시한다. 모두 종료된 Round도 전체를 그린다.
      수락 대기로 차단된 경우 해당 Step과 이유를 아래 한 줄에 적는다.
-6. `Keystone 세션 제목 표시`가 구성된 trusted project에서는 `accepted`, `cancelled`가 아닌 기존
+6. `Keystone 세션 제목 표시`가 구성된 trusted project에서는 선택 가능한 기존
    Round 수행 또는 작업서 생성·수정 착수 의도가 명확할 때 Work/Step이 어떤 작업인지 사용자의
    주 언어로 설명하는 5자 이내 대표 문구를 만든다. Child 실행은 `R015-AE:{대표 문구}`처럼 local
    ref를 사용하고 `프로그래스` prefix를 넣지 않는다.
@@ -283,7 +286,7 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
    authoring은 모든 선언 parent 다음 숫자를 비권위 예정 ref로 사용한다. 예정 ref는 source 예약이
    아니며 Author가 write 직전에 충돌을 재검증한다.
 7. Project-local `UserPromptSubmit` hook은 최초 Reader 요청 전에 package-local helper를 실행한다.
-   Helper는 bare Reader 요청이면 미완료 후보와 자유 입력 경로를 먼저 안내하고, 명시적 기존 Round
+   Helper는 bare Reader 요청이면 선택 가능한 Round와 자유 입력 경로를 먼저 안내하고, 명시적 기존 Round
    수행 또는 작업서 authoring 착수이면 title hint와 재진입 marker를 붙인 동등한 요청을 같은
    session에 `codex queue`한다. 신규 예정 ref를 queue할 때는 Author의 write 직전 충돌 재검증도
    요청한다. 작업서 검토·조사·확인·상태 조회에는 Keystone title hint를 붙이지 않는다.

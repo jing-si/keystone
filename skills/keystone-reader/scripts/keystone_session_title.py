@@ -127,7 +127,7 @@ def _active_works(state: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
 
 
 def _round_sort_key(round_ref: str) -> Any:
-    match = re.fullmatch(r"R(\d+)(?:-([A-Z]+))?", round_ref)
+    match = re.fullmatch(r"R(\d+)(?:-([A-Z]+))?", round_ref.upper())
     if match is None:
         return (sys.maxsize, sys.maxsize)
     suffix = match.group(2)
@@ -213,41 +213,48 @@ def _next_child_round_ref(
     return None
 
 
-def _incomplete_rounds(state: Mapping[str, Any]) -> Sequence[Mapping[str, str]]:
-    values = []
-    for parent in _round_hierarchy(state):
-        parent_ref = parent.get("round_ref")
-        entries = [(parent, parent_ref)]
-        children = parent.get("child_rounds")
-        if isinstance(children, list):
-            entries.extend(
-                (child, parent_ref) for child in children if isinstance(child, dict)
-            )
-        for entry, owning_parent_ref in entries:
-            round_ref = entry.get("round_ref")
-            status = entry.get("status")
-            if not isinstance(round_ref, str) or not isinstance(status, str):
-                continue
-            if entry.get("management") == "not_loaded":
-                continue
-            if entry.get("management") != "open" and status in {"accepted", "cancelled"}:
-                continue
-            values.append({
-                "round_ref": round_ref.upper(),
-                "status": status,
-                "approval": str(entry.get("approval") or "pending"),
-                "path": str(entry.get("path") or ""),
-                "parent_round_ref": str(owning_parent_ref or round_ref).upper(),
-            })
-    return tuple(sorted(
-        values,
-        key=lambda item: _round_sort_key(item["round_ref"]),
-    ))
+def _round_entries(state: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+    """Keep each Round's own execution separate from activity in its subtree."""
+    entries = []
+    activity = {}
+    if state.get("mode") == "managed_state":
+        for item in state.get("managed_items", ()):
+            ref = item["ref"]
+            if item["kind"] == "round":
+                entries.append(dict(round_ref=ref, parent_round_ref=ref.split("-")[0],
+                                    status=item["execution"], management="open",
+                                    approval=item.get("approval"), finalization=item.get("finalization"),
+                                    path=item.get("order_path")))
+            if item["kind"] in {"step", "work"} and item["execution"] in {"in_progress", "blocked"}:
+                activity.setdefault(ref.split("/")[0], set()).add((item["kind"], item["execution"]))
+    else:
+        for parent in _round_hierarchy(state):
+            for entry in (parent, *parent.get("child_rounds", ())):
+                if isinstance(entry, dict) and isinstance(entry.get("round_ref"), str):
+                    entries.append(dict(entry, parent_round_ref=parent["round_ref"]))
+        for work in _active_works(state):
+            local = activity.setdefault(work["round_ref"], set())
+            for step in work.get("active_step_candidates", ()):
+                status = step.get("work_status")
+                if status in {"active", "in_progress", "blocked"}:
+                    local.add(("step", "blocked" if status == "blocked" else "in_progress"))
+            if work.get("status") in {"active", "in_progress", "blocked"}:
+                local.add(("work", "blocked" if work["status"] == "blocked" else "in_progress"))
+    for entry in entries:
+        entry["activity"] = activity.get(entry["round_ref"], ())
+    return tuple(sorted(entries, key=lambda item: _round_sort_key(item["round_ref"])))
+
+
+def _incomplete_rounds(state: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+    return tuple(entry for entry in _round_entries(state)
+                 if entry.get("management") == "open" or
+                 (entry.get("management") != "not_loaded" and isinstance(entry.get("status"), str)
+                  and entry["status"] not in {"accepted", "cancelled"}))
 
 
 def _work_label(project_root: Path, state: Mapping[str, Any], round_ref: str) -> str:
     for work in _active_works(state):
-        if str(work.get("round_ref", "")).upper() != round_ref:
+        if str(work.get("round_ref", "")).upper() != round_ref.upper():
             continue
         raw_path = work.get("path")
         if isinstance(raw_path, str):
@@ -271,43 +278,85 @@ def _title_label(project_root: Path, state: Mapping[str, Any], round_ref: str) -
     if work_label != round_ref:
         return work_label
     for candidate in _incomplete_rounds(state):
-        if candidate["round_ref"] == round_ref:
-            return _round_label(project_root, state, candidate)
+        if candidate["round_ref"].upper() == round_ref.upper():
+            return _round_source(project_root, candidate)[0]
     return round_ref
 
 
-def _round_label(
-    project_root: Path,
-    state: Mapping[str, Any],
-    candidate: Mapping[str, str],
-) -> str:
+def _round_source(project_root: Path, candidate: Mapping[str, Any]):
     round_ref = candidate["round_ref"]
-    work_label = _work_label(project_root, state, round_ref)
-    if work_label != round_ref:
-        return work_label
-    raw_path = candidate.get("path")
-    if raw_path:
-        try:
-            text = (project_root / raw_path).read_text(encoding="utf-8")
-        except (FileNotFoundError, OSError, UnicodeError):
-            text = ""
-        metadata = parse_frontmatter(text) if text else {}
-        title = metadata.get("title") if isinstance(metadata, dict) else None
-        if isinstance(title, str) and title.strip():
-            return title.strip()
-        heading = re.search(r"^#\s+(.+?)\s*$", text, re.MULTILINE)
-        if heading is not None:
-            value = re.sub(r"^{}\s+".format(re.escape(round_ref)), "", heading.group(1))
-            value = re.sub(r"\s+(?:작업서|작업)\s*색인$", "", value)
-            if value.strip():
-                return value.strip()
-    return round_ref
+    path = candidate.get("path")
+    if not path:
+        return round_ref, {}
+    try:
+        source = (project_root / path).read_text(encoding="utf-8")
+        metadata = parse_frontmatter(source)
+    except (OSError, UnicodeError, ValueError):
+        return round_ref, {}
+    title = metadata.get("title")
+    if isinstance(title, str) and title.strip():
+        return title.strip(), metadata
+    heading = re.search(r"^#\s+(.+?)\s*$", source, re.MULTILINE)
+    if heading:
+        value = re.sub(r"^" + re.escape(round_ref) + r"\s+", "", heading.group(1))
+        value = re.sub(r"\s+(?:작업서|작업)\s*색인$", "", value)
+        return value.strip() or round_ref, metadata
+    return round_ref, metadata
+
+
+ROUND_LABELS = {
+    "Planned": "계획", "In Progress": "진행", "Blocked": "차단", "Review": "검토",
+    "Done": "완료", "Rejected": "반려", "Skipped": "스킵", "Cancelled": "취소",
+    "Superseded": "대체", "Unknown": "미상",
+}
+
+
+def _round_status(execution, approval):
+    if execution in {"cancelled", "superseded", "skipped"}:
+        return execution.capitalize()
+    if approval == "rejected":
+        return "Rejected"
+    if execution == "complete":
+        return {"accepted": "Done", "pending": "Review"}.get(approval, "Unknown")
+    return {"planned": "Planned", "active": "In Progress", "in_progress": "In Progress",
+            "blocked": "Blocked", "accepted": "Done"}.get(execution, "Unknown")
+
+
+def _round_row(project_root: Path, candidate: Mapping[str, Any], lang: str = "ko") -> str:
+    title, metadata = _round_source(project_root, candidate)
+    if candidate.get("management") in {"open", "closed"}:
+        approval, finalization = candidate.get("approval"), candidate.get("finalization")
+    else:
+        def source_state(key):
+            value = metadata.get(key)
+            return value.get("state") if isinstance(value, dict) else value
+        approval, finalization = source_state("approval"), source_state("finalization")
+    status = _round_status(candidate.get("status"), approval)
+    label = ROUND_LABELS[status] if lang == "ko" else status
+    row = "{} [{}]".format(candidate["round_ref"], label)
+    if title != candidate["round_ref"]:
+        row += " " + title
+    if finalization == "pending":
+        row += " · 정리 대기" if lang == "ko" else " · Pending finalization"
+    elif finalization == "in_progress":
+        row += " · 정리 중" if lang == "ko" else " · Finalizing"
+    for execution, summary in (("blocked", "Blocked"), ("in_progress", "In Progress")):
+        if status == summary:
+            continue
+        for kind in ("step", "work"):
+            if (kind, execution) in candidate.get("activity", ()):
+                name = kind.capitalize()
+                if lang == "ko":
+                    row += " · 하위 " + name + (" 차단" if execution == "blocked" else " 진행 중")
+                else:
+                    row += " · " + name + (" blocked" if execution == "blocked" else " in progress")
+                break
+    return row
 
 
 def _selection_reason(
     project_root: Path,
-    state: Mapping[str, Any],
-    candidates: Sequence[Mapping[str, str]],
+    candidates: Sequence[Mapping[str, Any]],
 ) -> str:
     visible_refs = {candidate["round_ref"] for candidate in candidates}
     groups = []
@@ -316,29 +365,16 @@ def _selection_reason(
     for candidate in candidates:
         round_ref = candidate["round_ref"]
         parent_ref = candidate.get("parent_round_ref", round_ref)
-        status = candidate["status"]
-        status_label = (
-            "complete / accepted · 관리 중"
-            if status == "complete" and candidate.get("approval") == "accepted"
-            else "complete / rejected · 관리 중"
-            if status == "complete" and candidate.get("approval") == "rejected"
-            else "complete / pending · 수용 대기"
-            if status == "complete" else status
-        )
-        label = _round_label(project_root, state, candidate)
+        row = _round_row(project_root, candidate)
         if round_ref == parent_ref or parent_ref not in visible_refs:
             group_number += 1
-            group = ["│  {}. {} · {} · {}".format(
-                group_number, round_ref, status_label, label
-            )]
+            group = ["│  {}. {}".format(group_number, row)]
             groups.append(group)
             parent_groups[round_ref] = group
         else:
-            parent_groups[parent_ref].append("│     └─ {} · {} · {}".format(
-                round_ref, status_label, label
-            ))
+            parent_groups[parent_ref].append("│     └─ " + row)
     lines = [
-        "Keystone ready · 미완료 Round {}개".format(len(candidates)),
+        "Keystone ready · 선택 가능한 Round {}개".format(len(candidates)),
         "",
         "╭─ Round 선택 ─────────────────────────",
         "│",
@@ -656,7 +692,7 @@ def handle_user_prompt_submit(
         if pending is not None:
             raw_candidates = pending.get("candidates")
             candidates = tuple(
-                candidate.upper()
+                candidate
                 for candidate in raw_candidates
                 if isinstance(candidate, str)
             ) if isinstance(raw_candidates, list) else candidate_refs
@@ -712,7 +748,7 @@ def handle_user_prompt_submit(
             })
             return {
                 "decision": "block",
-                "reason": _selection_reason(project_root, state, incomplete),
+                "reason": _selection_reason(project_root, incomplete),
                 "suppressOutput": False,
             }
         return _queue_result(
@@ -733,11 +769,40 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--hook", action="store_true", help="Read one UserPromptSubmit payload from stdin"
     )
+    parser.add_argument("--round-display", metavar="REF", help="Print a Round row from current Work State")
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--document-root", default="00_docs")
+    parser.add_argument("--order-path", help="Exact work-order path for a closed managed Round")
+    parser.add_argument("--lang", choices=("ko", "en"), default="ko")
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
+    if args.round_display:
+        try:
+            state = _state(evaluate_repository(args.root, args.document_root))
+            if state is None:
+                raise ValueError("Work State could not be recovered.")
+            for entry in _round_entries(state):
+                if (entry["round_ref"].upper() == args.round_display.upper()
+                        and entry.get("management") != "not_loaded"):
+                    print(_round_row(args.root, entry, args.lang))
+                    return 0
+            if args.order_path and state.get("mode") == "managed_state" and ROUND_REF.fullmatch(args.round_display):
+                from managed_work_state import StateStore
+                history = StateStore(args.root, args.document_root).inspect(args.round_display, args.order_path)
+                event = history["last_event"]
+                if history["status"] == "closed" and event["result"]["order_path"] == args.order_path:
+                    reason = event["reason"]
+                    entry = dict(round_ref=args.round_display, path=args.order_path, management="closed",
+                                 status="accepted" if reason == "complete" else reason)
+                    print(_round_row(args.root, entry, args.lang))
+                    return 0
+            raise ValueError("No current Round or verified closure for this reference.")
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
     if not args.hook:
         return 0
     try:
