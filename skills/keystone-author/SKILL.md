@@ -10,6 +10,12 @@ description: "Create or revise Keystone source documents, standards, work orders
 
 # keystone-author
 
+On a Discuss handoff, support the moderator with source formatting and reference checks.
+The moderator alone writes the single key-discussion.md and discussion state. For an
+authorized follow-up Work Order, cite the relevant discussion section and its evidence.
+Distinguish the moderator's recommendation from the user's decision. Apply only separately
+approved changes to the affected sources.
+
 ## Review Policy and Step Definitions
 
 For policy-relevant creation/closure, follow `references/management-review.md`. If mode is unset,

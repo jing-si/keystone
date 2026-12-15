@@ -10,6 +10,8 @@ description: "Provide bounded Keystone context, execute directly when no externa
 
 # keystone-coordinator
 
+A Discuss conclusion is a recommendation. Start a follow-up only within the user-approved scope, preserving unresolved dissent. The moderator owns discussion progress separately from Work State.
+
 ## Management Review Execution
 
 Follow `references/management-review.md` for Round checks and full review. Main owns writer coordination,

@@ -20,6 +20,7 @@ SKILLS=(
   keystone-coordinator
   keystone-ideas
   keystone-connect
+  keystone-discuss
 )
 
 echo "Repository: $REPO_ROOT"
@@ -88,6 +89,10 @@ verify_package_tree() {
   require_file "$base/keystone-connect/scripts/github_workflow.py"
   require_file "$base/keystone-connect/references/connected-standards.md"
   require_file "$base/keystone-ideas/scripts/ideas.py"
+  require_file "$base/keystone-discuss/scripts/discussion.py"
+  require_file "$base/keystone-discuss/scripts/participants.py"
+  require_file "$base/keystone-discuss/references/records.md"
+  require_file "$base/keystone-discuss/references/participation.md"
 
   require_executable "$base/keystone-reader/scripts/keystone_session_title.py"
 
@@ -123,6 +128,7 @@ verify_python_entrypoints() {
   run_python_help "$base/keystone-connect/scripts/standards_runtime.py"
   run_python_help "$base/keystone-connect/scripts/github_workflow.py"
   run_python_help "$base/keystone-ideas/scripts/ideas.py"
+  run_python_help "$base/keystone-discuss/scripts/discussion.py"
   run_direct_help "$base/keystone-reader/scripts/keystone_session_title.py"
   run_python_help "$base/keystone-author/scripts/validate_finalization.py"
   run_python_help "$base/keystone-author/scripts/run_finalization_validation.py"
@@ -189,7 +195,7 @@ if [ -z "$SOURCE_REVISION" ]; then
 elif [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null || true)" ]; then
   SOURCE_DIRTY=true
 fi
-printf '{"schema_version":1,"package_version":"%s","source_commit":"%s","source_dirty":%s,"skills":["keystone-init","keystone-reader","keystone-author","keystone-clarify","keystone-linker","keystone-coordinator","keystone-ideas","keystone-connect"]}\n' \
+printf '{"schema_version":1,"package_version":"%s","source_commit":"%s","source_dirty":%s,"skills":["keystone-init","keystone-reader","keystone-author","keystone-clarify","keystone-linker","keystone-coordinator","keystone-ideas","keystone-connect","keystone-discuss"]}\n' \
   "$PACKAGE_VERSION" "$SOURCE_REVISION" "$SOURCE_DIRTY" > "$STAGED_SKILLS/.keystone-install.json"
 
 BACKUP_ROOT="$DEST_ROOT/.keystone-backups/$(date -u +%Y%m%dT%H%M%SZ)-$$"

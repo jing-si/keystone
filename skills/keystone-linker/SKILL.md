@@ -10,6 +10,8 @@ description: "Use for Artifact Graph interpretation and graph-relevant document 
 
 # keystone-linker
 
+For Discuss, treat a verified participant Work or source citation as a bounded discovery anchor. A discussion reference alone never proves a canonical relation or authorizes execution.
+
 ## Step Definition Evidence
 
 A Work Order may declare `key.defined_steps: [S01, S02, ...]`. Validate local unique Step IDs there.

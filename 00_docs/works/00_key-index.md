@@ -54,6 +54,7 @@ key:
 | R031 | Claude Code용 Keystone 8개 스킬 이식 및 검증 | [Round 색인](r031-skill-host-compatibility/00_key-index.md) | active | Claude Code에서 8개 스킬의 설치·실행과 기준서에 따른 작업 수행을 검증한다. |
 | R032 | Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](r032-init-guidance-sync/00_key-index.md) | accepted | 기존 프로젝트의 지침 갱신과 설정 조회를 독립 세션 3개에서 확인했다. |
 | R033 | Work·Step·Task 분할 기준과 번호 체계 | [Round 색인](r033-work-step-numbering/00_key-index.md) | accepted | Work·Step 번호와 Reader 도식을 적용하고 독립 세션 세 개에서 확인했다. |
+| R034 | 사회자가 진행하는 Round 간 논의 | [Round 색인](r034-discussion/00_key-index.md) | complete / pending | 독립 의견·병렬 검증·사용자 개입 및 재개를 지원한다. |
 
 <!-- key: id=key.work.index.common-decisions refs=key.doc.decision key.doc.work key.topic.work-round -->
 ## 공통 결정

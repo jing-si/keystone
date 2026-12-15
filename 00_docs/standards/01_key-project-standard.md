@@ -47,6 +47,7 @@ worker가 같은 의도와 경계 안에서 작업하도록 context를 제공한
    흐름을 시작한다.
 7. `keystone-ideas`: 현재 작업 밖의 아이디어를 가벼운 메모로 기록·조회·수정·삭제한다.
 8. `keystone-connect`: 외부 기준서 저장소를 생성·연결하고 변경 확인·동기화·원격 반영을 담당한다.
+9. [`keystone-discuss`](skills/discuss/key-standard-discuss.md)는 여러 Round의 논의를 주관한다. 사회자가 논의서(25) 한 부를 관리하며 사용자 개입, 범위 변경, 가치 판단이 필요한 지점에서 멈춘다.
 
 이 구현 저장소의 현재 기준서(3)와 작업서(4)는 최종 Keystone 스킬이 이미 존재한다고
 가정했을 때 만들어졌을 문서 구조와 계약을 사람이 먼저 작성한 부트스트랩 기준 corpus(10)다.
@@ -57,6 +58,7 @@ worker가 같은 의도와 경계 안에서 작업하도록 context를 제공한
 ## 적용 범위
 
 - 설정된 document root(1) 아래의 기준서(3), 작업서(4), 진행 기록(5), 결정(6) 기록
+- 여러 Round의 논의를 복구하고 후속 작업의 근거를 찾는 논의서(25)
 - 키메타(9)와 코드 앵커(18)로 연결되는 capability, code, config, schema, API, test artifact
 - Keystone worker assignment와 worker report contract
 - 향후 Keystone skill source file
@@ -258,6 +260,13 @@ runtime output
 - 사용 규칙: 재개에 필요한 내용만 Step 기록에 남긴다. 독립 상태·수락·필수 식별자·전수
   기록을 요구하지 않으며 Task 완료 표시가 Step 검증·수락을 대신하지 않는다.
 
+(25) 논의서(discussion): 사회자가 한 논의의 목적, 근거, 판단 변화와 미결 사항을 종합하는 원천 문서
+
+- 의미: 화자들이 매 차례 함께 읽으며 종료 시 같은 문서가 사용자의 최종 보고서가 된다.
+- 사용 규칙: `discussions/00_key-index.md`에서 각 `d{number}-{slug}/key-discussion.md`로 연결한다.
+  질답·실험은 관련 절에서 참조한다. [Discuss 기준](skills/discuss/key-standard-discuss.md)에 따라
+  사회자가 Author의 문서 규칙을 적용해 단독으로 작성한다.
+
 <!-- key: id=key.standard.project.core-rules refs=key.doc.source key.topic.document-system key.topic.skill-contract key.topic.key-prefix key.topic.bootstrap -->
 ## 핵심 규칙
 
@@ -272,6 +281,8 @@ normative truth다. 다음 문서를 포함한다.
 3. 진행 기록(5)
 4. 결정(6) 기록
 5. 필요한 경우 범위 문서(7)
+6. 논의서(25). 해당 논의의 경과와 사회자 판단의 출처다. 논의 종료나 문서 수락만으로
+   정책을 채택하거나 Round 생성을 승인하지 않는다.
 
 파생 에이전트 문서(8)는 원천 문서에서 파생되는 runtime 보조 자료다. 원천 문서와 충돌하면
 원천 문서가 우선한다.

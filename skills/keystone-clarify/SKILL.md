@@ -9,6 +9,8 @@ description: "Use for actual high-impact Keystone user decisions when project me
 
 # keystone-clarify
 
+For a Discuss handoff, resolve the single pending question with the user and return their exact scope, including refusal or deferral. The moderator owns the discussion record and resumption.
+
 ## Purpose
 
 Clarify exactly one high-impact user decision topic at a time, then return the accepted decision and a

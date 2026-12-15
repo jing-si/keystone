@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # keystone: id=key.r031.claude.installer kind=output_artifact artifact_kind=code produced_from=key.work.r031.compatibility.order
-"""Build and publish the eight personal Claude Code skills on macOS or Linux."""
+"""Build and publish the nine personal Claude Code skills on macOS or Linux."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +24,8 @@ REQUIRED_FILES = {
     "linker": ("scripts/graph_runtime/readiness_cli.py", "scripts/validate_graph.py"),
     "coordinator": ("scripts/validate_closure.py", "references/closure-validator.md"),
     "ideas": ("scripts/ideas.py",),
+    "discuss": ("scripts/discussion.py", "scripts/participants.py",
+                "references/records.md", "references/participation.md"),
     "connect": ("scripts/github_workflow.py", "references/connected-standards.md"),
 }
 STORE = "keystone-packages"
@@ -67,7 +69,7 @@ def build(release: Path) -> None:
 
 
 def install(config: Path) -> None:
-    """Publish one release through eight stable links and one atomic current pointer."""
+    """Publish one release through nine stable links and one atomic current pointer."""
     config = config.expanduser().resolve()
     codex = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
     if config in (codex, (Path.home() / ".codex").resolve(), REPO):

@@ -46,6 +46,8 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 
 7. `keystone-ideas`: 현재 작업 밖의 아이디어를 짧게 기록하고 공통 표로 검색·조회·수정·삭제한다.
 
+- [`keystone-discuss`](standards/skills/discuss/key-standard-discuss.md)는 사회자가 관리하는 논의서(25) 한 부로 여러 Round의 의견을 종합한다. 사용자 판단이 필요한 지점에서 멈춘다.
+
 설치된 skill package는 고유 runtime 계약을 자체 포함한다. 이 저장소의
 `00_docs/standards/skills/**`는 개발·검수 명세이며 소비 프로젝트의 runtime 선행 문서가 아니다.
 
@@ -111,6 +113,7 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 | R031 Claude Code용 Keystone 8개 스킬 이식 및 검증 | [작업서](works/r031-skill-host-compatibility/compatibility/key-work-compatibility.md) | active | Claude Code 설치, 공통 절차 적용, 새 세션 재개와 병행 검증 |
 | R032 Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](works/r032-init-guidance-sync/00_key-index.md) | accepted | 기존 프로젝트의 지침 갱신과 설정 조회를 독립 세션 3개에서 확인했다. |
 | R033 Work·Step·Task 분할 기준과 번호 체계 | [작업서](works/r033-work-step-numbering/w01/key-work-numbering.md) | accepted | Work·Step 번호와 Reader 도식을 적용하고 독립 세션 세 개에서 확인했다. |
+| R034 사회자가 진행하는 Round 간 논의 | [작업서](works/r034-discussion/w01/key-work-discussion.md) | complete / pending | 사용자 개입과 병렬 검증을 지원하는 Discuss |
 | Document Tree Setup | `00_docs/works/r001-bootstrap-keystone/document-tree-setup/00_key-index.md` | accepted | `works/` tree 재정비 |
 | Project Standard | `00_docs/works/r001-bootstrap-keystone/project-standard/00_key-index.md` | accepted | 전체 공통 기준서 |
 | Reader Standard | `00_docs/works/r001-bootstrap-keystone/reader-standard/00_key-index.md` | accepted | `keystone-reader` 기준서 |

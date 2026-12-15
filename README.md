@@ -20,7 +20,7 @@ Keystone separates long-lived project meaning from task execution details:
 
 ## Skills
 
-Keystone consists of eight independent, cooperating skills:
+Keystone consists of nine independent, cooperating skills:
 
 | Skill | Responsibility |
 |---|---|
@@ -28,6 +28,7 @@ Keystone consists of eight independent, cooperating skills:
 | `keystone-connect` | Create/connect external standards repositories, check and bring updates, and submit changes through GitHub policy. |
 | `keystone-author` | Create and revise project standards, work orders, progress records, decisions, indexes, and Change Sets. |
 | `keystone-reader` | Read existing Keystone documents, recover active work, and prepare a focused context brief. |
+| `keystone-discuss` | Moderate cross-Round debates and parallel experiments, preserve dissent and wait for user decisions. |
 | `keystone-ideas` | Keep lightweight idea notes; search and manage them with a consistent ID, title, reason, and recording-date table. |
 | `keystone-clarify` | Resolve one actual high-impact user decision at a time, then return control to the caller. |
 | `keystone-linker` | Reconstruct current graph context without editing source surfaces, decide canonical graph mutations, and validate owner-applied results. |
@@ -38,6 +39,20 @@ project does not need project-local `standards/skills/**` files. The documents
 under this repository's `00_docs/standards/skills/**` are development and review
 specifications for Keystone itself.
 
+## Moderated discussions
+
+Use `$keystone-discuss` in Codex or `/keystone-discuss` in Claude Code. For example,
+“Compare the two forecast Rounds using their existing evidence. Pause after each turn.”
+Guided moderation proceeds within the approved scope, stopping for unresolved tradeoffs
+or changes to scope, access, criteria or budget. Users can pause, redirect or cancel.
+The moderator owns one `discussions/d001-topic/key-discussion.md` per discussion.
+Up to three fixed speakers read the same version, check how their positions were represented
+and respond. The moderator revises it after each turn and closes it as the final report.
+Describe each person first, then assign Round evidence. Each speaker records progress
+and supporting references under `participants/<id>/`. A replacement can check the last
+saved step and the moderator's receipt before continuing the same assignment.
+See the [record formats and state commands](skills/keystone-discuss/references/records.md).
+
 ## Local Installation
 
 ### Claude Code
@@ -45,7 +60,7 @@ specifications for Keystone itself.
 The Keystone installer supports macOS and Linux with Python 3.9 or later. If you
 need the Claude Code CLI, follow [Anthropic's installation guide](https://code.claude.com/docs/en/setup#install-claude-code).
 
-From the root of this repository, install or update all eight Keystone skills:
+From the root of this repository, install or update all nine Keystone skills:
 
 ```bash
 python3 hosts/claude-code/install.py
@@ -57,20 +72,20 @@ when starting Claude Code.
 
 Open a terminal in the project where you want to use Keystone and run `claude`.
 Complete sign-in if prompted. In the new session, use `/context` to confirm that
-the eight `keystone-*` skills appear. Use `/keystone-reader` to inspect an
+the nine `keystone-*` skills appear. Use `/keystone-reader` to inspect an
 existing Keystone project or `/keystone-init` to set up a new one.
 See the [Claude Code guide](hosts/claude-code/README.md) for package layout and project guidance.
 
 ### Codex
 
-For Codex, install or refresh all eight skills from this checkout:
+For Codex, install or refresh all nine skills from this checkout:
 
 ```bash
 bash ./reinstall-local-keystone-skills.sh
 ```
 
 The script installs into `${CODEX_HOME}/skills` when `CODEX_HOME` is set and
-otherwise uses `~/.codex/skills`. It validates all eight packages in a temporary
+otherwise uses `~/.codex/skills`. It validates all nine packages in a temporary
 staging directory before replacing the same-named Keystone skill directories,
 keeps replaced packages under `.keystone-backups`, records the source revision
 and package version from [`VERSION`](VERSION) in `.keystone-install.json`, and

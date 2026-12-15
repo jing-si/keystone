@@ -76,6 +76,7 @@ class ReleaseGateSecurityTest(unittest.TestCase):
             "coordinator_package_tests",
             "linker_package_tests",
             "ideas_package_tests",
+            "discuss_package_tests",
             "shared_skills_tests",
             "compileall",
             "docs_readiness",

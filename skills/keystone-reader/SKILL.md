@@ -10,6 +10,12 @@ description: "Use for read-only orientation and work recovery from existing Keys
 
 # keystone-reader
 
+For a requested Discussion, follow discussions/00_key-index.md to its one key-discussion.md.
+Read the current moderator synthesis, then only the relevant linked exchanges, experiments
+and participant Round evidence. For a cited follow-up, locate the specific discussion section
+and distinguish proposals from adopted decisions. Return pending questions to the moderator.
+Reading a Discussion never advances Work State or grants execution.
+
 ## Management Review Context
 
 For an explicit connection review or policy-relevant execution, use `references/management-review.md`.

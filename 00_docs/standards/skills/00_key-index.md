@@ -45,6 +45,9 @@ key:
 8. `connect/00_key-index.md`
    - 외부 기준서 저장소의 생성·연결·동기화·제출·병합과 재개 계약을 정의한다.
 
+9. [Discuss](discuss/00_key-index.md)
+   - 사회자의 진행 범위, 사용자 판단, 독립 의견, 병렬 실험과 재개 조건을 정의한다.
+
 <!-- key: id=key.standard.skills.index.planned-skill-standards refs=key.topic.skill-contract key.doc.standard -->
 ## 계획된 스킬별 기준서
 
