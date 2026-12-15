@@ -2,7 +2,7 @@
 doc_type: standard
 created_at: "2026-05-31"
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-08", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-15", accepted_by: main}
 key:
   id: key.standard.project
   refs:
@@ -262,7 +262,7 @@ runtime output
 
 (25) 논의서(discussion): 사회자가 한 논의의 목적, 근거, 판단 변화와 미결 사항을 종합하는 원천 문서
 
-- 의미: 화자들이 매 차례 함께 읽으며 종료 시 같은 문서가 사용자의 최종 보고서가 된다.
+- 의미: 패널들이 매 차례 함께 읽으며 종료 시 같은 문서가 사용자의 최종 보고서가 된다.
 - 사용 규칙: `discussions/00_key-index.md`에서 각 `d{number}-{slug}/key-discussion.md`로 연결한다.
   질답·실험은 관련 절에서 참조한다. [Discuss 기준](skills/discuss/key-standard-discuss.md)에 따라
   사회자가 Author의 문서 규칙을 적용해 단독으로 작성한다.
@@ -1082,7 +1082,7 @@ work preparation, context brief 생성을 지원한다. Reader는 아티팩트 �
 있을 때만 관련 index를 따라 제한적으로 읽는다. 그 결과로 목적, 범위, 문서 구조, 권위와 중요한
 미해결 사항을 담은 간결한 project brief를 먼저 만들고, 그 다음 canonical Work State를 결합한다.
 
-선택 가능한 Round가 없으면 빈 상태와 다음 actor만 보고하고 상세 Work 문서나 Linker를 확장하지
+선택 가능한 Round가 없으면 빈 상태와 열려 있는 Discussion을 안내하고 상세 Work 문서나 Linker를 확장하지
 않는다. 하나 이상이면 해당 parent·child Round를 안내하되 하나뿐이어도 자동으로
 세션 focus를 선택하지 않는다. 사용자가 기존 Round 수행을 명시하거나 자유로운 검토·조사·확인
 범위를 제시한 뒤에만 그 문맥으로 진행한다. 선택된 Work를 준비할 때는 Work Order, Progress, 적용
@@ -1642,9 +1642,12 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
    않는다. Same-session 요청은 Author가 write 직전에 ref 충돌을 재검증하도록 명시한다. 충돌 시
    Author는 실제 source ref를 조정할 수 있지만 이미 생성된 native title의 retitle은 보장하지 않는다.
 8. Bare `$keystone-reader`가 들어오면 trusted project의 `UserPromptSubmit` hook은 accepted Reader
-   turn 전에 관리형은 열려 있는 모든 Round를, 기존 문서 방식은 `accepted`, `cancelled`를 제외한 parent·child Round를 안내한다.
+   turn 전에 관리형은 등록된 Round를, 기존 문서 방식은 `accepted`, `cancelled`를 제외한 parent·child Round를 후보로 삼는다.
+   기본 목록에서는 [✓ 완료]인 Round와 종결된 논의를 숨기며 [△ 검수]는 표시한다.
+   사용자가 Round나 논의 목록을 별도로 요청하면 “완료된 것까지 표기할까요?”라고 한 번 묻고
+   답변에 따라 이번 목록의 범위만 정한다. 이미 범위를 정했거나 특정 ID를 열 때는 묻지 않는다.
    Parent 번호 오름차순으로 정렬하고 각 parent 바로 아래에 child suffix를 Excel-column 오름차순으로
-   들여써서 묶는다. 후보 parent와 child를 개수 제한 없이 모두 표시하며 `외 N개`로 생략하지 않는다.
+   들여써서 묶는다. 표시 범위에 속한 parent와 child를 개수 제한 없이 모두 표시하며 `외 N개`로 생략하지 않는다.
    후보가 하나여도 자동 선택하지 않는다. Hook fail-open으로 Reader가 직접 안내할 때도 같은 집합,
    정렬과 전체 표시 규칙을 사용한다. 첫 줄은 `Keystone ready · 선택 가능한 Round N개`이며, 후보는
    `╭─ Round 선택`으로 시작하는 오른쪽 테두리 없는 열린 박스에 표시한다. 각 항목은
@@ -1652,7 +1655,10 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
    [△ 검수]/[△ Review], 실행 완료·수락은 [✓ 완료]/[✓ Done]으로 표시한다. 정리 대기·진행과 하위 실행 상황은 제목 뒤에 덧붙인다. Parent 또는 독립 항목에는 번호를
    붙이고 child는
    parent 아래에서 `└─`로 연결하며 parent 그룹 사이는 빈 `│` 줄로 나눈다. 폭 맞춤용 공백은 넣지
-   않고 `╰─ 어느 Round에 집중할까요?`로 닫는다. Pre-model hook은 canonical source 제목을 사용하고,
+   않는다. Round만 있으면 `╰─ 어느 Round에 집중할까요?`로 닫는다. 열려 있는 논의가 있으면
+   첫 줄에 Discussion 개수를 덧붙이고 Round 아래 Discussion 목록에 번호를 이어 붙인다.
+   각 D 아래 패널 ID, 한 단어 역할과 배정 자료를 표시하고 번호 또는 ID를 받는다. 논의를 선택하면
+   제목 힌트 없이 논의서를 읽기 전용으로 연다. Pre-model hook은 canonical source 제목을 사용하고,
    Reader가 후보 목록을 직접 표시·반복·요약할 때는 모든 제목을 프로젝트 선호 언어로 반드시
    번역한다. 원천 제목의 언어는 표시 언어 권위가 아니며 식별자와 필요한 고유명사를 제외한 일반
    표현을 다른 언어로 남기거나 언어를 섞지 않는다. 후보 목록에 Step, Gate, 기준선, 출처와 상태
@@ -1662,7 +1668,7 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
 9. 사용자는 안내 뒤 기존 Round 수행, 작업서 authoring 착수 또는 자유로운 검토·조사·확인·상태
    조회를 입력할 수 있다. 앞의 두 경우는 title hint와 함께, 후자는 Keystone title hint 없이 원 Reader 요청과 결합해
    같은 session에 `codex queue`한다. 선택·후속 요청은 session ID별 OS 임시 파일에만 보관하고
-   resume 성공 즉시 삭제한다. 선택 가능한 Round가 없으면 원 요청을 즉시 통과시킨다.
+   resume 성공 즉시 삭제한다. 선택 가능한 Round와 Discussion이 모두 없으면 원 요청을 즉시 통과시킨다.
 10. Hook은 fail-open이다. Work State, 임시 상태 또는 `codex queue` 실패 시 원래 Reader 요청을 계속
    진행하며 `/rename`을 제안하지 않는다. 재진입 marker는 queue된 요청의 반복 차단을 방지한다.
    Codex SQLite, rollout, global config를 직접 수정하거나 plugin, MCP, daemon, watcher, App Server,

@@ -245,6 +245,94 @@ class DiscussionTests(unittest.TestCase):
         return self.apply("create", title="수요 갱신", participants=ROSTER, mode="each_turn",
                           mandate="기존 근거", limit=4, report=self.relative, **options)
 
+    def create_panels(self, panels, error=None):
+        return self.apply("create", title="수요 갱신", panels=panels, mode="guided",
+                          mandate="근거 검토", limit=4, report=self.relative,
+                          continuity=True, error=error)
+
+    def test_panel_setup_preserves_person_before_sources_and_adds_knowledge(self):
+        self.make_report()
+        sources = {"R023-K": "works/r023-model/r023-K/00_key-index.md",
+                   "D002": "discussions/d002-first/key-discussion.md",
+                   "기준서(데이터)": "standards/data.md"}
+        for label, relative in sources.items():
+            path = self.docs / relative
+            path.parent.mkdir(parents=True)
+            header = "---\nkey:\n  id: key.discussion.d002\n---\n" if label == "D002" else ""
+            path.write_text(header + f"# {label}\n", encoding="utf-8")
+        initial = self.create_panels([
+            {"id": "A", "label": "교수", "persona": "작은 오차도 검증한다.", "sources": sources},
+            {"id": "B", "label": "기획자", "persona": "현장 적용을 중시한다."},
+        ])
+        self.assertEqual(["A", "B"], initial["participants"])
+        self.assertEqual("ready", initial["execution"])
+        self.assertNotIn("panels", self.call("show", "D001")["history"][0])
+        handoff = self.call("handoff", "D001", "A")
+        self.assertFalse(handoff["can_work"])
+        profile = self.docs / handoff["folder"] / "key-participant.md"
+        text = profile.read_text()
+        self.assertIn("# A · 패널 · 교수", text)
+        self.assertLess(text.index("작은 오차"), text.index("## 지식"))
+        for label, relative in sources.items():
+            self.assertIn(f"[{label}](../../../../{relative})", text)
+            self.assertIn(hashlib.sha256((self.docs / relative).read_bytes()).hexdigest(), text)
+        (self.docs / "standards/00_key-index.md").write_text("# 기준서\n")
+        self.call("profile", "D001", "A", event={
+            "previous_sha256": handoff["profile_sha256"],
+            "sources": {"기준서(전체)": "standards/00_key-index.md"}})
+        self.assertTrue(profile.read_text().startswith(text))
+        self.assertIn("기준서(전체)", profile.read_text())
+        self.assertEqual(["B"], self.open_turn(["B"])["dispatchable"])
+
+    def test_invalid_panel_setup_publishes_no_partial_profiles(self):
+        self.make_report()
+        wrong = "works/r023-model/r023-K/00_key-index.md"
+        (self.docs / wrong).parent.mkdir(parents=True)
+        (self.docs / wrong).write_text("# R023-K\n")
+        (self.docs / "standards").symlink_to(self.docs / "works", target_is_directory=True)
+        first = dict(id="A", label="교수", persona="검산한다.")
+        second = dict(id="B", label="개발자", persona="구현을 살핀다.")
+        for panels, error in [
+            ([], "invalid_participants"),
+            ([dict(first, id=who) for who in "ABCD"], "participant_limit"),
+            ([first, dict(second, id="a")], "duplicate_participant"),
+            ([first, dict(second, label="현장 개발자")], "invalid_panel_label"),
+            ([first, dict(second, persona=" ")], "invalid_text"),
+            ([first, dict(second, sources={"R023-K": "../outside.md"})], "invalid_source"),
+            ([first, dict(second, sources={"R023-J": wrong})], "invalid_source"),
+            ([first, dict(second, sources={
+                "기준서(데이터)": wrong.replace("works/", "standards/")})], "invalid_source"),
+            ([first, dict(second, sources={"D001": self.relative})], "invalid_source"),
+            ([first, dict(second, sources={"D003": self.relative})], "invalid_source"),
+            ([first, dict(second, sources={"기준서(전체)": "standards/data.md"})], "invalid_source"),
+        ]:
+            with self.subTest(panels=panels):
+                self.create_panels(panels, error)
+                self.assertFalse((self.report.parent / "participants").exists())
+        self.create_panels([first])
+        self.assertEqual(["A"], self.open_turn(["A"])["dispatchable"])
+
+    def test_old_profile_progress_and_checkpoint_survive_panel_terminology(self):
+        self.people()
+        folder = self.people_dir / "c"
+        profile = folder / "key-participant.md"
+        progress = folder / "key-progress.md"
+        for path in (profile, progress):
+            path.write_text(path.read_text().replace("패널", "화자"))
+        self.open_turn(["C"])
+        self.record(1)
+        reference = folder / "references/t01-0001.md"
+        old = reference.read_bytes()
+        legacy = old.replace("패널".encode(), "화자".encode())
+        reference.write_bytes(legacy)
+        progress.write_text(progress.read_text().replace(
+            hashlib.sha256(old).hexdigest(), hashlib.sha256(legacy).hexdigest()))
+        self.assertEqual(1, self.call("handoff", "D001", "C")["step"])
+        self.record(2, "ready")
+        self.assertEqual(legacy, reference.read_bytes())
+        self.assertIn("[패널]", (folder / "references/t01-0002.md").read_text())
+        self.submit("C")
+
     def submit(self, who, turn="T01", review="initial", **options):
         return self.apply("reply", turn=turn, participant=who, result="submitted",
                           evidence=f"turns/{turn.lower()}.md#{who}", review=review,

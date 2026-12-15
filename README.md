@@ -41,14 +41,19 @@ specifications for Keystone itself.
 
 ## Moderated discussions
 
-Use `$keystone-discuss` in Codex or `/keystone-discuss` in Claude Code. For example,
+Reader lists open Discussions below unfinished Rounds, with each panelist's role and
+assigned sources. Explicit list requests prompt once about including completed entries
+unless the user has already specified the scope. Selecting a D number opens the shared
+report for reading. To create or moderate
+a discussion, use `$keystone-discuss` in Codex or `/keystone-discuss` in Claude Code. For example,
 “Compare the two forecast Rounds using their existing evidence. Pause after each turn.”
 Guided moderation proceeds within the approved scope, stopping for unresolved tradeoffs
 or changes to scope, access, criteria or budget. Users can pause, redirect or cancel.
 The moderator owns one `discussions/d001-topic/key-discussion.md` per discussion.
-Up to three fixed speakers read the same version, check how their positions were represented
+One to three fixed panelists read the same version, check how their positions were represented
 and respond. The moderator revises it after each turn and closes it as the final report.
-Describe each person first, then assign Round evidence. Each speaker records progress
+Set the panel size and describe each person's personality and role first. Then assign
+Rounds, Works, previous Discussion reports or standards. Each panelist records progress
 and supporting references under `participants/<id>/`. A replacement can check the last
 saved step and the moderator's receipt before continuing the same assignment.
 See the [record formats and state commands](skills/keystone-discuss/references/records.md).

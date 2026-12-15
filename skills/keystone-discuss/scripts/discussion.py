@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # keystone: id=key.artifact.r034.discussion kind=output_artifact artifact_kind=code produced_from=key.work.r034.w01.order governed_by=key.standard.skill.discuss
-"""Record moderator actions and recover individual speakers without launching workers."""
+"""Record moderator actions and recover individual panelists without launching workers."""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +19,7 @@ SCRIPT_ROOT = Path(__file__).resolve().parent
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
-from participants import Journal, Speaker, validate_roster
+from participants import Journal, Speaker, profile_input, validate_roster
 
 MAX_PARTICIPANTS = 3
 KINDS = {
@@ -462,8 +462,47 @@ def writing(path: Path) -> Iterator[None]:
         lock.rmdir()
 
 
+def panel_setup(event: dict) -> tuple[dict, list[dict]]:
+    """Accept full setup on create while preserving the v1 event and profile ownership."""
+    if not isinstance(event, dict) or "panels" not in event:
+        return event, []
+    require(event.get("action") == "create" and event.get("continuity") is True
+            and "participants" not in event, "invalid_fields")
+    event = event.copy()
+    panels = event.pop("panels")
+    require(isinstance(panels, list) and bool(panels), "invalid_participants")
+    require(len(panels) <= MAX_PARTICIPANTS, "participant_limit")
+    for panel in panels:
+        require(isinstance(panel, dict) and {"id", "label", "persona"} <= panel.keys()
+                <= {"id", "label", "persona", "sources", "knowledge"}, "invalid_fields")
+    event["participants"] = [panel["id"] for panel in panels]
+    return event, panels
+
+
+def save_setup(path: Path, ref: str, records: dict, panels: list[dict]) -> None:
+    """Stage the entire roster under the moderator lock before publishing the order."""
+    docs = path.parent.parent
+    folder = (docs / records[ref][0]["report"]).parent
+    target = folder / "participants"
+    require(not target.is_symlink() and not target.exists(), "existing_records")
+    with tempfile.TemporaryDirectory(dir=folder) as temporary:
+        stage = Path(temporary)
+        for panel in panels:
+            fields = panel.copy()
+            member = Speaker(stage, fields.pop("id"))
+            member.describe(profile_input(docs, ref, fields), 0)
+        staged = stage / "participants"
+        staged.rename(target)
+        try:
+            save(path, records)
+        except OSError:
+            target.rename(staged)
+            raise
+
+
 def update(path: Path, ref: str, revision: int, event: dict) -> dict:
     require(re.fullmatch(r"D[0-9]{3,}", ref) is not None, "invalid_ref")
+    event, panels = panel_setup(event)
     action = validate(event)
     require(len(event.get("participants", [])) <= MAX_PARTICIPANTS, "participant_limit")
     with writing(path):
@@ -481,7 +520,10 @@ def update(path: Path, ref: str, revision: int, event: dict) -> dict:
         result = view(path.parent.parent, ref, records[ref])
         if session and session.continuity and action in {"start", "reply"}:
             check_speaker_event((path.parent.parent / session.report).parent, session, event)
-        save(path, records)
+        if panels:
+            save_setup(path, ref, records, panels)
+        else:
+            save(path, records)
         return result
 
 
@@ -512,7 +554,7 @@ def speaker_command(args: argparse.Namespace, events: list[dict],
     if args.command == "profile":
         require(not session.turn, "turn_in_progress")
         require(isinstance(data, dict), "invalid_fields")
-        speaker.describe(data, session.count)
+        speaker.describe(profile_input(args.docs, args.ref, data), session.count)
     log = speaker.inspect()
     if args.command == "checkpoint":
         turn = session.turn

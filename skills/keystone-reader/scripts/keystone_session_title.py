@@ -20,9 +20,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from discussion_selection import Discussion, discussion_choices
 from round_selection import (
     active_works as _active_works, round_entries as _round_entries,
     round_hierarchy as _round_hierarchy, round_source as _round_source,
+    listed_rounds, numbered_rounds as _numbered_rounds, round_groups, round_row as _round_row,
     selectable_rounds as _incomplete_rounds,
 )
 from work_state_runtime import evaluate_repository, parse_frontmatter  # noqa: E402
@@ -30,6 +32,15 @@ from work_state_runtime import evaluate_repository, parse_frontmatter  # noqa: E
 
 REENTRY_MARKER = "[keystone-session-title-ready]"
 READER_PROMPT = re.compile(r"^\s*\$keystone-reader(?:\s|$)", re.IGNORECASE)
+HISTORY_QUESTION = "완료된 것까지 표기할까요?"
+LIST_KIND = r"(?:논의|디스커션|라운드|discussions?|rounds?)"
+LIST_REQUEST = re.compile(
+    rf"(?:{LIST_KIND}(?:\s*(?:와|과|랑|이랑|및|,|·)\s*{LIST_KIND})?들?\s*"
+    r"(?:(?:목록|리스트)|(?:목록|리스트)?[을를도]?\s*"
+    r"(?:보여\s*(?:줘요?|주세요|주실래요|주실 수 있나요)|조회(?:해\s*주세요)?))"
+    r"|(?:show|list)\s+(?:the\s+)?(?:rounds|discussions)(?:\s+list)?)[.!?]?",
+    re.IGNORECASE,
+)
 ROUND_REF = re.compile(r"R\d{3,}(?:-[A-Z]+)?", re.IGNORECASE)
 ASSIGNMENT_TERM = re.compile(
     r"진행|시작|계속|전환|착수|수행|처리|작업하|맡|proceed|start|continue|switch|resume|execute",
@@ -223,79 +234,13 @@ def _title_label(project_root: Path, state: Mapping[str, Any], round_ref: str) -
     return round_ref
 
 
-ROUND_LABELS = {
-    "Planned": "계획", "In Progress": "진행", "Blocked": "차단", "Review": "검수",
-    "Done": "완료", "Rejected": "반려", "Skipped": "스킵", "Cancelled": "취소",
-    "Superseded": "대체", "Unknown": "미상",
-}
-
-STATUS_SYMBOLS = {"Planned": "○", "In Progress": "●", "Review": "△", "Done": "✓"}
-
-
-def _round_status(execution, approval):
-    if execution in {"cancelled", "superseded", "skipped"}:
-        return execution.capitalize()
-    if approval == "rejected":
-        return "Rejected"
-    if execution == "complete":
-        return {"accepted": "Done", "pending": "Review"}.get(approval, "Unknown")
-    return {"planned": "Planned", "active": "In Progress", "in_progress": "In Progress",
-            "blocked": "Blocked", "accepted": "Done"}.get(execution, "Unknown")
-
-
-def _round_row(project_root: Path, candidate: Mapping[str, Any], lang: str = "ko") -> str:
-    title, metadata = _round_source(project_root, candidate)
-    if candidate.get("management") in {"open", "closed"}:
-        approval, finalization = candidate.get("approval"), candidate.get("finalization")
-    else:
-        def source_state(key):
-            value = metadata.get(key)
-            return value.get("state") if isinstance(value, dict) else value
-        approval, finalization = source_state("approval"), source_state("finalization")
-    status = _round_status(candidate.get("status"), approval)
-    label = ROUND_LABELS[status] if lang == "ko" else status
-    if status in STATUS_SYMBOLS:
-        label = f"{STATUS_SYMBOLS[status]} {label}"
-    row = "{} [{}]".format(candidate["round_ref"], label)
-    if title != candidate["round_ref"]:
-        row += " " + title
-    if finalization == "pending":
-        row += " · 정리 대기" if lang == "ko" else " · Pending finalization"
-    elif finalization == "in_progress":
-        row += " · 정리 중" if lang == "ko" else " · Finalizing"
-    for execution, summary in (("blocked", "Blocked"), ("in_progress", "In Progress")):
-        if status == summary:
-            continue
-        for kind in ("step", "work"):
-            if (kind, execution) in candidate.get("activity", ()):
-                name = kind.capitalize()
-                if lang == "ko":
-                    row += " · 하위 " + name + (" 차단" if execution == "blocked" else " 진행 중")
-                else:
-                    row += " · " + name + (" blocked" if execution == "blocked" else " in progress")
-                break
-    return row
-
-
 def _selection_reason(
     project_root: Path,
     candidates: Sequence[Mapping[str, Any]],
+    discussions: Sequence[Discussion] = (),
+    discussion_issue: bool = False,
 ) -> str:
-    visible_refs = {candidate["round_ref"] for candidate in candidates}
-    groups = []
-    parent_groups = {}
-    group_number = 0
-    for candidate in candidates:
-        round_ref = candidate["round_ref"]
-        parent_ref = candidate.get("parent_round_ref", round_ref)
-        row = _round_row(project_root, candidate)
-        if round_ref == parent_ref or parent_ref not in visible_refs:
-            group_number += 1
-            group = ["│  {}. {}".format(group_number, row)]
-            groups.append(group)
-            parent_groups[round_ref] = group
-        else:
-            parent_groups[parent_ref].append("│     └─ " + row)
+    groups = round_groups(project_root, candidates)
     lines = [
         "Keystone ready · 선택 가능한 Round {}개".format(len(candidates)),
         "",
@@ -306,8 +251,47 @@ def _selection_reason(
         if index:
             lines.append("│")
         lines.extend(group)
-    lines.extend(("│", "╰─ 어느 Round에 집중할까요?"))
+    if discussions or discussion_issue:
+        if not candidates:
+            lines.append("│  선택 가능한 Round 없음")
+        if discussions:
+            lines[0] += f" · Discussion {len(discussions)}개"
+        lines.extend(("│", "├─ Discussion ─────────────────────────", "│"))
+        for number, discussion in enumerate(discussions, len(groups) + 1):
+            lines.extend(discussion.rows(number))
+        if discussion_issue:
+            lines.append("│  Discussion 목록 확인 필요")
+        lines.extend(("│", "╰─ 선택할 번호 또는 ID를 입력해 주세요."))
+    else:
+        lines.extend(("│", "╰─ 어느 Round에 집중할까요?"))
     return "\n".join(lines)
+
+
+def _discussion_menu(project_root: Path, state: Mapping[str, Any]) -> tuple[list[Discussion], bool]:
+    root = Path(str(state.get("document_root", "00_docs")))
+    if root.is_absolute() or ".." in root.parts:
+        return [], True
+    docs = project_root
+    for part in root.parts:
+        docs = docs / part
+        if docs.is_symlink():
+            return [], True
+    return discussion_choices(docs)
+
+
+def _menu_selection(prompt: str, pending: Mapping[str, Any]) -> Optional[str]:
+    """Resolve the original display number, even if the order changed since the prompt."""
+    options = pending.get("numbered")
+    if not isinstance(options, list):
+        return None
+    value = prompt.strip().upper()
+    number = re.fullmatch(r"([1-9][0-9]{0,8})\s*번?", value)
+    if number and int(number[1]) <= len(options):
+        value = options[int(number[1]) - 1]
+    if (isinstance(value, str) and value in options
+            and re.fullmatch(r"(?:D[0-9]{3,}|R[0-9]{3,}(?:-[A-Z]+)?)", value)):
+        return value
+    return None
 
 
 def _assigned_round(prompt: str, candidates: Sequence[str], pending: bool) -> Optional[str]:
@@ -609,7 +593,22 @@ def handle_user_prompt_submit(
         state = _state(evaluator(project_root))
         if state is None:
             return {}
-        incomplete = _incomplete_rounds(state)
+        if pending is not None and pending.get("history_question") == HISTORY_QUESTION:
+            return _queue_freeform_result(
+                thread_id, project_root, pending["original_prompt"],
+                f"목록 조회 질문 ‘{HISTORY_QUESTION}’에 대한 사용자 답변입니다. {prompt}",
+                queue_message, store,
+            )
+        # Only intercept unqualified list requests. Specific IDs, filters and other
+        # natural-language requests go through Reader's regular conversation.
+        request = READER_PROMPT.sub("", prompt, count=1).strip()
+        if LIST_REQUEST.fullmatch(request):
+            store.save(thread_id, {
+                "original_prompt": f"$keystone-reader {request}",
+                "history_question": HISTORY_QUESTION,
+            })
+            return {"decision": "block", "reason": HISTORY_QUESTION, "suppressOutput": False}
+        incomplete, _ = listed_rounds(project_root, state)
         candidate_refs = tuple(item["round_ref"] for item in incomplete)
 
         if pending is not None:
@@ -622,6 +621,15 @@ def handle_user_prompt_submit(
             original = pending.get("original_prompt")
             if not isinstance(original, str):
                 original = "$keystone-reader"
+            choice = _menu_selection(prompt, pending)
+            if choice and choice.startswith("D"):
+                return _queue_freeform_result(
+                    thread_id, project_root, original,
+                    f"선택한 Discussion {choice}의 공동 논의서를 읽기 전용으로 열어 주세요.",
+                    queue_message, store,
+                )
+            if choice:
+                prompt = choice
             authoring = _work_authoring_round(prompt, state, project_root)
             if authoring is not None:
                 return _queue_authoring_result(
@@ -663,15 +671,17 @@ def handle_user_prompt_submit(
         if selected is None:
             if prompt.strip().lower() != "$keystone-reader":
                 return {}
-            if not incomplete:
+            discussions, issue = _discussion_menu(project_root, state)
+            if not incomplete and not discussions:
                 return {}
             store.save(thread_id, {
                 "candidates": list(candidate_refs),
+                "numbered": _numbered_rounds(incomplete) + [item.ref for item in discussions],
                 "original_prompt": prompt,
             })
             return {
                 "decision": "block",
-                "reason": _selection_reason(project_root, incomplete),
+                "reason": _selection_reason(project_root, incomplete, discussions, issue),
                 "suppressOutput": False,
             }
         return _queue_result(

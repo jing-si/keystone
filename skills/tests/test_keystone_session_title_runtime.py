@@ -5,6 +5,8 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -121,6 +123,155 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         self.assertEqual({}, self.run_hook(state_with_rounds([("R015", "active")])))
         self.assertEqual([], self.queued)
 
+    def discussion_files(self, docs="00_docs"):
+        root = self.root / docs
+        path = root / "state/discussions.json"
+        path.parent.mkdir(parents=True)
+        create = dict(action="create", title="예측 논의", participants=["A", "K"],
+                      mandate="비교", mode="guided", limit=6, continuity=True,
+                      report="discussions/d002-model/key-discussion.md")
+        records = {
+            "D002": [create],
+            "D001": [dict(create, report="discussions/d001-old/key-discussion.md"),
+                     dict(action="cancel", instruction="중단")],
+        }
+        path.write_text(json.dumps(dict(schema_version=1, discussions=records)))
+        participants = (root / create["report"]).parent / "participants"
+        for who, text in {
+            "a": ("# A · 패널 · 교수\n\n## 사람\n\n통계 검증\n\n## 지식 · T01 전\n\n"
+                  "- 배정 [R023-J](../../../../works/r023-j.md) · SHA-256 " + "a" * 64 +
+                  "\n- 배정 [D001](../../../../discussions/d001-old/key-discussion.md) · SHA-256 "
+                  + "b" * 64 + "\n\n## 지식 · T02 전\n\n"
+                  "- 배정 [기준서(전체)](../../../../standards/00_key-index.md) · SHA-256 "
+                  + "c" * 64 + "\n\n## 논의 경험 · T02 전\n\nR099-A 반론"),
+            "k": ("# K · 화자\n\n## 사람\n\n주문 건수 연구자다. 오차를 살핀다.\n\n"
+                  "## 지식 · T01 전\n\n[D002 공동 논의서](../../key-discussion.md)\n"
+                  "- [R023-K 연구](../../../../works/r023-k/key.md)"),
+        }.items():
+            (participants / who).mkdir(parents=True)
+            (participants / who / "key-participant.md").write_text(text)
+        return path
+
+    def test_discussions_follow_numbered_round_groups_and_open_read_only(self):
+        path = self.discussion_files()
+        before = path.read_bytes()
+        state = state_with_rounds([("R023", "active", [("R023-K", "active")])])
+        reason = self.run_hook(state)["reason"]
+        self.assertLess(reason.index("└─ R023-K"), reason.index("├─ Discussion"))
+        self.assertIn("│  2. D002 [○ 대기] 예측 논의", reason)
+        self.assertIn("├─ A 교수 · R023-J · D001 · 기준서(전체)", reason)
+        self.assertIn("└─ K 연구자 · R023-K", reason)
+        for text in ("R099-A", "D001 [", "새로운 Discussion", "통계 검증", "SHA-256"):
+            self.assertNotIn(text, reason)
+        self.payload["prompt"] = "2"
+        self.run_hook(state)
+        message = self.queued[0][1]
+        self.assertIn("D002", message)
+        self.assertIn("읽기 전용", message)
+        self.assertNotIn("{대표문구}", message)
+        self.assertEqual(before, path.read_bytes())
+
+    def test_discussion_only_custom_root_and_direct_id(self):
+        self.discussion_files("project/docs")
+        state = state_with_rounds([])
+        state["state"]["document_root"] = "project/docs"
+        reason = self.run_hook(state)["reason"]
+        self.assertIn("1. D002", reason)
+        self.assertEqual([], self.queued)
+        self.payload["prompt"] = "d002"
+        self.run_hook(state)
+        self.assertIn("D002", self.queued[0][1])
+        self.assertNotIn("{대표문구}", self.queued[0][1])
+
+    def test_bad_discussion_state_does_not_suppress_rounds(self):
+        path = self.discussion_files()
+        path.write_text("{broken")
+        reason = self.run_hook(state_with_rounds([("R015", "active")]))["reason"]
+        self.assertIn("1. R015", reason)
+        self.assertIn("Discussion", reason)
+        self.assertNotIn("D002", reason)
+
+    def test_panel_navigation_tracks_waiting_pause_and_closure_without_following_links(self):
+        path = self.discussion_files()
+        state = state_with_rounds([("R023", "active")])
+        profile = self.root / "00_docs/discussions/d002-model/participants/a/key-participant.md"
+        profile.rename(self.root / "private.md")
+        profile.symlink_to(self.root / "private.md")
+        data = json.loads(path.read_text())
+        events = data["discussions"]["D002"]
+
+        def after(action, **fields):
+            events.append(dict(action=action, **fields))
+            path.write_text(json.dumps(data))
+            self.pending.clear(self.thread_id)
+            return self.run_hook(state)["reason"]
+
+        started = after("start", kind="opening", participants=["A"], prompt="근거")
+        self.assertIn("D002 [● 진행]", started)
+        self.assertIn("A 패널", started)
+        self.assertNotIn("교수", started)
+        self.assertIn("D002 [사용자 대기]", after("ask", reason="criteria", question="기준"))
+        self.assertIn("D002 [일시정지]", after("pause", instruction="중단"))
+        self.assertIn("D002 [사용자 대기]", after("resume", instruction="재개"))
+        self.assertNotIn("D002", after("answer", decision="stop", instruction="종료"))
+
+    def test_numbered_round_preserves_assignment_with_discussions(self):
+        self.discussion_files()
+        state = state_with_rounds([("R023", "active", [("R023-K", "planned")])])
+        self.run_hook(state)
+        self.payload["prompt"] = "1번"
+        self.run_hook(state)
+        self.assertIn("선택 라운드: R023", self.queued[0][1])
+        self.assertIn("R023:{대표문구}", self.queued[0][1])
+
+    def test_scoped_list_request_asks_once_before_queuing_read_only_reply(self):
+        state = state_with_rounds([("R023", "active")])
+        for request, answer in (("논의 보여줘", "네"), ("라운드 목록 보여 주세요", "아니요"),
+                                ("논의와 라운드 목록 보여줘", "네")):
+            with self.subTest(request=request):
+                self.queued.clear()
+                self.payload["prompt"] = "$keystone-reader " + request
+                response = self.run_hook(state)
+                self.assertEqual("완료된 것까지 표기할까요?", response["reason"])
+                self.assertEqual([], self.queued)
+                self.payload["prompt"] = answer
+                self.run_hook(state)
+                message = self.queued[0][1]
+                self.assertIn(request, message)
+                self.assertIn(answer, message)
+                self.assertIn("완료된 것까지 표기할까요?", message)
+                self.assertNotIn("{대표문구}", message)
+                self.assertIsNone(self.pending.load(self.thread_id))
+
+    def test_followup_list_prompt_and_explicit_filters(self):
+        state = state_with_rounds([("R023", "active")])
+        self.run_hook(state)
+        self.payload["prompt"] = "논의 목록을 보여주세요"
+        self.assertEqual("완료된 것까지 표기할까요?", self.run_hook(state)["reason"])
+        self.assertEqual([], self.queued)
+        self.pending.clear(self.thread_id)
+        for request in ("완료된 라운드까지 보여줘", "진행 중인 논의만 보여줘",
+                        "D001 논의 보여줘", "R023 상태 확인", "논의 목록을 보여 달라고 하면"):
+            self.payload["prompt"] = "$keystone-reader " + request
+            self.assertEqual({}, self.run_hook(state))
+
+    def test_discussion_completion_is_opt_in_and_preserves_panel_rows(self):
+        path = self.discussion_files()
+        data = json.loads(path.read_text())
+        data["discussions"]["D002"].append(dict(action="conclude", summary="완료"))
+        path.write_text(json.dumps(data))
+        before = path.read_bytes()
+        state = state_with_rounds([("R023", "active")])
+        self.assertNotIn("Discussion", self.run_hook(state)["reason"])
+        args = [sys.executable, "-IB", str(MODULE_PATH.with_name("discussion_selection.py")),
+                "--docs", str(self.root / "00_docs")]
+        self.assertEqual("", subprocess.check_output(args, text=True))
+        result = subprocess.check_output(args + ["--include-completed"], text=True)
+        self.assertIn("D002 [✓ 완료] 예측 논의", result)
+        self.assertIn("A 교수 · R023-J · D001 · 기준서(전체)", result)
+        self.assertNotIn("D001 [", result)
+        self.assertEqual(before, path.read_bytes())
+
     def test_bare_reader_lists_one_incomplete_round_without_auto_selecting(self):
         result = self.run_hook(state_with_rounds([("R015", "active")]))
 
@@ -229,7 +380,11 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
             return self.run_hook(state)["reason"]
         reason = render()
         self.assertIn("R015 [△ 검수] 결과 확인", reason)
-        self.assertIn("└─ R015-A [✓ 완료] 결과 확인", reason)
+        self.assertNotIn("R015-A", reason)
+        entries, issue = SESSION_TITLE.listed_rounds(self.root, state["state"], include_completed=True)
+        self.assertFalse(issue)
+        self.assertIn("└─ R015-A [✓ 완료] 결과 확인",
+                      SESSION_TITLE._selection_reason(self.root, entries))
         path.write_text(path.read_text().replace("accepted", "rejected"))
         self.pending.clear(self.thread_id)
         self.assertIn("└─ R015-A [반려]", render())
@@ -252,7 +407,12 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
             with self.subTest(expected=expected):
                 own.update(execution=execution, approval=approval, finalization=finalization)
                 self.pending.clear(self.thread_id)
-                self.assertIn("R024 " + expected, self.run_hook(state)["reason"])
+                if approval == "accepted":
+                    self.assertEqual({}, self.run_hook(state))
+                    self.assertIn("R024 " + expected, SESSION_TITLE._round_row(
+                        self.root, SESSION_TITLE._incomplete_rounds(view)[0]))
+                else:
+                    self.assertIn("R024 " + expected, self.run_hook(state)["reason"])
 
     def test_managed_round_display_matrix_in_both_languages(self):
         # Column order is pending, accepted, rejected.
@@ -308,6 +468,54 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
 
         self.assertEqual({}, result)
         self.assertEqual([], self.queued)
+
+    def test_legacy_history_preserves_child_navigation_and_skips_cancelled(self):
+        state = state_with_rounds([("R010", "accepted", [("R010-A", "active")]),
+                                   ("R011", "cancelled")])["state"]
+        current, issue = SESSION_TITLE.listed_rounds(self.root, state)
+        self.assertFalse(issue)
+        self.assertEqual(["R010-A"], SESSION_TITLE._numbered_rounds(current))
+        history, issue = SESSION_TITLE.listed_rounds(self.root, state, include_completed=True)
+        self.assertFalse(issue)
+        self.assertEqual(["R010", "R010-A"], [item["round_ref"] for item in history])
+        self.assertEqual(["R010"], SESSION_TITLE._numbered_rounds(history))
+
+    def test_managed_history_is_verified_only_on_request(self):
+        docs = self.root / "custom/docs"
+        (docs / "state").mkdir(parents=True)
+        (docs / "state/manifest.json").write_text('{"schema_version":1,"mode":"managed"}')
+        order = "custom/docs/works/r024/round/key-work-round.md"
+        path = self.root / order
+        path.parent.mkdir(parents=True)
+        document = "# R024 완료 근거\n"
+        for ref, reason in (("R024", "complete"), ("R025", "skipped"), ("R026", "complete")):
+            item = dict(ref=ref, kind="round", parent=None, execution="complete",
+                        approval="accepted", finalization=None, order_path=order)
+            event = dict(ref=ref, result=item, at="2026-12-08", note="fixture")
+            history = [dict(event, event="created"), dict(event, event="closed", reason=reason)]
+            if ref == "R026":
+                history.append(dict(event, event="reopened"))
+            for record in history:
+                document += "<!-- keystone-work-event " + json.dumps(record) + " -->\n"
+        document += '\n```\n<!-- keystone-work-event {"ref":"R020","event":"created"} -->\n```\n'
+        path.write_text(document)
+        for ref in ("R020", "R024", "R025", "R026"):
+            index = docs / "works" / ref.lower() / "00_key-index.md"
+            index.parent.mkdir(exist_ok=True)
+            index.write_text(f"---\ndoc_type: work_round\nround_ref: {ref}\n"
+                             "round_status: accepted\napproval: {state: accepted}\n---\n"
+                             f"# {ref} 이전 기록\n")
+        args = [sys.executable, "-IB", str(MODULE_PATH.with_name("round_selection.py")),
+                "--root", str(self.root), "--document-root", "custom/docs"]
+        self.assertEqual("", subprocess.check_output(args, text=True))
+        listing = subprocess.check_output(args + ["--include-completed"], text=True)
+        self.assertIn("R020 [✓ 완료] 이전 기록", listing)
+        self.assertIn("R024 [✓ 완료] 완료 근거", listing)
+        self.assertEqual(1, listing.count("R024 ["))
+        self.assertNotIn("R025", listing)
+        self.assertNotIn("R026", listing)
+        self.assertEqual(document, path.read_text())
+        self.assertFalse((docs / "state/current.json").exists())
 
     def test_pending_explicit_assignment_queues_title_hint_without_prefix(self):
         self.run_hook(state_with_rounds([("R015", "active")]))

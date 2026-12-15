@@ -95,6 +95,7 @@ verify_package_tree() {
   require_file "$base/keystone-discuss/references/participation.md"
 
   require_executable "$base/keystone-reader/scripts/keystone_session_title.py"
+  require_file "$base/keystone-reader/scripts/discussion_selection.py"
 
   require_file "$base/keystone-author/scripts/validate_finalization.py"
   require_file "$base/keystone-author/scripts/run_finalization_validation.py"

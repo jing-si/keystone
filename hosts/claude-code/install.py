@@ -17,6 +17,7 @@ REPO = HOST.parents[1]
 REQUIRED_FILES = {
     "init": ("scripts/title_choice.py", "scripts/claude_title_setup.py", "scripts/project_guidance.py", "references/management-review.md"),
     "reader": ("scripts/work_state_runtime.py", "scripts/round_selection.py",
+               "scripts/discussion_selection.py",
                "scripts/claude_session_title.py", "references/management-review.md"),
     "clarify": (),
     "author": ("scripts/validate_finalization.py", "scripts/managed_work_state.py"),

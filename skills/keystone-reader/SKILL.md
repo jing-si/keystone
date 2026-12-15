@@ -1,6 +1,6 @@
 ---
 name: keystone-reader
-description: "Use for read-only orientation and work recovery from existing Keystone documents, including initialization-state reporting, relevant-source navigation, active parent Round and active Step recovery, session Round focus, and context brief preparation. Do not use to edit files, inspect an uninitialized repository as a Keystone-specific procedure, assign workers, accept results, or perform deep Artifact Graph impact/stale/gap analysis."
+description: "Use for read-only orientation and work recovery from existing Keystone documents, including Round and Discussion selection, panel and source summaries, initialization-state reporting, relevant-source navigation, active parent Round and active Step recovery, session Round focus, and context brief preparation. Do not use to edit files, inspect an uninitialized repository as a Keystone-specific procedure, assign workers, accept results, or perform deep Artifact Graph impact/stale/gap analysis."
 ---
 
 <!-- keystone: id=key.skill.reader kind=output_artifact artifact_kind=skill_source -->
@@ -10,11 +10,41 @@ description: "Use for read-only orientation and work recovery from existing Keys
 
 # keystone-reader
 
-For a requested Discussion, follow discussions/00_key-index.md to its one key-discussion.md.
+On a bare invocation show **Round first, Discussion below** without completed entries
+or a history question. For explicit list requests apply **List scope** below.
+For a requested Discussion, follow discussions/00_key-index.md
+to its one key-discussion.md.
 Read the current moderator synthesis, then only the relevant linked exchanges, experiments
 and participant Round evidence. For a cited follow-up, locate the specific discussion section
 and distinguish proposals from adopted decisions. Return pending questions to the moderator.
-Reading a Discussion never advances Work State or grants execution.
+Reading a Discussion never advances Work State or grants execution. Do not launch
+panelists, create an order or start a turn. Route explicit moderation to keystone-discuss.
+
+## List scope
+
+When the user asks to see a list of Discussions, Rounds, or both, including a follow-up
+to the initial menu, ask **“완료된 것까지 표기할까요?”** once in the user's language
+before listing. Wait for the reply. One question covers both lists when requested together.
+Honor a reply already supplied by the hook. If the user already specified the scope
+(e.g. 진행 중만, 완료 제외, 완료 포함, 완료만), apply it directly. Skip the question
+for bare orientation, individual IDs, named documents and specific status inquiries.
+
+- Show only the requested list(s). Yes adds completed rows in the same order and
+  layout, retaining Discussion panelists and sources. No keeps the default filter.
+  For 완료만 show just the completed rows. A change of topic or silence grants no
+  permission to include history. The choice applies to this request only.
+- Run the relevant bundled command(s) after resolving scope. Append `--include-completed`
+  only for requested history. With no matches, report an empty list. Flag partial results.
+
+      python3 -IB scripts/round_selection.py --root ROOT --document-root DOCS
+      python3 -IB scripts/discussion_selection.py --docs DOCS
+
+- Keep [△ 검수] visible. Hide [✓ 완료] by default even when still registered for
+  management. A concluded Discussion is complete. A cancellation is excluded from
+  completed history. A current assignment can still cite a completed source by ID.
+- Inspect verified closed Round events only for requested history. Pre-migration
+  records marked 전환 전 기록 are historical evidence only. Never infer completion
+  from absence. Listing history never reopens work, starts a turn or assigns execution.
 
 ## Management Review Context
 
@@ -71,9 +101,11 @@ Progress/Round-index ownership and acceptance-based candidate exclusion describe
 
 The single `state/current.json` facade groups entries by execution state (`states: {state: [...]}`,
 wire v2), never by Round file. Closed entries are absent; work orders retain dated change logs.
-Present the current list as state → Round/Work/Step. The facade owns separate `execution`, `approval`, and `finalization` values. List every registered
-Round, including complete/accepted or cancelled work still needing management; only closure removes
-it. Use `step_execution` for each Work's lowest executable active Step and explain `blocked_steps`.
+Present current management state as state → Round/Work/Step. The facade owns separate
+`execution`, `approval`, and `finalization` values. Retain every registered Round in
+management state, including complete/accepted or cancelled work still needing management.
+Only closure removes it. Apply List scope to the displayed navigation list.
+Use `step_execution` for each Work's lowest executable active Step and explain `blocked_steps`.
 Require a passing envelope, `execution_ready: true`, and `dependency_coverage: evaluated`; these mean
 recovery succeeded, not that every gate is satisfied or that Main accepted the work. Honor individual
 Step and work-completion gates. A Step with execution `blocked` is never auto-selected.
@@ -298,9 +330,9 @@ context-readiness entry point, not the cache owner.
 4. Treat the selection as non-authoritative session context. When the user answers, resume automatically
    with the selected Round. Keep unselected Rounds unchanged and never persist the selection in project
    source, a cache, or a canonical pointer.
-5. Skip the focus question when there are no selectable Rounds or the request asks for review,
+5. Skip the focus question when there are no selectable Rounds or open Discussions, or the request asks for review,
    investigation, confirmation, status, all active Rounds, or a cross-Round comparison. With no
-   selectable Rounds, report the empty set and next actor without detailed Work reading or Linker. A sole
+   selectable Rounds, report the empty Round set and still list open Discussions without detailed Work reading or Linker. A sole
    active Round is reported but never selected automatically.
 6. After the Round focus gate is resolved or skipped, inform the user of the current in-progress Steps
    in the explicitly selected Round. Do not ask the user to choose a Step. Without an explicit Step
@@ -309,18 +341,31 @@ context-readiness entry point, not the cache owner.
    executable Step. Do not change Step status or priority through this session choice.
 7. When `.codex/config.toml` opts in, its project-local `UserPromptSubmit` hook runs the package-local
    `scripts/keystone_session_title.py --hook` before the first Reader request is accepted. A bare Reader
-   request lists every open managed Round. In legacy mode, list unaccepted parent and child Rounds.
-   Legacy candidates require a declared Round status. Exclude only `accepted` and `cancelled` among those statuses. Use ascending parent number order and nest
+   request starts from registered managed Rounds. In legacy mode, list unaccepted parent and child Rounds.
+   Legacy candidates require a declared Round status. Exclude only `accepted` and `cancelled`
+   at that status gate. Then apply List scope to both modes, hiding every [✓ 완료] row
+   including `complete` with accepted approval from the default menu. Use ascending parent number order and nest
    children immediately below each parent in Excel-column suffix order. Show every remaining Round entry without a count limit or
    an `외 N개` omission summary; never auto-select a sole candidate. Never emit an excluded parent as a grouping
    header. If only its child remains, render that child as a numbered entry with its full local ref.
-8. Whether the candidate list comes from the hook or Reader's own fail-open response, start with
+8. When rendering the bare list yourself, run both bundled commands under List scope
+   without `--include-completed` using the resolved document root.
+   Use the open D entries even if no Round is selectable. Never auto-open a sole Discussion.
+   Whether the candidate list comes from the hook or Reader's own fail-open response, start with
    `Keystone ready · 선택 가능한 Round N개` and render an open-left selection box headed by
    `╭─ Round 선택`. Use one line per Round in the stable form
    `{Round ref} [{status}] {title}`, number parent or standalone entries, and prefix a nested child
    with `└─`. Separate parent groups with a blank `│` line, use no right border or width padding, and
-   close with `╰─ 어느 Round에 집중할까요?`. Do not add separate Step, gate, baseline, source, or
-   rationale lines to the candidate list. The pre-model hook uses the concise canonical source title
+   close a Round-only list with `╰─ 어느 Round에 집중할까요?`. With open Discussions append
+   ` · Discussion M개` to the first line. Below the Rounds add `├─ Discussion` and continue
+   numbering after the last numbered Round. Show each D number, status and title with
+   one nested row per panelist, e.g. `├─ A 교수 · R023-K · D001 · 기준서(데이터)`.
+   Use 패널 in Korean. Show only the ID, one-word label and assigned sources. Omit
+   any creation row. Close with `╰─ 선택할 번호 또는 ID를 입력해 주세요.`. Resolve numbers
+   against the displayed list. D selections open only the shared report in read-only mode,
+   skipping Round selection, title hints and Step recovery. Report unreadable Discussion
+   records without hiding available Rounds. Do not add separate Step, gate, baseline, source,
+   or rationale lines to the candidate list. The pre-model hook uses the concise canonical source title
    because it has no translation model. Whenever Reader itself renders, repeats, or summarizes the
    candidate list, it MUST translate every displayed title into the project's preferred language; the
    source-title language is never display authority. Preserve identifiers and necessary proper nouns,
@@ -408,6 +453,7 @@ reader_output:
     state: not_required | selection_required | selected
     candidates: []
     selected_round:
+    selected_discussion:
     authority: non_authoritative
   step_execution:
     in_progress_steps: []
@@ -461,7 +507,7 @@ When a Round has been selected or explicitly opened (including read-only inspect
 start its first response with the hierarchy and then the full execution flow of that Round from
 `references/selected-round-display.md`. Load that reference at selection time. Apply it to the
 selected local Round only, after checking its plan and current state. A bare Reader invocation
-still uses the Round selection list above. Opening a Round to inspect it assigns no execution.
+still uses the Round and Discussion selection list above. Opening a Round to inspect it assigns no execution.
 
 Give a concise human-facing brief with the initialization/work state, key finding, unavailable context
 or conflict, recommended next action, and key sources. When multi-active session focus is required,
@@ -508,7 +554,8 @@ Check that Reader:
     prevents Reader-Linker recursion in one call chain; Reader itself remains source read-only.
 12. Keeps global Round identity on the parent while preserving child-local status, Work ownership,
     active Steps, declared order, and unresolved child evidence from Work State schema v5.
-13. Lists every managed Round still open or the legacy unaccepted parent and child Rounds before a bare Reader turn, never auto-selects a sole candidate, and preserves free-form review,
+13. Hides completed Rounds and Discussions in the bare menu, asks once for an
+    unqualified list request, never auto-selects a sole candidate, and preserves free-form review,
     investigation, confirmation, and status requests.
 14. Informs the user of in-progress Steps, selects the lowest executable Step without asking, and
     explains a blocked-lowest fallback without changing Step status or priority.

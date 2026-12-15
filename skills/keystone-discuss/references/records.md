@@ -1,7 +1,7 @@
 # Discussion records and state CLI
 
 The moderator owns the report, index, profiles, official turns and state log. Each
-speaker may write checkpoints only in its own directory. Apply Author's source conventions
+panelist may write checkpoints only in its own directory. Apply Author's source conventions
 to the report. The moderator judges evidence and checks the meaning of links.
 
 ## Markdown under the resolved document root
@@ -12,10 +12,10 @@ to the report. The moderator judges evidence and checks the meaning of links.
   the original Work sections. Registration does not start or approve any Round.
 - key-discussion.md owns the mandate, current synthesis and final judgment. Replace stale
   conclusions in place and explain substantive changes. Link to the participant profiles
-  and turn logs. Do not give each speaker a report copy.
+  and turn logs. Do not give each panelist a report copy.
 - participants/c/key-participant.md contains the person, assigned knowledge and accumulated
   experience. key-progress.md links each saved step to its own immutable references/*.md.
-  Keep all three under the stable participant ID. See [speaker recovery](#speaker-recovery).
+  Keep all three under the stable participant ID. See [panelist recovery](#panelist-recovery).
 - turns/t01.md contains D/T/P IDs, purpose, roster, source versions, prior contributions,
   shared and individual prompts, protocol, each attributed contribution (e.g. T01-J),
   missing responses, objections, revisions, decision points and next agenda. Record the
@@ -60,6 +60,13 @@ Compare the update rules for orders (K) and products (S) using the existing loca
 P01 checks repeated events. Compare absolute error and bias. Stop after six turns or
 once the tradeoff is clear. Ask after each turn. No product changes.
 
+## Initial panel settings (2)
+
+| Panelist | Personality and role | Assigned sources |
+|---|---|---|
+| [K Professor](participants/k/key-participant.md) | Checks the assumptions behind every comparison. | R023-K |
+| [S Operator](participants/s/key-participant.md) | Looks for practical effects of promotions. | R023-S |
+
 <!-- key: id=key.discussion.d001.growth refs=key.work.order-count-forecast -->
 ## Which observations support growth?
 
@@ -75,7 +82,7 @@ No rule adopted. Next, ask K whether the new counterexample changes its recommen
 - Before T01 record the user's goal, roles, sources, constraints, criteria, resources,
   cadence and stopping conditions. Leave positions open. Include only existing links.
 - On every revision put the current assessment first. Summarize progress by issue,
-  distinguishing observations, assumptions, speaker positions, moderator judgments and
+  distinguishing observations, assumptions, panelist positions, moderator judgments and
   explicit user choices. Link each important change or unresolved challenge to its evidence.
 - At closure keep this path and ID. Record the last completed turn, reason for ending,
   material dissent, limitations, recommendations and affected Round refs. Link the user's
@@ -86,13 +93,13 @@ No rule adopted. Next, ask K whether the new counterexample changes its recommen
 - For older records, keep existing paths, original turns and any legacy key-conclusion.md
   as history. Do not rewrite closed discussions on inspection. On authorized continuation
   bring the existing report into this format between turns and supply report on start
-  once to bind the old log. Never invent prior digest checks or speaker confirmations.
+  once to bind the old log. Never invent prior digest checks or panelist confirmations.
 
 ## State commands
 
 Run the installed scripts/discussion.py with Python 3.9+. Use the resolved absolute document
 root in place of DOCS. It must already exist. List and show never create storage. They are
-moderator commands. Delegated speakers use [handoff](#speaker-recovery) directly.
+moderator commands. Delegated panelists use [handoff](#panelist-recovery) directly.
 
     python3 -IB scripts/discussion.py --docs DOCS list
     python3 -IB scripts/discussion.py --docs DOCS show D001
@@ -102,13 +109,13 @@ Apply accepts one JSON object on stdin. Use revision 0 only for creation, then t
 revision just read for this discussion. Examples below are alternatives, never a script
 to replay. Never manufacture a user response. Do not print raw state by default.
 
-    {"action":"create","title":"Forecast updates","participants":["B","C"],"mandate":"Compare existing evidence only","mode":"guided","limit":6,"continuity":true,"report":"discussions/d001-forecast/key-discussion.md"}
+    {"action":"create","title":"Forecast updates","panels":[{"id":"B","label":"교수","persona":"통계적 근거를 꼼꼼히 검토한다.","sources":{"R023-K":"works/r023-model/r023-K/00_key-index.md"}},{"id":"C","label":"운영자","persona":"운영 부담과 예외를 살핀다.","sources":{"기준서(전체)":"standards/00_key-index.md"}}],"mandate":"Compare existing evidence only","mode":"guided","limit":6,"continuity":true,"report":"discussions/d001-forecast/key-discussion.md"}
     {"action":"start","kind":"opening","participants":["B","C"],"prompt":"P01 — Give independent baselines and limitations"}
-    {"action":"reply","turn":"T01","participant":"B","result":"submitted","evidence":"turns/t01.md#b","report_sha256":"<speaker's SHA-256>","review":"initial"}
+    {"action":"reply","turn":"T01","participant":"B","result":"submitted","evidence":"turns/t01.md#b","report_sha256":"<panelist's SHA-256>","review":"initial"}
     {"action":"reply","turn":"T01","participant":"C","result":"unavailable","evidence":"turns/t01.md#missing-c"}
     {"action":"finish","turn":"T01","summary":"Insufficient K coverage. Next, review J only."}
     {"action":"start","kind":"cross_review","participants":["C"],"prompt":"Review B's counterexample"}
-    {"action":"reply","turn":"T02","participant":"C","result":"submitted","evidence":"turns/t02.md#c","report_sha256":"<speaker's SHA-256>","review":"initial","reply_to":["T01/B"]}
+    {"action":"reply","turn":"T02","participant":"C","result":"submitted","evidence":"turns/t02.md#c","report_sha256":"<panelist's SHA-256>","review":"initial","reply_to":["T01/B"]}
     {"action":"ask","reason":"tradeoff","question":"Should lower bias take priority over lower mean error?"}
     {"action":"answer","decision":"redirect","instruction":"Prioritize bias. Recompare both baselines."}
     {"action":"set_mode","mode":"each_turn","instruction":"Wait for me after each round of replies."}
@@ -118,7 +125,7 @@ to replay. Never manufacture a user response. Do not print raw state by default.
     {"action":"cancel","instruction":"Stop this discussion."}
     {"action":"conclude","summary":"No adoption decision. See key-discussion.md."}
 
-## Speaker recovery
+## Panelist recovery
 
 For new persistent discussions set `"continuity":true` on create. Existing v1 orders
 without the flag retain their original workflow and flat briefs. Inspect those in place.
@@ -128,16 +135,27 @@ moderator revision unchanged. Profile and checkpoint read one JSON object from s
 
 ### Before a turn
 
-After create, the moderator runs `profile D001 C` for C and repeats for each ID before its first
-assignment. Use ASCII letters, digits, hyphens and underscores, starting with a letter
-or digit. Folder names are lowercase and must be unique. Store natural-language names
-and traits in the persona. Knowledge and experience are optional Markdown strings.
+For a new order supply the complete `panels` array on create. Its length is the panel
+count (1–3). Give each member an `id`, one-word `label` and natural-language `persona`.
+Use ASCII letters, digits, hyphens and underscores for IDs, starting with a letter
+or digit. Folder names are lowercase and must be unique. Use real paths in place of
+example paths. Do not pre-create the participants directory. The CLI stages all profiles
+and derives the v1 `participants` list. Do not submit both fields. Existing v1 orders
+remain readable without migration. Keep the separate `profile` command for older orders
+missing a profile and for knowledge or experience additions between turns.
 
-    {"persona":"C tests ideas using small counterexamples.","knowledge":"R023-K S14, shop 3, seven-day totals. Record the source link and its digest here."}
+Optional `sources` maps labels to Markdown paths relative to DOCS. Assign Rounds or
+Works under `works/`, other D numbers to their own moderator reports, and named
+standards under `standards/`. Both 전체 and 전체 정독 start at the standards index.
+See [reading scopes](participation.md#assigned-sources). Each link and assignment
+digest is stored in the profile. Use optional Markdown `knowledge` for section IDs,
+scope and caveats. Keep actual experience in the panelist's own records.
+
+    {"label":"교수","persona":"C tests ideas using small counterexamples.","sources":{"D002":"discussions/d002-model/key-discussion.md","기준서(데이터)":"standards/06_key-data-standard.md"},"knowledge":"Review only the monthly distribution and data consistency clauses."}
 
 Between turns append new knowledge or experience with the same command and the
 `profile_sha256` from `handoff D001 C`. Cite turn and source links, including the
-reason for an opinion change. Never replace the person. Preserve unassigned speakers.
+reason for an opinion change. Never replace the person. Preserve unassigned panelists.
 
     {"previous_sha256":"<current profile digest>","knowledge":"R023-Q via A in [T02](../../turns/t02.md#a).","experience":"B's staffing question led me to compare shortfalls separately."}
 
@@ -145,9 +163,9 @@ reason for an opinion change. Never replace the person. Preserve unassigned spea
 
 Run `python3 -IB scripts/discussion.py --docs DOCS handoff D001 C` to read the latest
 saved step, the current turn, receipt and
-permission to work. The speaker reads the actual report and computes its own SHA-256.
+permission to work. The panelist reads the actual report and computes its own SHA-256.
 Use `checkpoint D001 C T02 --step 1` for the first save. Always take the next integer
-after the returned `step`, across turns for this speaker. The first step of each assigned
+after the returned `step`, across turns for this panelist. The first step of each assigned
 turn is started. Use progress whenever a relevant source, assumption, experiment input,
 result, failure or position changes. Save assumptions before computing. Finish with
 ready and the complete attributable response including review, evidence and reply target.
@@ -159,14 +177,14 @@ ready and the complete attributable response including review, evidence and repl
 Use one line for note and next. The details field accepts multiline Markdown. The CLI
 publishes a new reference, then atomically updates the progress index. Never edit either
 by hand. Use the approved experiment directory for larger results and link them here.
-When a speaker lacks write access, the moderator may record that speaker's actual
-intermediate returns. Never invent a speaker's version check. No background autosave.
+When a panelist lacks write access, the moderator may record that panelist's actual
+intermediate returns. Never invent a panelist's version check. No background autosave.
 
 ### Recover and deliver
 
 1. The moderator checks `show D001`, `handoff D001 C` and outstanding host jobs. Obey
    stops, pending questions, redirects and changed input versions before retrying.
-   Confirm the old worker has stopped. Do not send another speaker's notes or the
+   Confirm the old worker has stopped. Do not send another panelist's notes or the
    expected digest to a replacement. Use the same person and current turn.
 2. For `assigned` start the new turn. For `in_progress` read the profile, shared report,
    original question, progress and linked evidence. Verify inputs, state what survived
@@ -198,19 +216,19 @@ intermediate returns. Never invent a speaker's version check. No background auto
    in the turn log and state, passing the direction alongside the unchanged report. If the
    user changes a premise, redirect explicitly before revising it. Preserve partial results.
    Keep the report binding across redirects and never use redirection to bypass a conflict.
-3. For submitted results use the speaker's own lowercase digest and review of their prior
+3. For submitted results use the panelist's own lowercase digest and review of their prior
    representation. Use initial for a first contribution, confirmed for an accurate summary,
    correction for a specific correction, uncertain for an unresolved reading. None implies
-   endorsement. A mismatch requires a reread or an explicit failure. For replies to speakers,
+   endorsement. A mismatch requires a reread or an explicit failure. For replies to panelists,
    include reply_to entries as Tnn/participant for submitted contributions from completed
    earlier turns. Identify the exact claim in Markdown. For a moderator proposal cite the
    relevant report passage instead. Omit review fields on other result types.
 4. Once all replies are recorded, update the report with a relative Markdown link to the
    nonempty turns/tNN.md file (lowercase, e.g. turns/t02.md). Finish records the changed
    report digest. If interrupted after writing, check show and the saved report before
-   retrying finish. Do not reassign completed speakers. At closure update the same report
+   retrying finish. Do not reassign completed panelists. At closure update the same report
    before conclude. Only reply accepts an externally supplied digest. A matching digest
-   verifies version consistency, not the speaker's understanding. Check the substance too.
+   verifies version consistency, not the panelist's understanding. Check the substance too.
 
 ### Actions and recovery
 

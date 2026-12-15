@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-08", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-15", accepted_by: main}
 key:
   id: key.standard.skill.reader
   refs:
@@ -141,7 +141,7 @@ Reader는 mode와 무관하게 다음 순서를 따른다.
    index와 active Progress narrative에 결합해 active parent Round 집합을 찾는다.
 7. 선택 가능한 parent·child Round가 있으면 Work State 요약의 Round별 진행 중 Step까지만
    확인하고 아래 Round session focus gate를 적용한다. 후보가 하나여도 자동 선택하지 않는다.
-8. 선택 가능한 Round가 0개이면 빈 상태와 다음 actor를 보고하고 상세 Work 문서, repository 또는
+8. 선택 가능한 Round가 0개이면 빈 상태와 열려 있는 Discussion을 안내하고 상세 Work 문서, repository 또는
    Linker 범위로 확장하지 않는다. 기존 Round 수행이 명시되거나 자유로운 검토 범위가 주어져 gate가
    해소되면 선택된 Round의 index와 active Work node index, 작업서(4), 진행 기록(5)을 읽어
    `round_id`, `work_id`, `active_steps`, `early_work`와 실행 가능 Step 후보를 함께 복구한다.
@@ -235,7 +235,18 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
 새 source 형식을 처리하는 실제 runtime이 준비되기 전에는 기존 Work node 기반 복구를 유지하고
 지원 한계를 보고한다. 이 기준 개정만으로 설치된 runtime이 새 형식을 지원한다고 주장하지 않는다.
 
-1. Passing Work State에서 session-title integration의 pre-submit hook은 bare Reader 요청에 관리 중인 모든 Round를 안내한다.
+1. Passing Work State에서 session-title integration의 pre-submit hook은 bare Reader 요청에
+   관리 중인 Round에서 [✓ 완료]를 제외한 목록과 종결하지 않은 논의를 안내한다.
+   실행 완료 후 승인 대기인 [△ 검수]는 표시한다. 목록 필터로 관리 상태를 바꾸지 않는다.
+   기본 진입과 특정 ID 열람에서는 완료 포함 여부를 묻지 않는다.
+   Round나 논의 목록을 따로 요청했고 범위가 미정이면 “완료된 것까지 표기할까요?”라고
+   한 번 묻고 답변을 기다린다. 두 목록을 같이 요청해도 한 번만 묻는다. 사용자가 이미
+   지정한 범위를 우선하고 다음 요청에 이전 필터를 자동 적용하지 않는다.
+   완료 포함 시 해당 목록 도구에만 `--include-completed`를 준다. 논의는 `conclude`로
+   종결된 항목과 패널별 지식을 함께 표시한다. 취소를 완료로 분류하지 않는다.
+   관리형 Round는 작업서에서 최종 종료 사유가 `complete`인지 확인한다. 관리 기록이 없는
+   전환 전 Round는 기존 색인의 완료·수락 근거를 확인해 이전 이력으로만 표시한다.
+   이력 조회로 실행을 재개하거나 현재 상태를 대신하지 않는다.
    기존 문서 방식에서는 상태가 선언된 parent와 child Round 중 `accepted`, `cancelled`를 제외한 항목이 후보다. Parent 번호와 child Excel suffix 오름차순으로 묶어 개수 제한 없이 모두 표시하고
    `외 N개`로 생략하지 않는다.
    Hook이 fail-open되어 Reader가 직접 후보를 보여줄 때도 같은 집합과 정렬을 사용한다.
@@ -247,7 +258,12 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
    하위 실행 상태는 제목 뒤에 덧붙인다. Parent 또는 독립
    항목에는 번호를 붙이고,
    child는 parent 아래에서 `└─`로 연결하며 parent 그룹 사이는 빈 `│` 줄로 나눈다. 폭 맞춤용
-   공백은 넣지 않고 `╰─ 어느 Round에 집중할까요?`로 닫는다. Pre-model hook은 canonical source
+   공백은 넣지 않는다. Round만 있으면 `╰─ 어느 Round에 집중할까요?`로 닫는다.
+   열려 있는 논의가 있으면 첫 줄에 Discussion 개수를 덧붙이고 Round 아래 `├─ Discussion`에
+   D 번호순으로 이어서 번호를 붙인다. 각 D의 상태와 제목 아래에 `├─ A 교수 · R023-K · D001 · 기준서(데이터)`
+   형태로 패널 ID, 한 단어 역할과 배정 자료를 표시한다. 생성 항목은 두지 않는다. 번호 또는 ID로
+   선택하며 D는 공동 논의서만 열람한다. 훅이 없을 때도 `scripts/discussion_selection.py`로
+   논의를 확인하고 `scripts/round_selection.py`로 Round를 확인한다. Pre-model hook은 canonical source
    제목을 사용한다. Reader가 후보 목록을 직접 표시·반복·요약할 때는 모든 제목을 프로젝트 선호
    언어로 반드시 번역한다. 원천 제목의 언어는 표시 언어 권위가 아니며 식별자와 필요한 고유명사를
    제외한 일반 표현을 다른 언어로 남기거나 언어를 섞지 않는다. Step, Gate, 기준선, 출처와 상태
