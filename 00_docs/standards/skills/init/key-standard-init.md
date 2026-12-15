@@ -4,7 +4,7 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-12-04"
+  accepted_at: "2026-12-08"
   accepted_by: main
 key:
   id: key.standard.skill.init
@@ -151,15 +151,20 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
    재개한다. 기존 기준으로 충분하면 검토한 조항과 이유를 해당 작업 기록에 남긴다.
 
 <!-- key: id=key.standard.skill.init.codex-session-title kind=claim refs=key.role.init key.topic.initialization key.boundary.bounded-edit key.standard.project.std-keystone-063 -->
-## Codex project integration write authority
+## Codex project integration write authority 및 Claude Code 제목 설정
 
 `Keystone 세션 제목 표시`는 fixed bootstrap scaffold와 분리된 optional integration이다.
 
-1. Initialize/repair 중에는 `IntelliJ·터미널 탭에 Keystone 작업 세션 제목을 표시할까요? (yes/no)`를
-   한 번 묻는다. `yes`만 아래 write를 허용하며 `no`는 config write 없이 bootstrap을 계속한다.
+1. 신규 초기화·복구와 ready 프로젝트의 Init 단독 호출에서 현재 도구의 선택을 확인한다.
+   기존에 구성된 Keystone 제목 훅은 `yes`로 인식한다. 거절 표식이 있으면 `no`를 유지한다.
+   둘 다 없을 때만 “이 프로젝트에서 Round를 선택하면 현재 도구의 세션 제목을 `R031:스킬이식` 형식으로 표시할까요? (yes/no)”라고 한 번 묻는다.
+   `yes`는 현재 도구의 프로젝트 설정만 활성화한다. `no`는 현재 도구의
+   `.codex/keystone-title.declined` 또는 `.claude/keystone-title.declined` 표식만 기록한다.
+   명시적으로 켜 달라고 하면 해당 설정을 검증한 뒤 그 도구의 거절 표식을 지운다.
+   설정 조회와 Reader는 질문·쓰기를 수행하지 않는다.
 2. Ready 프로젝트에서 사용자가 자연어로 기능을 켜 달라고 명시하면 `configure`로 처리하고 같은
    질문을 반복하지 않는다.
-3. Target은 repository root의 `.codex/config.toml` 안 `tui.terminal_title`과 Keystone Reader 전용
+3. Claude Code는 해당 프로젝트의 `.claude/settings.local.json`에 Keystone Reader 제목 훅을 병합한다. Codex의 target은 repository root의 `.codex/config.toml` 안 `tui.terminal_title`과 Keystone Reader 전용
    `hooks.UserPromptSubmit` command다. Title 값은
    `["activity", "thread-title", "task-progress"]` 순서를 사용한다.
    Hook command는 다음 TOML literal string을 사용한다. 경로를 감싸는 큰따옴표 앞에 literal
@@ -186,8 +191,7 @@ Draft/pending 문서에는 `approval.accepted_at`을 만들지 않으며, 새 �
 1. 상태와 document root 후보를 inspect한다.
 2. 현재 지시와 우선순위로 안전하게 결정되는 초기 설정은 질문 없이 적용한다.
 3. Document root 등 내장 초기 설정에 실제 선택지가 있으면 Init이 사용자에게 직접 묻는다.
-4. Initialize/repair에서는 `Keystone 세션 제목 표시` opt-in을 한 번 묻고 답에 따라 optional
-   project config write를 수행하거나 건너뛴다.
+4. Initialize/repair와 ready 프로젝트 Init 단독 호출은 현재 도구의 제목 선택을 복구하고 미결인 경우만 묻는다.
 5. `configure`에서는 명시적으로 요청한 진입 안내 또는 optional integration만 처리하고 bootstrap state를
    변경하거나 scaffold를 보완하지 않는다.
 6. 복수의 유효한 문서 채택·이동·대체 선택이나 프로젝트 의미 결정은 Clarify에 한 topic씩
@@ -306,8 +310,7 @@ repair 후 Reader/Author/Main이 복구할 risk로 보고한다.
 6. 소비 프로젝트 로컬 Init 기준서를 required input으로 요구하지 않아야 한다.
 7. 새 scaffold의 `created_at`, pending approval과 결정일이 Bootstrap temporal metadata 기준과
    일치해야 하며, repair가 기존 날짜를 바꾸지 않아야 한다.
-8. Codex integration은 project-local target key만 수정하고 no, invalid/conflict와 global path에서
-   no-write여야 한다.
+8. 제목 설정은 현재 도구의 프로젝트에만 적용한다. no는 거절 표식만 기록한다. 충돌·모호한 설정과 전역 파일은 보존한다.
 9. 진입 안내의 파일 검증과 실제 새 세션에서 Keystone을 명시하지 않아도 관련 기준·작업으로
    연결되는 행동 검증을 구분한다. 정적 검사로 행동 성공을 대체하지 않는다.
 
@@ -391,7 +394,7 @@ repair 후 Reader/Author/Main이 복구할 risk로 보고한다.
    **ready 프로젝트의 직접 단독 호출**에서는 메뉴 표시 전에 실제 문서 루트로 설치본의 안내를
    생성해 관리 구역과 비교한다. 누락된 구역을 추가하고 오래된 구역을 교체하여 폐기 문구도
    제거한다. 실제 변경을 확인한 경우에만 선택 질문 앞에 달라진 내용을 짧게 덧붙인다.
-   일치하면 파일에 쓰지 않고 기존 설정 메뉴만 표시한다. 최신·무변경 안내도 생략한다.
+   일치하면 지침 파일 쓰기와 최신·무변경 안내를 생략한다. 현재 도구의 제목 선택이 미결이면 메뉴 전에 한 번 묻고, 이미 선택했으면 바로 기존 설정 메뉴를 표시한다.
    표식이나 사용자 지침이 충돌하면 파일을 보존하고 확인이 필요한 이유를 표시한다.
    명시적 설정 조회, 변경 메뉴 요청 및 다른 작업의 handoff에는 이 자동 갱신을 적용하지 않는다.
 4. 목적이 명확하면 목록을 생략한다. 설정 변경은 명시한 항목만 configure/해당 소유 경로로,

@@ -27,7 +27,7 @@ internal-only setup. Use the prescribed formats below for current settings and r
   inspect the requested values and end the reply after reporting them. Omit the change menu,
   follow-up question and invitation to edit. The word `만` is optional. Leave even stale guidance untouched.
 - Direct bare Init in a ready project: use the installed Project Entry Guidance planner before showing the
-  usual current-settings menu. This invocation authorizes syncing only the project-root Keystone block.
+  usual current-settings menu. Sync the project-root Keystone block and resolve the current host’s title choice before the settings menu.
   Use the actual resolved document root and package contents, even when version labels match or are absent.
   Follow **Ready-project settings display** below.
 - Other unclear intent, or a request to choose a setting to change in a ready project: show the current
@@ -46,7 +46,7 @@ the change menu, end with the selection prompt:
 `변경할 항목의 번호를 선택하거나, 원하는 작업을 말씀해 주세요.`
 
 **Ready-project settings display** (direct bare invocation only):
-- A plan with `summary.change == no_change` goes straight to the usual settings menu. Skip apply.
+- Once the title choice is settled, a plan with `summary.change == no_change` goes straight to the usual settings menu. Skip guidance apply.
   Omit sync commentary, version comparisons, “최신입니다” and “변경 사항 없음” from the response.
 - For `add` or `replace`, review the actual old and proposed instructions, then use the bounded apply
   procedure below. Replacement drops retired text inside the markers. After verifying the write,
@@ -286,11 +286,22 @@ missing block does not make an otherwise ready foundation partial or trigger rei
 
 `Keystone 세션 제목 표시` is opt-in and separate from the fixed bootstrap scaffold.
 
-1. During `initialize` or `repair`, recover an existing title choice first. Only if it is unresolved, ask exactly once:
-   `IntelliJ·터미널 탭에 Keystone 작업 세션 제목을 표시할까요? (yes/no)`
-2. On `yes`, the only additional write authority is the repository root's `.codex/config.toml`, limited
-   to `tui.terminal_title` and the Keystone Reader `hooks.UserPromptSubmit` command shown below. On `no`,
-   do not create or modify that config for title display and continue initialization or repair.
+1. On initialize, repair, and direct bare Init in a ready project, resolve **this host's** choice.
+   A different host may already have initialized the foundation. Reuse it. Skip the title workflow on
+   inspect, explicit settings lookup, Reader, and unrelated configure requests.
+   Inspect the existing project-local Codex config if present. Check both the title setting and
+   the Keystone Reader command below. Run the installed
+   `scripts/title_choice.py status --project ROOT`. For an existing equivalent configuration with
+   other keys or formatting, pass `--codex-hook-verified` only after checking both settings.
+   Malformed or ambiguous config is a conflict. Only an `ask` result gets this question:
+   “이 프로젝트에서 Round를 선택하면 현재 도구의 세션 제목을 `R031:스킬이식` 형식으로 표시할까요? (yes/no)”
+   Wait for an explicit answer. Reuse an explicit enable request as yes. With `enabled` or
+   `declined`, continue the original Init route without asking.
+2. On yes, run the same helper with `yes`. It creates the minimal config when absent.
+   On `patch_required`, apply only the two TOML targets below, verify both in the resulting
+   file and rerun `yes --codex-hook-verified` to clear any earlier decline.
+   On no, use `no` to record only `.codex/keystone-title.declined`; leave the hook config intact.
+   Report errors without treating the choice as applied. Use only the current host's path.
 3. In a ready project, an explicit natural-language request such as `Keystone 세션 제목 표시를 켜줘`
    selects `configure` and is itself consent for the same bounded write. Do not ask the yes/no question
    again.
@@ -375,8 +386,7 @@ rewrite source paths to a virtual `00_docs` tree or substitute a manual success 
 2. Return a no-write state report immediately in `inspect` mode.
 3. Resolve safe built-in settings or ask Init's own concise setup question when needed. For requested
    Git preparation use Optional Git Execution Setup, recovering existing choices before asking.
-4. During `initialize` or `repair`, recover the title choice or ask once if unresolved, and apply or skip it
-   according to the answer. In `configure`, stay within Project Entry Guidance or the explicitly requested
+4. During initialize, repair and direct bare Init in a ready project, follow the current host’s title-choice procedure once. In `configure`, stay within Project Entry Guidance or the explicitly requested
    optional integration.
 5. Handoff one semantic conflict or User Decision topic to Clarify only when necessary, then resume.
 6. For `uninitialized`, create missing fixed scaffold files and R000 templates, then apply Project Entry Guidance.
@@ -478,6 +488,6 @@ Verify that:
 9. Missing document-item or claim metadata did not change initialization state, and no exhaustive item metadata was invented or migrated.
 10. Project-specific dependencies and gates were not inferred or created, and dependency gaps did not mutate initialization state.
 11. Session-title consent changed only its named project-local targets. Separate Git execution consent
-    changed only the selected approval_policy/approvals_reviewer/sandbox_mode fields. Refusal, invalid
-    or conflicting TOML, and every global path remained no-write. File and effective-policy verification
+    changed only the selected approval_policy/approvals_reviewer/sandbox_mode fields. A declined title writes only its host-local marker. Invalid
+    or conflicting TOML and every global path remained no-write. File and effective-policy verification
     were reported separately.

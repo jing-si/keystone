@@ -1610,14 +1610,18 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
 <!-- key: id=key.standard.project.std-keystone-063 kind=claim refs=key.topic.initialization key.topic.skill-contract key.topic.work-round key.role.init key.role.reader key.boundary.scope-control -->
 ### STD-KEYSTONE-063: Keystone 세션 제목 표시는 project-local opt-in으로 구성한다
 
-1. `Keystone 세션 제목 표시`는 Codex를 사용하는 소비 프로젝트의 선택적 integration이다.
+1. `Keystone 세션 제목 표시`는 Codex와 Claude Code에서 프로젝트·도구별로 선택하는 기능이다.
    Keystone 초기화의 성공 조건이나 다른 host의 runtime 선행 조건으로 만들지 않는다.
-2. 초기화 중에는 Init이 `IntelliJ·터미널 탭에 Keystone 작업 세션 제목을 표시할까요? (yes/no)`를
-   한 번 묻는다. `yes`만 project-local config write를 허용하고 `no`는 config를 만들거나 수정하지
-   않는다.
+2. 신규 초기화·복구와 ready 프로젝트의 Init 단독 호출에서 현재 도구의 선택을 확인한다.
+   기존에 구성된 Keystone 제목 훅은 `yes`로 인식한다. 거절 표식이 있으면 `no`를 유지한다.
+   둘 다 없을 때만 “이 프로젝트에서 Round를 선택하면 현재 도구의 세션 제목을 `R031:스킬이식` 형식으로 표시할까요? (yes/no)”라고 한 번 묻는다.
+   `yes`는 현재 도구의 프로젝트 설정만 활성화한다. `no`는 현재 도구의
+   `.codex/keystone-title.declined` 또는 `.claude/keystone-title.declined` 표식만 기록한다.
+   명시적으로 켜 달라고 하면 해당 설정을 검증한 뒤 그 도구의 거절 표식을 지운다.
+   설정 조회와 Reader는 질문·쓰기를 수행하지 않는다.
 3. Ready 프로젝트에서 사용자가 자연어로 기능 활성화를 명시하면 그 요청 자체를 같은 bounded
    write 동의로 사용하고 yes/no를 다시 묻지 않는다.
-4. 허용된 target은 repository root의 `.codex/config.toml` 안 `tui.terminal_title`과 Keystone
+4. Claude Code에서는 프로젝트의 `.claude/settings.local.json`에 Keystone Reader의 `UserPromptSubmit` 훅만 병합한다. Codex에서 허용된 target은 repository root의 `.codex/config.toml` 안 `tui.terminal_title`과 Keystone
    Reader 전용 `hooks.UserPromptSubmit` command다. Title 값은
    `["activity", "thread-title", "task-progress"]` 순서이며 다른 Codex key와 사용자 전역
    `~/.codex/config.toml`은 변경하지 않는다.

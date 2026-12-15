@@ -37,7 +37,7 @@ class KeystoneSessionTitleContractTest(unittest.TestCase):
 
         for phrase in (
             "## Optional Codex Project Integration",
-            "IntelliJ·터미널 탭에 Keystone 작업 세션 제목을 표시할까요? (yes/no)",
+            "이 프로젝트에서 Round를 선택하면 현재 도구의 세션 제목을 `R031:스킬이식` 형식으로 표시할까요? (yes/no)",
             "selects `configure` and is itself consent",
             "create or replace only",
             "Never reserialize the whole file",

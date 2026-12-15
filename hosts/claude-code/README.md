@@ -18,7 +18,9 @@ Round 선택은 대화에서 처리한다. Codex 제목 훅과 권한 설정 메
 
 ### Round를 세션 이름으로 표시하기
 
-소비 프로젝트 경로를 지정해 스킬을 설치하고 해당 프로젝트의 제목 훅을 활성화한다. 문서 루트가 `00_docs`와 다르면 `--document-root project-docs`처럼 함께 지정한다.
+신규·복구 또는 기존 프로젝트에서 `/keystone-init`을 실행하면 이 프로젝트의 Claude 제목 설정이 미결일 때 한 번 묻는다. `yes`는 Claude 훅을 켜고, `no`는 Claude의 거절만 기억한다. 나중에 “Keystone 세션 제목 표시를 켜줘”라고 요청해 변경할 수 있다. 같은 프로젝트에서 Codex Init도 자신의 선택을 별도로 확인한다.
+
+설치할 때 바로 활성화하려면 소비 프로젝트 경로를 지정한다. 문서 루트가 `00_docs`와 다르면 `--document-root project-docs`처럼 함께 지정한다.
 
 ```sh
 python3 hosts/claude-code/install.py --title-project /path/to/project

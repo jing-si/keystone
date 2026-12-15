@@ -109,13 +109,74 @@ class ClaudeInstallTests(unittest.TestCase):
             self.assertEqual({}, submit(text), text)
         self.assertEqual({}, submit("R031 진행해 주세요", session_title="사용자 제목"))
 
+    def choice(self, project, host, action, *extra):
+        if host == "codex":
+            helper = installer.REPO / "skills/keystone-init/scripts/title_choice.py"
+        else:
+            helper = self.skills / "keystone-init/scripts/claude_title_setup.py"
+        proc = subprocess.run([sys.executable, "-I", "-B", str(helper), action,
+                               "--project", str(project), *extra], capture_output=True, text=True)
+        result = json.loads(proc.stdout)
+        if proc.returncode:
+            raise ValueError(result["diagnostics"][0]["message"])
+        return result["summary"]["choice"]
+
+    def test_each_host_asks_once_and_respects_the_other_choice(self):
+        installer.install(self.config)
+        for first, second in [("claude", "codex"), ("codex", "claude")]:
+            for answer, other in [("no", "yes"), ("yes", "no"), ("yes", "yes"), ("no", "no")]:
+                with self.subTest(first=first, answer=answer, other=other):
+                    project = self.root / f"{first}-{answer}-{other}"
+                    project.mkdir()
+                    self.assertEqual("ask", self.choice(project, first, "status"))
+                    self.assertEqual([], list(project.iterdir()))
+                    states = {"yes": "enabled", "no": "declined"}
+                    self.assertEqual(states[answer], self.choice(project, first, answer))
+                    self.assertEqual("ask", self.choice(project, second, "status"))
+                    self.assertFalse((project / ("." + second)).exists())
+                    self.assertEqual(states[other], self.choice(project, second, other))
+                    for host, response in ((first, answer), (second, other)):
+                        self.assertEqual(states[response], self.choice(project, host, "status"))
+                        filename = "config.toml" if host == "codex" else "settings.local.json"
+                        self.assertEqual(response == "yes",
+                                         (project / ("." + host) / filename).exists())
+                    for host, response in ((first, answer), (second, other)):
+                        if response == "no":
+                            self.assertEqual("enabled", self.choice(project, host, "yes"))
+                            marker = project / ("." + host) / "keystone-title.declined"
+                            self.assertFalse(marker.exists())
+                    for host in ("claude", "codex"):
+                        self.assertEqual("enabled", self.choice(project, host, "status"))
+
+    def test_installed_init_uses_the_same_question_in_both_hosts(self):
+        installer.install(self.config)
+        question = "이 프로젝트에서 Round를 선택하면 현재 도구의 세션 제목을 `R031:스킬이식` 형식으로 표시할까요? (yes/no)"
+        for entry in (installer.REPO / "skills/keystone-init/SKILL.md",
+                      self.skills / "keystone-init/SKILL.md"):
+            self.assertIn(question, entry.read_text())
+            self.assertIn("bare Init in a ready project", entry.read_text())
+
+    def test_existing_codex_config_is_preserved(self):
+        directory = self.root / ".codex"
+        directory.mkdir()
+        config = directory / "config.toml"
+        config.write_text("# user preferences\n")
+        self.assertEqual("patch_required", self.choice(self.root, "codex", "yes"))
+        self.assertEqual("# user preferences\n", config.read_text())
+        # Init performs the existing bounded TOML edit when requested by the helper.
+        with config.open("a") as output:
+            output.write((installer.REPO / ".codex/config.toml").read_text())
+        self.assertEqual("enabled", self.choice(self.root, "codex", "status", "--codex-hook-verified"))
+        self.assertTrue(config.read_text().startswith("# user preferences\n"))
+
     def test_title_settings_conflicts_leave_user_file_intact(self):
+        installer.install(self.config)
         self.root.joinpath(".claude").mkdir()
         settings = self.root / ".claude/settings.local.json"
         for invalid in ('{', '{"hooks": []}', '{"hooks": {"UserPromptSubmit": {}}}'):
             settings.write_text(invalid)
             with self.assertRaises(ValueError):
-                installer.enable_title(self.root, "00_docs")
+                self.choice(self.root, "claude", "yes")
             self.assertEqual(invalid, settings.read_text())
 
     def test_refuses_existing_user_skill(self):
