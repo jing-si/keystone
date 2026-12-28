@@ -210,9 +210,15 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
         self.assertIn("D002 [● 진행]", started)
         self.assertIn("A 패널", started)
         self.assertNotIn("교수", started)
+        self.assertIn("D002 [● 진행]", after("confirm_source", participant="A", turn="T01",
+                                           label="R023", source_sha256="a" * 64, reason="공백"))
         self.assertIn("D002 [사용자 대기]", after("ask", reason="criteria", question="기준"))
         self.assertIn("D002 [일시정지]", after("pause", instruction="중단"))
         self.assertIn("D002 [사용자 대기]", after("resume", instruction="재개"))
+        self.assertIn("D002 [일시정지]", after("answer", decision="decline",
+                                             on_decline="pause", instruction="거절하고 정지"))
+        self.assertIn("D002 [● 진행]", after("resume", instruction="재개"))
+        self.assertIn("D002 [사용자 대기]", after("ask", reason="access", question="자료"))
         self.assertNotIn("D002", after("answer", decision="stop", instruction="종료"))
 
     def test_numbered_round_preserves_assignment_with_discussions(self):

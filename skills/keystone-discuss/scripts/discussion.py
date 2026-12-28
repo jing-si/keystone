@@ -31,6 +31,7 @@ FIELDS = {
     "create": "title participants mandate mode limit",
     "start": "kind participants prompt",
     "reply": "turn participant result evidence",
+    "confirm_source": "turn participant label source_sha256 reason",
     "finish": "turn summary",
     "ask": "reason question",
     "answer": "decision instruction",
@@ -55,7 +56,7 @@ def validate(event: dict) -> str:
     require(isinstance(action, str) and action in FIELDS, "invalid_action")
     required = set(FIELDS[action].split()) | {"action"}
     optional = {
-        "answer": {"limit", "mode"},
+        "answer": {"limit", "mode", "on_decline"},
         "start": {"protocol", "report", "report_sha256"},
         "create": {"protocols", "report", "continuity"},
         "reply": {"report_sha256", "review", "reply_to"},
@@ -73,9 +74,9 @@ def validate(event: dict) -> str:
             require(isinstance(value, list) and bool(value)
                     and all(isinstance(item, str) and item for item in value)
                     and len(set(value)) == len(value), "invalid_reply_to")
-        elif key == "report_sha256":
+        elif key in {"report_sha256", "source_sha256"}:
             require(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None,
-                    "invalid_report_digest")
+                    "invalid_report_digest" if key == "report_sha256" else "invalid_source_digest")
         elif key in {"participants", "protocols"}:
             require(isinstance(value, list) and bool(value), "invalid_participants")
             require(all(isinstance(ref, str) and ref.strip() == ref and ref for ref in value),
@@ -99,6 +100,7 @@ class Turn:
     prompt: str
     protocol: Optional[str]
     replies: dict[str, str] = field(default_factory=dict)
+    confirmed_sources: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 @dataclass
@@ -131,8 +133,11 @@ class Session:
         if self.turn:
             missing = [p for p in self.turn.participants if p not in self.turn.replies]
         can_dispatch = state == "collecting" and len(self.participants) <= MAX_PARTICIPANTS
-        return dict(asdict(self), execution=state, missing=missing,
-                    dispatchable=missing if can_dispatch else [])
+        result = dict(asdict(self), execution=state, missing=missing,
+                      dispatchable=missing if can_dispatch else [])
+        if self.turn and not self.turn.confirmed_sources:
+            del result["turn"]["confirmed_sources"]
+        return result
 
     def start(self, event: dict) -> None:
         require(self.turn is None, "turn_in_progress")
@@ -158,6 +163,12 @@ class Session:
     def collect(self, action: str, event: dict) -> None:
         turn = self.turn
         require(turn is not None and turn.ref == event["turn"], "wrong_turn")
+        if action == "confirm_source":
+            who = event["participant"]
+            require(self.continuity, "continuity_disabled")
+            require(who in turn.participants, "unknown_participant")
+            turn.confirmed_sources.setdefault(who, {})[event["label"]] = event["source_sha256"]
+            return
         if action == "reply":
             who = event["participant"]
             require(who in turn.participants, "unknown_participant")
@@ -201,13 +212,19 @@ class Session:
             protocol = self.question["protocol"]
             if protocol not in self.protocols:
                 self.protocols.append(protocol)
-        if decision == "decline" and self.question["reason"] == "checkpoint":
+        disposition = event.get("on_decline")
+        if disposition is not None:
+            require(decision == "decline" and disposition in {"keep", "pause"}
+                    and self.question["reason"] != "checkpoint", "invalid_decline")
+        if decision == "decline" and (self.question["reason"] == "checkpoint"
+                                      or disposition == "pause"):
             self.paused = True
         self.question = None
         self.instruction = event["instruction"]
         if decision == "stop":
             self.terminal = "cancelled"
-        if decision != "continue":
+        # Unmarked historical declines abandoned the turn, even for optional access.
+        if decision != "continue" and disposition is None:
             self.turn = None
         if decision == "redirect":
             self.report_sha256 = None
@@ -246,7 +263,7 @@ class Session:
                 self.question = {k: v for k, v in event.items() if k != "action"}
             elif action == "start":
                 self.start(event)
-            elif action in {"reply", "finish"}:
+            elif action in {"reply", "finish", "confirm_source"}:
                 self.collect(action, event)
             elif action == "conclude":
                 require(self.turn is None and self.completed > 0, "not_ready")
@@ -256,7 +273,7 @@ class Session:
                 raise ValueError("already_created")
 
 
-def recover(events: list[dict]) -> Session:
+def recover(events: list[dict], *, appending: bool = False) -> Session:
     """Reconstruct a session from its ordered history or raise a validation error."""
     require(isinstance(events, list) and bool(events), "missing_history")
     first = events[0]
@@ -277,6 +294,9 @@ def recover(events: list[dict]) -> Session:
                 if outcome == "submitted":
                     published[f"{session.turn.ref}/{who}"] = who
         session.apply(action, event)
+        if (appending and event is events[-1] and action == "reply"
+                and event.get("review") and event["participant"] not in published.values()):
+            require(event["review"] == "initial", "initial_review_required")
     # Earlier orders included uninvited candidates. Preserve the log and keep
     # only the representatives actually assigned, without choosing among them.
     if len(session.participants) > MAX_PARTICIPANTS:
@@ -339,20 +359,49 @@ def read_report(docs: Path, ref: str, relative: str) -> tuple[str, str]:
     return hashlib.sha256(raw).hexdigest(), body
 
 
+def turn_text(folder: Path, turn: str) -> str:
+    target = folder / "turns" / f"{turn.lower()}.md"
+    require(not target.parent.is_symlink() and not target.is_symlink()
+            and target.is_file() and target.stat().st_size > 0, "missing_turn_record")
+    return target.read_text(encoding="utf-8")
+
+
+def check_section(text: str, who: str) -> None:
+    """Require a unique attributed section outside comments and fenced examples."""
+    text = re.sub(r"<!--.*?(?:-->|\Z)", "", text, flags=re.DOTALL)
+    text = re.sub(r"^ {0,3}(~{3,}|\x60{3,})[^\n]*\n.*?(?:^ {0,3}\1[ \t]*$|\Z)",
+                  "", text, flags=re.MULTILINE | re.DOTALL)
+    parts = re.split(r"^(#{1,2})[ \t]+", text, flags=re.MULTILINE)
+    matches = [(level, part.partition("\n")[2])
+               for level, part in zip(parts[1::2], parts[2::2])
+               if part.partition("\n")[0].strip().lower() == who.lower()]
+    require(len(matches) == 1 and matches[0][0] == "##" and bool(matches[0][1].strip()),
+            "invalid_evidence")
+
+
+def check_evidence(folder: Path, event: dict) -> None:
+    path, _, anchor = event["evidence"].partition("#")
+    turn, who = event["turn"], event["participant"]
+    require(path.removeprefix("./") == f"turns/{turn.lower()}.md"
+            and anchor.lower() == who.lower(), "invalid_evidence")
+    check_section(turn_text(folder, turn), who)
+
+
 def check_turn_record(folder: Path, body: str, turn: Turn) -> None:
     """Check the moderator's link after all results have been recorded."""
     log = f"turns/{turn.ref.lower()}.md"
     require(re.search(r"\]\(" + re.escape(log) + r"(?:#[^\s)]+)?\)", body) is not None,
             "missing_turn_link")
-    target = folder / log
-    require(not target.parent.is_symlink() and not target.is_symlink()
-            and target.is_file() and target.stat().st_size > 0, "missing_turn_record")
+    text = turn_text(folder, turn.ref)
+    for who, outcome in turn.replies.items():
+        if outcome == "submitted":
+            check_section(text, who)
 
 
 def bind_report(docs: Path, ref: str, session: Optional[Session], event: dict) -> None:
     """Stamp file-derived digests under the state lock. Only speakers supply reply digests."""
     action = event["action"]
-    if action not in {"create", "start", "reply", "finish", "conclude"}:
+    if action not in {"create", "start", "reply", "finish", "conclude", "confirm_source"}:
         return
     if action != "reply":
         require("report_sha256" not in event, "reserved_digest")
@@ -360,7 +409,11 @@ def bind_report(docs: Path, ref: str, session: Optional[Session], event: dict) -
     if not relative:  # Legacy state-only callers.
         return
     digest, body = read_report(docs, ref, relative)
-    if action == "reply":
+    if action == "confirm_source":
+        # The moderator may already have drafted the synthesis after the last reply.
+        if session and session.turn and len(session.turn.replies) < len(session.turn.participants):
+            require(digest == session.report_sha256, "report_changed")
+    elif action == "reply":
         require(session is not None and digest == session.report_sha256, "report_changed")
     elif action != "create":
         if action == "finish" and session and session.turn:
@@ -386,7 +439,11 @@ def speaker_status(speaker: Speaker, log: Journal, session: Session) -> dict:
         status = "unindexed"
     if receipt:
         status = "received"
+    changes = {}
+    if active and receipt in {None, "submitted"}:
+        changes = speaker.source_changes(turn.confirmed_sources.get(speaker.who, {}))
     return dict(status=status, receipt=receipt, step=log.step, profile_sha256=profile,
+                source_changes=changes,
                 last=log.last.summary(log.last_sha) if log.last else None,
                 pending=log.pending.summary(log.pending_sha) if log.pending else None)
 
@@ -397,14 +454,25 @@ def check_speaker_event(folder: Path, session: Session, event: dict) -> None:
             speaker = Speaker(folder, who)
             speaker.profile_digest()
             require(not speaker.inspect().pending, "unindexed_reference")
-    elif event["action"] == "reply" and event["result"] == "submitted":
+    elif event["action"] == "finish":
+        for who, outcome in session.turn.replies.items():
+            if outcome == "submitted":
+                speaker = Speaker(folder, who)
+                status = speaker_status(speaker, speaker.inspect(), session)
+                require(not status["source_changes"], "source_changed")
+    elif event["action"] == "confirm_source" or event.get("result") == "submitted":
         speaker = Speaker(folder, event["participant"])
         status = speaker_status(speaker, speaker.inspect(), session)
+        if event["action"] == "confirm_source":
+            change = status["source_changes"].get(event["label"])
+            require(change and change["current"] == event["source_sha256"], "source_changed")
+            return
+        require(not status["source_changes"], "source_changed")
         require(status["status"] == "ready", "speaker_not_ready")
 
 
-def view(docs: Path, ref: str, events: list[dict]) -> dict:
-    session = recover(events)
+def view(docs: Path, ref: str, events: list[dict], *, appending: bool = False) -> dict:
+    session = recover(events, appending=appending)
     result = dict(ref=ref, revision=len(events), **session.project())
     if session.report and (session.continuity or result["missing"] or session.turn is None):
         try:
@@ -415,7 +483,8 @@ def view(docs: Path, ref: str, events: list[dict]) -> dict:
             result["dispatchable"] = []
             result["report_issue"] = (str(error) if type(error) is ValueError
                                       else "unreadable_report")
-    if session.continuity and session.turn and "report_issue" not in result:
+    if (session.continuity and session.turn
+            and result.get("report_issue") in {None, "report_changed"}):
         statuses = {}
         for who in session.turn.participants:
             try:
@@ -426,8 +495,45 @@ def view(docs: Path, ref: str, events: list[dict]) -> dict:
                 statuses[who] = dict(status="blocked", issue=issue)
         result["speakers"] = statuses
         result["dispatchable"] = [p for p in result["dispatchable"]
-                                  if statuses[p]["status"] in {"assigned", "in_progress"}]
+                                  if statuses[p]["status"] in {"assigned", "in_progress"}
+                                  and not statuses[p]["source_changes"]]
     return result
+
+
+def brief(state: dict) -> dict:
+    """Summarize a read-only selection without history or personal checkpoint text."""
+    speakers = state.get("speakers", {})
+    ready = [who for who, item in speakers.items() if item["status"] == "ready"]
+    issues = {}
+    for who, item in speakers.items():
+        if item.get("source_changes"):
+            issues[who] = {"source_changed": list(item["source_changes"])}
+        elif item["status"] in {"blocked", "unindexed"}:
+            issues[who] = item.get("issue", item["status"])
+    if state["terminal"]:
+        action = "closed"
+    elif state["paused"]:
+        action = "user_resume"
+    elif state["question"]:
+        action = "user_answer"
+    elif state.get("report_issue"):
+        action = "moderator_check_report"
+    elif issues:
+        action = "moderator_check_panel"
+    elif not state["turn"]:
+        action = "moderator_plan" if state["count"] < state["limit"] else "moderator_review_limit"
+    elif ready:
+        action = "moderator_collect"
+    elif state["missing"]:
+        action = "panel_continue" if state["dispatchable"] else "moderator_check_panel"
+    else:
+        action = "moderator_synthesize"
+    result = {key: state[key] for key in (
+        "ref", "title", "execution", "turn", "question", "count", "completed", "limit",
+        "missing", "dispatchable", "report_issue", "instruction") if key in state}
+    if state["turn"]:
+        result["turn"] = {k: state["turn"][k] for k in ("ref", "kind", "prompt", "replies")}
+    return dict(result, ready=ready, issues=issues, next_action=action)
 
 
 @contextmanager
@@ -515,11 +621,21 @@ def update(path: Path, ref: str, revision: int, event: dict) -> dict:
             require(len(roster) <= MAX_PARTICIPANTS, "participant_limit")
             require(set(event.get("participants", [])) <= set(roster), "unknown_participant")
         event = event.copy()
+        # Stamp only fresh answers. Replaying the same v1 log must never reinterpret T01.
+        if (action == "answer" and event["decision"] == "decline"
+                and session and session.question and session.turn
+                and session.question["reason"] != "checkpoint"
+                and (session.question["reason"] == "access" or "protocol" in session.question)):
+            event.setdefault("on_decline", "keep")
         bind_report(path.parent.parent, ref, session, event)
         records[ref] = previous + [event]
-        result = view(path.parent.parent, ref, records[ref])
-        if session and session.continuity and action in {"start", "reply"}:
-            check_speaker_event((path.parent.parent / session.report).parent, session, event)
+        result = view(path.parent.parent, ref, records[ref], appending=True)
+        if session and session.report:
+            folder = (path.parent.parent / session.report).parent
+            if session.continuity and action in {"start", "reply", "confirm_source", "finish"}:
+                check_speaker_event(folder, session, event)
+            if action == "reply" and event["result"] == "submitted":
+                check_evidence(folder, event)
         if panels:
             save_setup(path, ref, records, panels)
         else:
@@ -562,6 +678,8 @@ def speaker_command(args: argparse.Namespace, events: list[dict],
         require(args.who in turn.participants, "unknown_participant")
         require(args.who not in turn.replies, "duplicate_reply")
         require(isinstance(data, dict), "invalid_fields")
+        require(not speaker.source_changes(turn.confirmed_sources.get(args.who, {})),
+                "source_changed")
         speaker.checkpoint(log, turn.ref, args.step, digest, data)
         log = speaker.inspect()
     if args.command == "reconcile":
@@ -580,6 +698,7 @@ def speaker_command(args: argparse.Namespace, events: list[dict],
                 turn=session.turn.ref if session.turn else None,
                 folder=speaker.root.relative_to(args.docs).as_posix(),
                 can_work=(args.who in state["dispatchable"]
+                          and not status["source_changes"]
                           and status["status"] in {"assigned", "in_progress"}))
 
 
@@ -603,7 +722,8 @@ def run(args: argparse.Namespace) -> dict:
     events = records[args.ref]
     if args.command == "handoff":
         return speaker_command(args, events)
-    return dict(view(args.docs, args.ref, events), history=events)
+    state = view(args.docs, args.ref, events)
+    return brief(state) if args.brief else dict(state, history=events)
 
 
 def main() -> int:
@@ -611,7 +731,9 @@ def main() -> int:
     parser.add_argument("--docs", type=Path, required=True, help="Resolved document root")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
-    sub.add_parser("show").add_argument("ref")
+    show = sub.add_parser("show")
+    show.add_argument("ref")
+    show.add_argument("--brief", action="store_true", help="Summarize outstanding work")
     for command in ("profile", "checkpoint", "handoff", "reconcile"):
         speaker = sub.add_parser(command)
         speaker.add_argument("ref")

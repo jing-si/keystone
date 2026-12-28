@@ -1,7 +1,7 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-15", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-24", accepted_by: main}
 key:
   id: key.standard.skill.reader
   refs:
@@ -262,7 +262,10 @@ Work가 있으면 해당 section 또는 분리 작업서로 좁히고, 없으면
    열려 있는 논의가 있으면 첫 줄에 Discussion 개수를 덧붙이고 Round 아래 `├─ Discussion`에
    D 번호순으로 이어서 번호를 붙인다. 각 D의 상태와 제목 아래에 `├─ A 교수 · R023-K · D001 · 기준서(데이터)`
    형태로 패널 ID, 한 단어 역할과 배정 자료를 표시한다. 생성 항목은 두지 않는다. 번호 또는 ID로
-   선택하며 D는 공동 논의서만 열람한다. 훅이 없을 때도 `scripts/discussion_selection.py`로
+   선택하며 D는 공동 논의서를 읽기 전용으로 연다. 선택한 논의의 진행 요약은
+   [Discuss 복구 기준](../discuss/key-standard-discuss.md#실행-기록과-복구)을 따른다.
+   목록에는 상세 요약을 붙이지 않는다. 상태를 확인할 수 없으면 미확인 범위만 알린다.
+   훅이 없을 때도 `scripts/discussion_selection.py`로
    논의를 확인하고 `scripts/round_selection.py`로 Round를 확인한다. Pre-model hook은 canonical source
    제목을 사용한다. Reader가 후보 목록을 직접 표시·반복·요약할 때는 모든 제목을 프로젝트 선호
    언어로 반드시 번역한다. 원천 제목의 언어는 표시 언어 권위가 아니며 식별자와 필요한 고유명사를

@@ -120,6 +120,60 @@ class DiscussionTests(unittest.TestCase):
         state = self.apply("resume", instruction="그대로 계속")
         self.assertEqual([ROSTER[1]], state["dispatchable"])
 
+    def test_optional_decline_preserves_receipts_and_budget(self):
+        self.people(("A", "B", "C"))
+        self.open_turn(["A", "B", "C"])
+        for who in "ABC":
+            self.record(1, who=who)
+            self.record(2, "progress" if who == "C" else "ready", who=who)
+        self.submit("A")
+        self.apply("ask", reason="access", question="추가 자료?")
+        self.apply("answer", decision="decline", instruction="기존 자료만")
+        restored = self.call("show", "D001")
+        self.assertEqual(["C"], restored["dispatchable"])
+        self.assertEqual("ready", restored["speakers"]["B"]["status"])
+        self.assertEqual("received", restored["speakers"]["A"]["status"])
+        self.assertEqual(1, restored["count"])
+        self.submit("B")
+        self.submit("B", error="duplicate_reply")
+        self.record(3, "ready")
+        self.submit("C")
+        self.digest = self.synthesize("T01")["report_sha256"]
+        self.open_turn(["B"])
+        self.record(3, who="B", turn="T02")
+        self.record(4, "ready", who="B", turn="T02")
+        self.submit("B", "T02", "confirmed", reply_to=["T01/A"])
+
+    def test_decline_with_pause_is_one_event_and_does_not_grant_protocol(self):
+        self.create(limit=1)
+        self.open_turn(ROSTER[:1])
+        self.apply("ask", reason="budget", protocol="E2", question="추가 실험?")
+        self.apply("answer", decision="continue", instruction="잘못된 조합",
+                   on_decline="pause", error="invalid_decline")
+        self.apply("answer", decision="decline", instruction="실험은 빼고 잠시 중지",
+                   on_decline="pause")
+        s = self.call("show", "D001")
+        self.assertEqual((4, "paused", None, [], []),
+                         (s["revision"], s["execution"], s["question"],
+                          s["dispatchable"], s["protocols"]))
+        self.reply(ROSTER[0], error="paused")
+        self.apply("resume", instruction="계속")
+        self.reply(ROSTER[0])
+        self.apply("finish", turn="T01", summary="완료")
+        self.apply("conclude", summary="결론")
+
+    def test_legacy_access_decline_still_abandons_the_turn(self):
+        self.create()
+        self.open_turn(ROSTER[:1])
+        self.apply("ask", reason="access", question="더 읽을까요?")
+        data = json.loads(self.state.read_text())
+        data["discussions"]["D001"].extend([
+            dict(action="answer", decision="decline", instruction="생략"),
+            dict(action="start", kind="opening", participants=ROSTER, prompt="기존 T02"),
+        ])
+        self.state.write_text(json.dumps(data))
+        self.assertEqual("T02", self.call("show", "D001")["turn"]["ref"])
+
     def test_user_question_survives_pause_resume_and_stale_session(self):
         self.create()
         self.open_turn(ROSTER[:2])
@@ -334,6 +388,11 @@ class DiscussionTests(unittest.TestCase):
         self.submit("C")
 
     def submit(self, who, turn="T01", review="initial", **options):
+        log = self.report.parent / f"turns/{turn.lower()}.md"
+        log.parent.mkdir(exist_ok=True)
+        if not log.exists() or f"## {who}\n" not in log.read_text():
+            with log.open("a", encoding="utf-8") as out:
+                out.write(f"\n## {who}\n\n{turn}/{who} 의견\n")
         return self.apply("reply", turn=turn, participant=who, result="submitted",
                           evidence=f"turns/{turn.lower()}.md#{who}", review=review,
                           report_sha256=self.digest, **options)
@@ -342,10 +401,137 @@ class DiscussionTests(unittest.TestCase):
         rel = f"turns/{turn.lower()}.md"
         log = self.report.parent / rel
         log.parent.mkdir(exist_ok=True)
-        log.write_text("[논의서](../key-discussion.md)\n", encoding="utf-8")
+        with log.open("a", encoding="utf-8") as out:
+            out.write("\n[논의서](../key-discussion.md)\n")
         with self.report.open("a", encoding="utf-8") as out:
             out.write(f"\n[{turn}]({rel}) · 반론 검토 보류\n")
         return self.apply("finish", turn=turn, summary="다음 검토를 진행할까요?")
+
+    def test_new_receipt_requires_real_speaker_section_and_initial_review(self):
+        self.people(("B",))
+        self.open_turn(["B"])
+        self.record(1, who="B")
+        self.record(2, "ready", who="B")
+        log = self.report.parent / "turns/t01.md"
+        log.parent.mkdir()
+
+        def send(link, error):
+            self.apply("reply", turn="T01", participant="B", result="submitted",
+                       evidence=link, report_sha256=self.digest, review="initial", error=error)
+
+        send("turns/t01.md#b", "missing_turn_record")
+        log.symlink_to(self.report)
+        send("turns/t01.md#b", "missing_turn_record")
+        log.unlink()
+        for link in ("turns/t02.md#b", "turns/t01.md#a", "../turns/t01.md#b"):
+            send(link, "invalid_evidence")
+        for section in ("", "# B\n답", "## B\n", "## B\n하나\n## B\n둘", "~~~\n## B\n답\n~~~"):
+            log.write_text("## A\n의견\n" + section)
+            send("turns/t01.md#b", "invalid_evidence")
+        log.write_text("## B\n내 의견\n")
+        self.submit("B", review="confirmed", error="initial_review_required")
+        self.assertEqual("ready", self.call("handoff", "D001", "B")["status"])
+        send("./turns/t01.md#b", None)
+        self.submit("B", error="duplicate_reply")
+        log.write_text("## A\n다른 의견\n")
+        self.report.write_text(self.report.read_text() + "\n[검토](turns/t01.md)\n")
+        self.apply("finish", turn="T01", summary="누락", error="invalid_evidence")
+
+    def test_old_receipt_replays_without_inventing_evidence_or_review(self):
+        self.make_report()
+        self.register_report()
+        self.open_turn(ROSTER)
+        data = json.loads(self.state.read_text())
+        data["discussions"]["D001"].append(dict(
+            action="reply", turn="T01", participant=ROSTER[0], result="submitted",
+            evidence="old.md", review="confirmed", report_sha256=self.digest))
+        self.state.write_text(json.dumps(data))
+        result = self.call("show", "D001")
+        self.assertEqual(ROSTER[1:], result["missing"])
+        self.assertEqual("confirmed", result["history"][-1]["review"])
+
+    def test_source_change_holds_only_affected_work_until_exact_review(self):
+        self.make_report()
+        relative = "works/r023-model/00_key-index.md"
+        source = self.docs / relative
+        source.parent.mkdir(parents=True)
+        source.write_text("월 1%\n")
+        self.create_panels([
+            dict(id="B", label="검증", persona="검산", sources={"R023": relative}),
+            dict(id="C", label="실무", persona="운영")])
+        self.open_turn(["B", "C"])
+        self.record(1, who="B")
+        source.write_text("월 10%\n")
+        state = self.call("show", "D001")
+        self.assertEqual(["C"], state["dispatchable"])
+        brief = self.call("show", "D001", "--brief")
+        self.assertEqual("moderator_check_panel", brief["next_action"])
+        self.assertEqual(["R023"], brief["issues"]["B"]["source_changed"])
+        self.assertFalse(self.call("handoff", "D001", "B")["can_work"])
+        self.record(2, "ready", who="B", error="source_changed")
+        self.assertEqual(1, self.call("handoff", "D001", "B")["step"])
+        source.write_text("월 1%\n")
+        self.record(2, "ready", who="B")
+        source.write_text("월 1% \n")
+        self.submit("B", error="source_changed")
+        check = dict(turn="T01", participant="B", label="R023", reason="공백만 달라 계산 동일")
+        self.apply("confirm_source", **check, source_sha256="bad", error="invalid_source_digest")
+        self.apply("confirm_source", **check, source_sha256="0"*64, error="source_changed")
+        sha = hashlib.sha256(source.read_bytes()).hexdigest()
+        self.apply("pause", instruction="대기")
+        self.apply("confirm_source", **check, source_sha256=sha, error="paused")
+        self.apply("resume", instruction="재개")
+        self.apply("confirm_source", **check, source_sha256=sha)
+        source.write_text("월 10%\n")
+        self.submit("B", error="source_changed")
+        source.unlink()
+        self.submit("B", error="source_changed")
+        self.apply("confirm_source", **check, source_sha256=sha, error="source_changed")
+        source.write_text("월 1% \n")
+        self.submit("B")
+        self.reply("C", result="unavailable")
+        source.write_text("월 10%\n")
+        self.report.write_text(self.report.read_text() + "\n[검토](turns/t01.md)\n")
+        self.apply("finish", turn="T01", summary="판본 불일치", error="source_changed")
+        source.write_text("월 1%  \n")
+        sha = hashlib.sha256(source.read_bytes()).hexdigest()
+        self.apply("confirm_source", **check, source_sha256=sha)
+        self.apply("finish", turn="T01", summary="확인 완료")
+        self.assertEqual([], self.open_turn(["B"])["dispatchable"])
+        self.apply("redirect", instruction="변경된 자료로 다시 검토")
+        profile = self.call("handoff", "D001", "B")["profile_sha256"]
+        self.call("profile", "D001", "B", event={
+            "previous_sha256": profile, "sources": {"R023": relative}})
+        self.assertEqual(["B"], self.open_turn(["B"])["dispatchable"])
+
+    def test_brief_preserves_ready_received_and_who_must_act(self):
+        self.people(("A", "B", "C"))
+        self.open_turn(["A", "B", "C"])
+        for who in "AB":
+            self.record(1, who=who)
+            self.record(2, "ready", who=who)
+        self.submit("A")
+
+        def brief():
+            return self.call("show", "D001", "--brief")
+
+        before = {p: p.read_bytes() for p in self.docs.rglob("*") if p.is_file()}
+        state = brief()
+        self.assertNotIn("history", state)
+        self.assertEqual(["C"], state["dispatchable"])
+        self.assertEqual(["B"], state["ready"])
+        self.assertEqual({"A": "submitted"}, state["turn"]["replies"])
+        self.assertEqual(before, {p: p.read_bytes() for p in self.docs.rglob("*") if p.is_file()})
+        self.apply("ask", reason="access", question="자료 추가?")
+        self.assertEqual("user_answer", brief()["next_action"])
+        self.apply("pause", instruction="보류")
+        self.assertEqual("user_resume", brief()["next_action"])
+        self.apply("resume", instruction="계속")
+        self.apply("answer", decision="decline", instruction="거절")
+        self.report.write_text(self.report.read_text() + "\n변경\n")
+        self.assertEqual("moderator_check_report", brief()["next_action"])
+        self.assertEqual(["B"], brief()["ready"])
+        self.assertEqual([], brief()["dispatchable"])
 
     def test_shared_report_review_and_closure(self):
         self.make_report()
@@ -466,6 +652,7 @@ class DiscussionTests(unittest.TestCase):
         for target in ("T01/R023-J", "T02/R023-K"):
             self.submit(ROSTER[2], "T03", reply_to=[target], error="unreviewed_contribution")
         self.submit(ROSTER[2], "T03")
+        (self.report.parent / "turns/t03.md").unlink()
         with self.report.open("a", encoding="utf-8") as out:
             out.write("[질답](turns/t03.md#s)\n")
         self.apply("finish", turn="T03", summary="누락된 질답", error="missing_turn_record")

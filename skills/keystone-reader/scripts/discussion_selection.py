@@ -108,9 +108,10 @@ def choice(docs: Path, ref: str, events: list[dict], *,
         elif action == "finish" and mode == "each_turn":
             waiting = "checkpoint"
         elif action == "answer":
-            paused = event["decision"] == "decline" and waiting == "checkpoint"
+            paused = event["decision"] == "decline" and (
+                waiting == "checkpoint" or event.get("on_decline") == "pause")
             waiting = None
-        elif action not in {"reply", "finish", "set_mode", "redirect"}:
+        elif action not in {"reply", "finish", "set_mode", "redirect", "confirm_source"}:
             raise ValueError("invalid_action")
         mode = event.get("mode", mode)
     if len(roster) > 3 and assigned:

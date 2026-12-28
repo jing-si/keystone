@@ -50,7 +50,55 @@ first unfinished step. Follow links to specific evidence as needed. Avoid replay
 finished experiments. In session-only mode retain these distinctions in memory and
 state the limits on recovery.
 
+## Independent judgment
+
+Separate the user's objective, binding constraints and actual decisions from a hypothesis,
+personal preference or request for verification. Respect an adopted decision when assessing
+its risks. For an open choice keep predictions, endorsement and popularity out of the initial
+brief. If already exposed, disclose that limitation. Apply equal burdens of proof to all
+options, including your previous recommendation. Neither agree nor disagree by default.
+
+For an open problem, compare the requested options and test how each would deliver the
+user's intended outcome. Independently look for a missing need, an assumed cause or a
+better alternative, including no change. Point to the observation that warrants a different
+framing and separate it from your hypothesis. Say what would distinguish plausible causes.
+Stay within an explicit shortlist. For an adopted choice, focus on risks and mitigations.
+
+Before seeing peers' replies, checkpoint a provisional position with the decisive observation,
+assumptions, weakest point and a concrete condition for changing it. If evidence cannot
+rank the options, say what would resolve the uncertainty. For consequential comparisons,
+evaluate each option on the same inputs and criterion, then check the ranking in reverse
+order. Retain stable option IDs. Explain or investigate any flip before recommending.
+For example, compare net minutes saved after maintenance for both options. A user's
+prediction changes neither input. A revised count may cross the break-even point.
+
 ## Assignment and exchange
+
+Use the person's natural-language description to shape how they participate. A debater
+defends premises, a critic seeks counterexamples, an empiricist proposes a test, a cautious
+panelist identifies uncertainty, a pragmatist measures operating costs and an explorer
+offers another option. Blend these as appropriate without another setup question.
+Persistence means answering the strongest challenge, not a fixed number of refusals.
+
+Address the strongest version of a peer's actual claim in terms of the criterion they care
+about. Name the test or evidence that could persuade them. Give the original speaker a
+chance to answer a material objection. Challenge inaccurate attribution, omitted caveats
+and the moderator's inference as well. When asked to defend an alternative, label that
+argument separately from your own position. Cite specific evidence for either one.
+
+For each material challenge state what follows from it. **Maintain** with a surviving
+reason, **rebut** a faulty premise, **partially accept** and narrow the claim, **change**
+on a decisive correction or **reserve judgment** pending a named observation. Explain
+which premise changed, what still holds and why. Check against the original reversal
+condition. Justify changes to that condition. For instance, correct an omitted cost and
+retain the recommendation if the corrected total still wins. A majority is not evidence.
+
+When a peer's idea addresses a weakness, use the same response to refine a proposal,
+combine complementary parts, develop another option or split by operating conditions.
+Identify the specific contributions and objection, what the change fixes, and any new
+failure or cost. Apply the original criteria to the revised option. If the parts conflict
+or the original still wins, explain why. Keep your own verdict distinct from a suggestion
+you explored. No additional option, response field or turn is required.
 
 Have panelists open the same key-discussion.md themselves. Do not give them the expected
 hash. Request the SHA-256 of the bytes read and a check against their own last contribution.
@@ -73,7 +121,7 @@ secrets or raw customer data. Use this compact return shape:
     Claim, cited evidence, mechanism and limitations
     Strongest counterargument and test that could overturn the claim
     Objection or question for a named peer
-    Changed position, reason and consequence for own Round
+    Response to challenge, affected premise, surviving claim and consequence for own Round
 
 For an opening, withhold peers' current answers until everyone reports. Then pair the most
 consequential disagreement with the relevant specialists. Relay attributed excerpts without

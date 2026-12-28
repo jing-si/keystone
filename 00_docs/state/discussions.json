@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "discussions": {
+    "D001": [
+      {
+        "action": "create",
+        "title": "논의 기능을 어떻게 개선할까",
+        "mandate": "R034 논의 기능의 시뮬레이션에서 드러난 개선점을 찾고, 유지할 동작과 우선순위 및 확인 방법을 제안한다. 구현·정책 채택·수락은 제외한다.",
+        "mode": "guided",
+        "limit": 6,
+        "continuity": true,
+        "report": "discussions/d001-discussion-review/key-discussion.md",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "action": "start",
+        "kind": "opening",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "E001과 R034를 읽고 오판·재작업을 가장 많이 줄일 개선 한 가지와 별개의 새 아이디어 한 가지를 제안해 주세요. 유지할 동작, 반례, 확인 방법, 다른 패널에게 물을 질문을 포함해 주세요.",
+        "report_sha256": "eaccb354de7ad35ffd7df3ef34a52445feeff2cc0d7a1371748bf3920320ae44"
+      },
+      {
+        "action": "reply",
+        "participant": "A",
+        "turn": "T01",
+        "result": "submitted",
+        "evidence": "turns/t01.md#a",
+        "review": "initial",
+        "report_sha256": "eaccb354de7ad35ffd7df3ef34a52445feeff2cc0d7a1371748bf3920320ae44"
+      },
+      {
+        "action": "reply",
+        "participant": "B",
+        "turn": "T01",
+        "result": "submitted",
+        "evidence": "turns/t01.md#b",
+        "review": "initial",
+        "report_sha256": "eaccb354de7ad35ffd7df3ef34a52445feeff2cc0d7a1371748bf3920320ae44"
+      },
+      {
+        "action": "reply",
+        "participant": "C",
+        "turn": "T01",
+        "result": "submitted",
+        "evidence": "turns/t01.md#c",
+        "review": "initial",
+        "report_sha256": "eaccb354de7ad35ffd7df3ef34a52445feeff2cc0d7a1371748bf3920320ae44"
+      },
+      {
+        "action": "finish",
+        "turn": "T01",
+        "summary": "세 패널의 첫 제안을 접수했다. 거절과 중단이 겹치는 경우 및 발언 귀속의 오류를 비교한다.",
+        "report_sha256": "13f3a4b989ecb8768d85927aba31e64c7a42b8afa6c00d021f5142a29607bf47"
+      },
+      {
+        "action": "start",
+        "kind": "cross_review",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "첫 차례의 자기 발언 요약을 대조하고, 상대의 질문에 답하세요. 개선안 하나만 먼저 적용한다면 무엇이며 어떤 반례에서 그 선택을 바꾸겠습니까?",
+        "report_sha256": "13f3a4b989ecb8768d85927aba31e64c7a42b8afa6c00d021f5142a29607bf47"
+      },
+      {
+        "action": "reply",
+        "participant": "A",
+        "turn": "T02",
+        "result": "submitted",
+        "evidence": "turns/t02.md#a",
+        "review": "confirmed",
+        "report_sha256": "13f3a4b989ecb8768d85927aba31e64c7a42b8afa6c00d021f5142a29607bf47",
+        "reply_to": [
+          "T01/B",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "participant": "B",
+        "turn": "T02",
+        "result": "submitted",
+        "evidence": "turns/t02.md#b",
+        "review": "confirmed",
+        "report_sha256": "13f3a4b989ecb8768d85927aba31e64c7a42b8afa6c00d021f5142a29607bf47",
+        "reply_to": [
+          "T01/A",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "participant": "C",
+        "turn": "T02",
+        "result": "submitted",
+        "evidence": "turns/t02.md#c",
+        "review": "confirmed",
+        "report_sha256": "13f3a4b989ecb8768d85927aba31e64c7a42b8afa6c00d021f5142a29607bf47",
+        "reply_to": [
+          "T01/A",
+          "T01/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T02",
+        "summary": "자료 추가 거절 때 기존 작업을 보존하는 방안을 우선 권고한다. 수치 정정 반례는 B에게 추가 확인한다.",
+        "report_sha256": "0d77cbd4a5a044fed02262651b17c36554bb968e53d50981c265b8e54f967de8"
+      },
+      {
+        "action": "start",
+        "kind": "challenge",
+        "participants": [
+          "B"
+        ],
+        "prompt": "B의 “오탈자는 통과” 제안에 C가 1%가 10%로 바뀌는 예를 들었습니다. 누가 어떤 기준으로 재검토 범위를 정할지, 이전 제안에서 달라진 점과 자동 재개를 멈출 조건을 설명해 주세요.",
+        "report_sha256": "0d77cbd4a5a044fed02262651b17c36554bb968e53d50981c265b8e54f967de8"
+      },
+      {
+        "action": "reply",
+        "participant": "B",
+        "turn": "T03",
+        "result": "submitted",
+        "evidence": "turns/t03.md#b",
+        "review": "confirmed",
+        "report_sha256": "0d77cbd4a5a044fed02262651b17c36554bb968e53d50981c265b8e54f967de8",
+        "reply_to": [
+          "T02/C"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T03",
+        "summary": "B는 오탈자 일괄 통과를 철회했다. 판단 근거에 영향을 미치는 구절과 결론만 재검토하도록 제안했다.",
+        "report_sha256": "f3a05efa22697b28cc8f41863d2cd9d5b614ce463a9567e0a2df3abb37800b64"
+      },
+      {
+        "action": "conclude",
+        "summary": "3차례 7건 검토. 추가 자료만 거절할 때 기존 조건에서 같은 차례를 이어가도록 우선 권고한다. 발언 귀속·판본 확인과 재개 안내를 후속으로 제안한다. 정책 채택과 R034 수락은 보류한다.",
+        "report_sha256": "c553b49ad33e97f1dfd5736a607de8e78f24ff1dec1c6f9daa4b948655ff1630"
+      }
+    ],
+    "D002": [
+      {
+        "action": "create",
+        "title": "오케스트레이션으로 여러 독립 세션을 어떻게 지휘할까",
+        "mandate": "개발자가 한 세션에서 여러 독립 세션을 지휘할 때 유용한 장면과 방법을 발굴하고 결합한다. 개입 부담, 지시 충돌과 복구, 누락·중복 가능성을 비교해 대안과 권고, 이견과 미결 사항을 남긴다. 실제 세션 제어·실험·구현·정책 채택은 제외한다.",
+        "mode": "guided",
+        "limit": 6,
+        "continuity": true,
+        "report": "discussions/d002-orchestration/key-discussion.md",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "action": "start",
+        "kind": "opening",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "여러 세션을 오가며 일하는 개발자의 하루에서, 한곳에서 지휘할 수 있다면 어떤 장면이 가장 달라질까?",
+        "report_sha256": "a1c5ca96bb69763cdf8d3705ca143fa28ab2f9c19c9178c57b8045e10aa8e0c8"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t01.md#a",
+        "report_sha256": "a1c5ca96bb69763cdf8d3705ca143fa28ab2f9c19c9178c57b8045e10aa8e0c8",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t01.md#b",
+        "report_sha256": "a1c5ca96bb69763cdf8d3705ca143fa28ab2f9c19c9178c57b8045e10aa8e0c8",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t01.md#c",
+        "report_sha256": "a1c5ca96bb69763cdf8d3705ca143fa28ab2f9c19c9178c57b8045e10aa8e0c8",
+        "review": "initial"
+      },
+      {
+        "action": "finish",
+        "turn": "T01",
+        "summary": "세션별 해석 차이, 지시 정정, 중복 질문을 독립적으로 제안했다. 다음에는 제안을 결합해 대상 변경과 응답 지연을 검토한다.",
+        "report_sha256": "3de96f21e4f310be47a04dd284438002338b78b42901d1d23941960c5cd0b72c"
+      },
+      {
+        "action": "start",
+        "kind": "proposal",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "다른 패널의 발상을 내 장면에 결합하면 개발자가 새로 어떤 지시를 내릴 수 있을까? 첫 제안에 없었던 행동을 만들고, 자동으로 처리하면 오히려 해로운 경우도 하나씩 든다.",
+        "report_sha256": "3de96f21e4f310be47a04dd284438002338b78b42901d1d23941960c5cd0b72c"
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t02.md#a",
+        "report_sha256": "3de96f21e4f310be47a04dd284438002338b78b42901d1d23941960c5cd0b72c",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/C",
+          "T01/B"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t02.md#b",
+        "report_sha256": "3de96f21e4f310be47a04dd284438002338b78b42901d1d23941960c5cd0b72c",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/A",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t02.md#c",
+        "report_sha256": "3de96f21e4f310be47a04dd284438002338b78b42901d1d23941960c5cd0b72c",
+        "review": "correction",
+        "reply_to": [
+          "T01/B",
+          "T01/A"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T02",
+        "summary": "질문 취합 전에 예측을 대조하고 세션 부재 중 조건을 좁히는 안이 나왔다. C가 전송 중 전환 위험을 정정했다. 다음에는 동일한 대상 전환 상황에서 두 방식을 비교한다.",
+        "report_sha256": "69b30d03c9d983b4a63262418d66b2304ed78b4e01729fb47282023fcb332b6a"
+      },
+      {
+        "action": "start",
+        "kind": "cross_review",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "개발자가 중앙 세션에서 같은 목표를 맡겼을 때, 후속 지시마다 직접 고르는 안과 정해 둔 범위에서 자동으로 이어 가는 안 중 어떤 조건에서 무엇이 유리할까?",
+        "report_sha256": "69b30d03c9d983b4a63262418d66b2304ed78b4e01729fb47282023fcb332b6a"
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t03.md#a",
+        "report_sha256": "69b30d03c9d983b4a63262418d66b2304ed78b4e01729fb47282023fcb332b6a",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/B"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t03.md#b",
+        "report_sha256": "69b30d03c9d983b4a63262418d66b2304ed78b4e01729fb47282023fcb332b6a",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/A",
+          "T02/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t03.md#c",
+        "report_sha256": "69b30d03c9d983b4a63262418d66b2304ed78b4e01729fb47282023fcb332b6a",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/B",
+          "T02/A"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T03",
+        "summary": "두 안 모두 본문이 노출된 뒤의 거절로는 부족하다. 후속 지시 한 건의 차이는 첫 응답에 필요한 근거가 이미 있으면 사라진다. 처음부터 잘 지정한 경우를 검토한다.",
+        "report_sha256": "d24fd720676da4d046c0b51259e085875b6b69e22779832494080356723c7489"
+      },
+      {
+        "action": "start",
+        "kind": "synthesis",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "첫 요청에 필요한 근거를 이미 포함했다면 여러 독립 세션을 중앙에서 지휘할 때 여전히 유용한 일은 무엇일까? 다음 한 가지 장면으로 권할 방식을 설명한다.",
+        "report_sha256": "d24fd720676da4d046c0b51259e085875b6b69e22779832494080356723c7489"
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t04.md#a",
+        "report_sha256": "d24fd720676da4d046c0b51259e085875b6b69e22779832494080356723c7489",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/C",
+          "T03/B"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t04.md#b",
+        "report_sha256": "d24fd720676da4d046c0b51259e085875b6b69e22779832494080356723c7489",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/A",
+          "T03/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t04.md#c",
+        "report_sha256": "d24fd720676da4d046c0b51259e085875b6b69e22779832494080356723c7489",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/A",
+          "T03/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T04",
+        "summary": "최초 요청에 필요한 근거를 넣으면 후속 결정은 두 중앙 방식 모두 0회다. 작업별 배정과 근거를 대조한 단일 회신을 우선할 근거가 남는다.",
+        "report_sha256": "e381e793da2f6be1087cf0b64433264d8ca8afe8d55fca9e04c31335c2855b73"
+      },
+      {
+        "action": "conclude",
+        "summary": "네 차례와 패널 발언 12건으로 종결했다. 중앙에서 첫 지시를 배분하고 행동별 근거를 대조하는 방식을 우선 권한다. 후속 위임은 업무 격리와 비용에 따라 판단한다. 실제 호스트 기능과 효과, 설계 채택은 미확정이다.",
+        "report_sha256": "f144925373ac7b919dca0af931ce2267d2c747f512714d360d4b60bae3a4e084"
+      }
+    ],
+    "D003": [
+      {
+        "action": "create",
+        "title": "여러 개발 세션을 한곳에서 지휘하면 어떤 일까지 가능할까",
+        "mandate": "한곳에서 여러 독립 개발 세션을 지휘해 새로 가능해질 일을 발굴하고, 결합한 운영 장면과 개발자 개입·복구 조건을 제안한다. 실제 세션 제어, 실험, 구현과 채택은 제외한다.",
+        "mode": "guided",
+        "limit": 6,
+        "continuity": true,
+        "report": "discussions/d003-orchestration-ideas/key-discussion.md",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "action": "start",
+        "kind": "opening",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "개발자가 여러 세션을 한곳에서 지휘할 수 있다면, 지금은 번거로워서 시도조차 하지 않는 어떤 일을 해볼 수 있을까?",
+        "report_sha256": "79587db211bb77e30c85d81857712534d3a283c10df251f6ed2486aa8c187a2a"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t01.md#a",
+        "report_sha256": "79587db211bb77e30c85d81857712534d3a283c10df251f6ed2486aa8c187a2a",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t01.md#b",
+        "report_sha256": "79587db211bb77e30c85d81857712534d3a283c10df251f6ed2486aa8c187a2a",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t01.md#c",
+        "report_sha256": "79587db211bb77e30c85d81857712534d3a283c10df251f6ed2486aa8c187a2a",
+        "review": "initial"
+      },
+      {
+        "action": "finish",
+        "turn": "T01",
+        "summary": "아홉 가지 발상 중 A2·B3·C3은 인계의 서로 다른 단계다. 다음에는 전문성 교환, 여러 Round의 인계, 부재 중 분업을 결합한다.",
+        "report_sha256": "bb3d9b0d7af9dcc284767fc8079b59f587f6e93aa7e38e6449cfe562193fd37a"
+      },
+      {
+        "action": "start",
+        "kind": "proposal",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "다른 두 패널의 아이디어를 엮어 처음 아홉 장면에는 없었던 지시 한 가지를 만든다면 세션들은 어떻게 움직일까?",
+        "report_sha256": "bb3d9b0d7af9dcc284767fc8079b59f587f6e93aa7e38e6449cfe562193fd37a"
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t02.md#a",
+        "report_sha256": "bb3d9b0d7af9dcc284767fc8079b59f587f6e93aa7e38e6449cfe562193fd37a",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/B",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t02.md#b",
+        "report_sha256": "bb3d9b0d7af9dcc284767fc8079b59f587f6e93aa7e38e6449cfe562193fd37a",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/A",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t02.md#c",
+        "report_sha256": "bb3d9b0d7af9dcc284767fc8079b59f587f6e93aa7e38e6449cfe562193fd37a",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/A",
+          "T01/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T02",
+        "summary": "다른 팀의 기술로 기각 사유를 다시 보기, 중앙 교대 직전 잘못된 지시 발견, 다른 분야의 반례로 대기 풀기가 나왔다. 같은 조건에서 각 안의 효용과 한계를 살핀다.",
+        "report_sha256": "688178d42704c11d94189987b4402df5e0c87906bd68aef7ee6cb700b668dac4"
+      },
+      {
+        "action": "start",
+        "kind": "cross_review",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "다른 패널이 제시한 같은 목표를 달성할 때, 기존 세션에 물어야 할 일과 배경을 모르는 새 세션에 맡길 일은 어디서 갈릴까?",
+        "report_sha256": "688178d42704c11d94189987b4402df5e0c87906bd68aef7ee6cb700b668dac4"
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t03.md#a",
+        "report_sha256": "688178d42704c11d94189987b4402df5e0c87906bd68aef7ee6cb700b668dac4",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/B"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t03.md#b",
+        "report_sha256": "688178d42704c11d94189987b4402df5e0c87906bd68aef7ee6cb700b668dac4",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t03.md#c",
+        "report_sha256": "688178d42704c11d94189987b4402df5e0c87906bd68aef7ee6cb700b668dac4",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/A"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T03",
+        "summary": "세 사례에서 첫 지시의 근거, 순번이 붙는 시점, 두 결과가 함께 틀릴 가능성이 쟁점으로 남았다. 원 제안자가 반례를 검토한다.",
+        "report_sha256": "493a9488423cff39563505881295cf84d76176ba7e08d4e3cc47b75ef9e0ec11"
+      },
+      {
+        "action": "start",
+        "kind": "synthesis",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "제기된 반례를 반영하면 처음 제안에서 무엇을 유지하고 무엇을 바꾸겠는가? 개발자가 맡기기 전과 돌아왔을 때의 대화로 답한다.",
+        "report_sha256": "493a9488423cff39563505881295cf84d76176ba7e08d4e3cc47b75ef9e0ec11"
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t04.md#a",
+        "report_sha256": "493a9488423cff39563505881295cf84d76176ba7e08d4e3cc47b75ef9e0ec11",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t04.md#b",
+        "report_sha256": "493a9488423cff39563505881295cf84d76176ba7e08d4e3cc47b75ef9e0ec11",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/A"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t04.md#c",
+        "report_sha256": "493a9488423cff39563505881295cf84d76176ba7e08d4e3cc47b75ef9e0ec11",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T04",
+        "summary": "세 원제안자가 반례에 답했다. 과거의 근거는 기존 세션에서 찾고, 기억이 누락을 가릴 때만 새 시각으로 점검하자는 권고를 정리했다.",
+        "report_sha256": "e720afd7cf23f2c1b1b2685524cd5d68dde13ed334dcdd49db84a50c9764ca45"
+      },
+      {
+        "action": "conclude",
+        "summary": "아홉 가지 발상과 세 결합안을 네 차례 검토했다. 중앙 세션의 첫 지시와 근거를 대조하는 인계 점검을 우선 제안한다. 실제 기능·효과와 채택은 미확정이다.",
+        "report_sha256": "0e2cc9c2732a17f635dc80d4b45c92d138e5e660b45731f1a71a0e50b8fe7196"
+      }
+    ]
+  }
+}

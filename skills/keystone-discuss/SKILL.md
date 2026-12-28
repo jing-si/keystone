@@ -32,6 +32,9 @@ your profile and compute the shared file's SHA-256 yourself before checking earl
 records. Read the question and your own progress. Save checkpoints only for your ID.
 Return the saved answer to the moderator. Do not register the official reply yourself.
 For a legacy or session-only assignment, use the supplied brief and return directly.
+In both modes apply [independent judgment and exchange](references/participation.md#independent-judgment).
+Commit to a provisional view and reversal condition before seeing peer answers. Distinguish
+summary accuracy from agreement and an assigned defense from your own view.
 
 ## Enter and recover as moderator
 
@@ -115,6 +118,45 @@ A request for explanation, silence, time elapsed, agent consensus or an old appr
 different scope cannot unlock it. On refusal drop the proposed action and honor the remaining
 scope. On deferral stay waiting. Ask via the available host or Clarify, never via a participant.
 Explicit user instructions supersede defaults, subject to host and project permissions.
+Before asking for optional material or an experiment, explain what remains possible on
+refusal. Decline only that proposal (`on_decline: keep`). If the user also requests a
+pause, record `on_decline: pause` atomically. Withhold claims requiring missing evidence.
+For declined checkpoints, changed premises or cancellation use the corresponding
+[recovery rule](references/records.md#actions-and-recovery). Never infer a new approval.
+
+## Moderate an open choice
+
+1. Classify the user's words. Keep objectives, criteria, constraints, permissions and actual
+   decisions visible. Treat "I think X wins" as a hypothesis. For "verify X" evaluate the
+   alternatives symmetrically. For "we chose X, what could go wrong?" assess risks within
+   that decision. Do not turn a preference into a mandate or conceal a binding priority.
+   If the user limits the comparison to named options, stay within that set. When the
+   solution is open, pair the requested comparison in the opening prompt with
+   "What outcome matters here? How well do these approaches address it? What evidence
+   suggests a missed need, another cause or a better approach, including keeping things
+   as they are?" Leave the diagnosis open. A new hypothesis grants no new access or scope.
+2. Prepare one neutral opening report and question. Keep unneeded preferences, your expected
+   answer, peers' replies and previous vote counts out of the title, report, prompts and
+   panel-visible logs until independent returns are saved. Preserve the user's words as
+   described in [records](references/records.md). Use fresh contexts where supported.
+   If reviewing an earlier result, or if shared history reveals a preference, name the
+   exposure and do not claim a blind comparison.
+3. Use [independent judgment](references/participation.md#independent-judgment) even in
+   session-only mode. Collect provisional views and reversal conditions before revealing
+   preferences. For important comparisons rotate the order of assessment in individual
+   prompts (X then Y, Y then X, independent scoring) against the same frozen evidence.
+   Check any ranking change. Never rotate identities or edit the common input to do this.
+4. Select the objection most likely to change the result. Relay the strongest case both
+   ways, invite defense and correction, and identify which premise survived. Check fast
+   agreement for shared assumptions, repeated sources and preference leakage. If warranted,
+   have a roster member argue the strongest alternative and give their own verdict separately.
+   When one proposal could remedy a specific weakness in another, ask during that exchange
+   what to keep, change or use under different conditions. Compare any resulting option
+   against the originals on the same criteria, including new risks and costs. Preserve
+   incompatible requirements and let the user decide unresolved priorities. Skip this
+   prompt when it adds nothing. Never require a compromise or reopen a settled decision.
+   Allow a targeted rejoinder, including challenges to your synthesis. Do not force dissent,
+   unanimity or extra turns once evidence is exhausted. Stay within stops and limits.
 
 ## Run a turn
 
@@ -123,6 +165,9 @@ Explicit user instructions supersede defaults, subject to host and project permi
   panelist the same read-only path, including returning or recreated agents. Keep its bytes
   unchanged during collection. Check `show` and each [handoff](references/records.md#panelist-recovery)
   before assignment. Recover outstanding evidence and ready returns before launching work.
+  On `source_changes`, check the changed passages and affected claims first. Follow the
+  [version checks](references/records.md#version-checks-for-persistent-discussions)
+  for a documented confirmation or reassessment. Keep unaffected work available.
   Use only dispatchable participants within existing authority.
   Preserve independent opening positions. Relay unanswered objections in later turns.
 - Give each panelist its own participant directory and the checkpoint procedure. Save
@@ -134,17 +179,24 @@ Explicit user instructions supersede defaults, subject to host and project permi
   fixed slot count or that interruption frees one. Reuse agents within a topic. Otherwise
   run in batches, or label a single-agent comparison explicitly and do not invent responses.
 - Compare each panelist's independently reported digest, summary check and evidence with
-  the frozen input. Record the original returns in the turn file and register each result.
+  the frozen input. Record each original return under its own panel ID heading in the
+  turn file, check the link and attribution, then register that result.
   Keep simultaneous new objections pending for their targets. An accurate summary does
   not imply agreement. Distinguish a moderator inference from an attributed statement.
 - After all invitees are accounted for, verify the sources and write your own synthesis into
-  the same report. Show what changed and why, link contested claims and corrections to the
+  the same report. Keep the [decisive evidence](references/records.md#one-report-from-opening-through-closure)
+  in the opening paragraph through closure. Even when the choice is open, retain any
+  decisive limit on the proposed benefit together with the condition that makes it true.
+  Trace any new option to the proposals and objections that shaped it. Credit its proposer
+  and label your own synthesis. Show what changed and why, link contested claims and corrections to the
   relevant returns, preserve dissent and identify the next question. Check links and
   finish. Update profiles between turns once any user checkpoint is resolved. On interruption
   reconcile saved records and outstanding jobs before retrying. Never repeat a running job.
 - Conclude when questions are answered, dissent is understood, or no authorized test can
   resolve it. Present supported findings, counterevidence, unresolved issues, affected
-  Rounds and next steps. Finalize the same report, link the user's actual direction, record
+  Rounds and next steps. Distinguish common facts, each panelist's last position and why it
+  changed, unanswered objections, your recommendation and the user's actual decisions.
+  Finalize the same report, link the user's actual direction, record
   conclude and give the user its path. Separate a recommendation, an explicit user decision
   and adoption.
   Return an approved change to Author or Coordinator with its exact scope. Do not edit

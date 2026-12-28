@@ -14,6 +14,17 @@ On a bare invocation show **Round first, Discussion below** without completed en
 or a history question. For explicit list requests apply **List scope** below.
 For a requested Discussion, follow discussions/00_key-index.md
 to its one key-discussion.md.
+On opening a D selection, use the installed keystone-discuss runtime when available
+with `python3 -IB scripts/discussion.py --docs DOCS show D001 --brief` from that skill.
+Give the current turn and question, received results, ready returns awaiting collection,
+unfinished work and the next actor in the user's language. Read outstanding challenges
+from `## 미해결 쟁점` or `## Open objections` in the shared report. For older reports
+check the synthesis. Distinguish an unrecorded response from agreement.
+Honor pause and pending questions first. Explain report or panel issues and who must
+check them. Only dispatchable names can continue work. A ready answer needs collection
+once. If the runtime or a record is unavailable, give the verifiable report summary
+and mark unconfirmed execution details unknown. Never infer permission from the list.
+Keep the candidate list unchanged. Do not run project scripts for this check.
 Read the current moderator synthesis, then only the relevant linked exchanges, experiments
 and participant Round evidence. For a cited follow-up, locate the specific discussion section
 and distinguish proposals from adopted decisions. Return pending questions to the moderator.

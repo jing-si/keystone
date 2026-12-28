@@ -57,8 +57,8 @@ def read_bytes(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def assigned_source(docs: Path, ref: str, label: str, relative: str) -> str:
-    """Pin a local entry document. Assignment does not imply the panelist has read it."""
+def source_digest(docs: Path, ref: str, label: str, relative: str) -> str:
+    """Apply identical scope and identity checks on assignment and recovery."""
     check(isinstance(relative, str) and re.fullmatch(r"[\w./-]+\.md", relative) is not None,
           "invalid_source")
     parts = relative.split("/")
@@ -93,7 +93,13 @@ def assigned_source(docs: Path, ref: str, label: str, relative: str) -> str:
         header, separator, _ = raw.decode("utf-8").replace("\r\n", "\n").partition("\n---\n")
         check(header.startswith("---\n") and bool(separator)
               and f"  id: {expected}" in header.splitlines(), "invalid_source")
-    return f"- 배정 [{label}](../../../../{relative}) · SHA-256 {digest(raw)}"
+    return digest(raw)
+
+
+def assigned_source(docs: Path, ref: str, label: str, relative: str) -> str:
+    """Pin a local entry document. Assignment does not imply the panelist has read it."""
+    sha = source_digest(docs, ref, label, relative)
+    return f"- 배정 [{label}](../../../../{relative}) · SHA-256 {sha}"
 
 
 def profile_input(docs: Path, ref: str, data: dict) -> dict:
@@ -191,6 +197,7 @@ class Journal:
 class Speaker:
     def __init__(self, folder: Path, who: str) -> None:
         self.who = who
+        self.folder = folder
         base = folder / "participants"
         self.root = base / folder_name(who)
         self.profile = self.root / "key-participant.md"
@@ -207,6 +214,32 @@ class Speaker:
         content = read_bytes(self.profile)
         check(content.startswith(f"# {self.who} · ".encode()), "invalid_profile")
         return digest(content)
+
+    def source_changes(self, confirmed: dict[str, str]) -> dict:
+        """Compare the latest assignment per label without rewriting historical pins."""
+        docs = self.folder.parent.parent
+        ref = self.folder.name.split("-")[0].upper()
+        pins = {}
+        for section in read_bytes(self.profile).decode().split("\n## ")[1:]:
+            if not section.startswith("지식 · "):
+                continue
+            for line in section.splitlines():
+                if not line.startswith("- 배정 ["):
+                    continue
+                match = re.fullmatch(r"- 배정 \[([^\]\n]+)\]\((?:\.\./){4}([^)]+)\)"
+                                     r" · SHA-256 ([a-f0-9]{64})", line)
+                check(match is not None, "invalid_source")
+                label, relative, pinned = match.groups()
+                pins[label] = (relative, pinned)
+        changes = {}
+        for label, (relative, pinned) in pins.items():
+            try:
+                actual = source_digest(docs, ref, label, relative)
+            except (OSError, ValueError):
+                actual = None
+            if actual != confirmed.get(label, pinned):
+                changes[label] = dict(pinned=pinned, current=actual)
+        return changes
 
     def describe(self, data: dict, count: int) -> None:
         """Set the persona once. Later additions preserve all earlier assignments."""

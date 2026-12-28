@@ -51,8 +51,10 @@ key:
 
 ## Moderator assessment
 
-A single event can affect both weekly averages. Keep the current baseline while testing
-the candidate. The comparison used synthetic data and cannot establish store accuracy.
+Keep the current baseline for now. In four simulated weeks the candidate cut mean
+absolute error from 8 to 6 orders per week but raised average overprediction from
+1 to 4 orders per week. The team has yet to set a tolerable bias. These figures
+cannot establish store accuracy.
 
 ## Goal and boundaries
 
@@ -81,9 +83,33 @@ No rule adopted. Next, ask K whether the new counterexample changes its recommen
 
 - Before T01 record the user's goal, roles, sources, constraints, criteria, resources,
   cadence and stopping conditions. Leave positions open. Include only existing links.
-- On every revision put the current assessment first. Summarize progress by issue,
-  distinguishing observations, assumptions, panelist positions, moderator judgments and
-  explicit user choices. Link each important change or unresolved challenge to its evidence.
+  Preserve the neutral question in the opening log. When the original wording reveals a
+  preference, retain it in the user's message until independent returns are collected,
+  then append the exact wording with attribution before synthesis. If the original must
+  be shared up front or is already visible, record the exposure. Never reconstruct a
+  missing quote or withhold authority, safety, scope or stop instructions.
+- From the first synthesis through closure, make the opening paragraph useful on its own.
+  Give the goal, recommendation and decisive comparison. Include why a close alternative
+  lost, what could reverse the advice and any relevant user decision. If the choice is
+  unresolved, say what to investigate first and why.
+  Even when deferring judgment, put the size of the observed problem and any relevant
+  limit on the proposal's effect **in that paragraph**. Keep a conditional bound with
+  its premise, e.g. "If … stays fixed, this change can add at most …". Keep both when
+  shortening the text. Cut secondary detail first. Match comparison groups, denominators,
+  periods and calculations to the source. Distinguish upper bounds from expected gains.
+  Aggregate counts alone cannot establish group overlap or causation. Use the existing
+  report structure and turn.
+- Summarize progress by issue, distinguishing observations, assumptions, panelist positions,
+  moderator judgments and explicit user choices. Link each important change or unresolved
+  challenge to its evidence.
+  Link a new option to the original proposals, the objection it addresses and the person
+  who proposed the revision. Identify a moderator inference even when it draws on several
+  panelists' ideas. Preserve their individual positions.
+  Keep one line per consequential open objection in the report under `## 미해결 쟁점`
+  (or `## Open objections` in English). Use a bullet with the questioner, target, specific
+  claim and evidence needed. Move resolved points to the synthesis with a link to the
+  reply. Retain the original exchange in its turn log. A correct summary can still
+  describe a disagreement. Record the status of each claim separately from summary review.
 - At closure keep this path and ID. Record the last completed turn, reason for ending,
   material dissent, limitations, recommendations and affected Round refs. Link the user's
   answer separately. Cancellation leaves a partial report. Neither closure nor document
@@ -103,7 +129,15 @@ moderator commands. Delegated panelists use [handoff](#panelist-recovery) direct
 
     python3 -IB scripts/discussion.py --docs DOCS list
     python3 -IB scripts/discussion.py --docs DOCS show D001
+    python3 -IB scripts/discussion.py --docs DOCS show D001 --brief
     python3 -IB scripts/discussion.py --docs DOCS apply D001 --revision 0
+
+Use `--brief` on selection for outstanding work and the next actor. Read material
+objections in the report. Ready and received describe saved work even during a hold.
+Check `issues`, `report_issue` and the current user direction before any action.
+The v1 reader keeps historical events as recorded. New decline dispositions and
+source confirmations require the updated runtime for all writers and readers of state.
+Keep support for unmarked histories while v1 records exist.
 
 Apply accepts one JSON object on stdin. Use revision 0 only for creation, then the exact
 revision just read for this discussion. Examples below are alternatives, never a script
@@ -118,6 +152,8 @@ to replay. Never manufacture a user response. Do not print raw state by default.
     {"action":"reply","turn":"T02","participant":"C","result":"submitted","evidence":"turns/t02.md#c","report_sha256":"<panelist's SHA-256>","review":"initial","reply_to":["T01/B"]}
     {"action":"ask","reason":"tradeoff","question":"Should lower bias take priority over lower mean error?"}
     {"action":"answer","decision":"redirect","instruction":"Prioritize bias. Recompare both baselines."}
+    {"action":"answer","decision":"decline","on_decline":"keep","instruction":"No extra data. Use the existing sample."}
+    {"action":"answer","decision":"decline","on_decline":"pause","instruction":"Skip the trial and hold the discussion."}
     {"action":"set_mode","mode":"each_turn","instruction":"Wait for me after each round of replies."}
     {"action":"pause","instruction":"Hold while I check the sample."}
     {"action":"resume","instruction":"Continue with the same sample."}
@@ -216,18 +252,36 @@ intermediate returns. Never invent a panelist's version check. No background aut
    in the turn log and state, passing the direction alongside the unchanged report. If the
    user changes a premise, redirect explicitly before revising it. Preserve partial results.
    Keep the report binding across redirects and never use redirection to bypass a conflict.
-3. For submitted results use the panelist's own lowercase digest and review of their prior
+3. Before dispatch, checkpoint, receipt and synthesis check the assigned entry documents.
+   A changed or missing pin appears under the affected panelist's `source_changes`.
+   Compare the exact passages, dependent claims and calculation. Stop that work if the
+   file is unavailable or impact remains unclear. Never clear a change just because
+   it is called a typo. If meaning and conclusions are unaffected, record the reason
+   and observed digest with apply, for this panelist, source and turn only. For example,
+
+       {"action":"confirm_source","turn":"T01","participant":"B","label":"R023-K","source_sha256":"<observed lowercase SHA-256>","reason":"Only heading spacing changed. Counts and cited calculation match."}
+
+   A second change requires fresh verification. For a changed premise preserve the
+   earlier returns, redirect within authority and reassess the affected claims in a
+   new turn. Between turns append the verified source with the same label using
+   profile to supersede its pin for future work. Keep the previous assignment intact.
+4. For submitted results use the panelist's own lowercase digest and review of their prior
    representation. Use initial for a first contribution, confirmed for an accurate summary,
    correction for a specific correction, uncertain for an unresolved reading. None implies
    endorsement. A mismatch requires a reread or an explicit failure. For replies to panelists,
    include reply_to entries as Tnn/participant for submitted contributions from completed
    earlier turns. Identify the exact claim in Markdown. For a moderator proposal cite the
    relevant report passage instead. Omit review fields on other result types.
-4. Once all replies are recorded, update the report with a relative Markdown link to the
+   Before receipt save the complete response under a unique heading such as `## B`
+   in turns/t01.md. Give evidence relative to the report, e.g. `turns/t01.md#b`.
+   In personal records resolve relative links from their own locations. Compare the
+   actual text and attribution with the ready return. A valid heading alone proves
+   neither. Repair a bad link and collect once without rerunning the panelist.
+5. Once all replies are recorded, update the report with a relative Markdown link to the
    nonempty turns/tNN.md file (lowercase, e.g. turns/t02.md). Finish records the changed
    report digest. If interrupted after writing, check show and the saved report before
    retrying finish. Do not reassign completed panelists. At closure update the same report
-   before conclude. Only reply accepts an externally supplied digest. A matching digest
+   before conclude. Only reply accepts an externally supplied report digest. A matching digest
    verifies version consistency, not the panelist's understanding. Check the substance too.
 
 ### Actions and recovery
@@ -259,6 +313,13 @@ intermediate returns. Never invent a panelist's version check. No background aut
   outside the roster via a new, approved discussion. When the user defers, leave ask pending.
   To change a paused plan, resume only on instruction and then resolve any open question
   or redirect before dispatch. Preserve previous submissions as historical evidence.
+- For new non-checkpoint declines, use `on_decline: keep` to refuse only the proposal
+  and keep the same turn, receipts, ready returns and budget. During a turn, access and
+  protocol refusals default to keep. If the user also requests a hold, or the refused
+  input is indispensable, use `on_decline: pause` in the same answer. Do not write keep
+  then pause. Resume only on instruction and recheck prerequisites. A declined checkpoint
+  always pauses without this field. Never approve a protocol on refusal. Old v1 declines
+  without the field retain their original turn-ending behavior on replay.
 - The helper validates transitions, not the authenticity of consent. Only live user input
   can authorize an answer, scope, protocol or extension. Session IDs have no place in state.
   State is a versioned log at state/discussions.json, independent of state/current.json.
