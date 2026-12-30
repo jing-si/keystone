@@ -2,8 +2,8 @@
 doc_type: progress
 created_at: "2026-12-04"
 document_lifecycle: active
-work_status: complete
-approval: {state: accepted, accepted_at: "2026-12-04", accepted_by: main}
+work_status: in_progress
+approval: {state: pending}
 work_ref: R032/r032-guidance
 key:
   id: key.work.r032.guidance.progress
@@ -42,3 +42,16 @@ Init의 프로젝트 진입 안내 쓰기 권한 및 요청 의도별 진입 3�
 같은 위치에서 재현됐다. 저장소 전체 그래프 검증, Work State 복구, 수정 Python 파일 컴파일,
 변경 공백 검사를 통과했다. Main이 설정 화면과 파일 검증 근거를 작업서 완료 조건과 대조해
 S03과 R032를 수락했다.
+
+## 2026-12-30 도구별 지침 파일 관리 계획
+
+사용자 동의로 [작업서](key-work-guidance.md)에 S04~S06을 추가했다. Codex는 `AGENTS.md`,
+Claude Code는 `CLAUDE.md`의 관리 구역을 갱신하도록 계획했다. S01~S03의 수락 결과는 유지한다.
+계획 작성 당시 승인은 작업서 개정까지였다.
+
+2026-12-30 사용자의 진행 요청으로 [S04 지침 파일별 쓰기 범위 정리](key-progress-host-guidance-standard.md)를
+수행하고 Main이 수락했다. 도구별 대상과 충돌 시 보존 원칙을 세 기준서에 반영했다.
+
+2026-12-30 사용자 진행 요청으로 [S05 공통 생성기와 도구별 Init 진입점 반영](key-progress-host-guidance.md)을
+수행하고 Main이 수락했다. 임시 설치본에서 Codex는 `AGENTS.md`, Claude Code는 `CLAUDE.md`만
+갱신하고 재실행 시 파일을 보존했다. S06 독립 세션 검증과 연결 점검은 미착수다.

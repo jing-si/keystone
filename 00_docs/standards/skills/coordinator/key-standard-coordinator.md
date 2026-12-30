@@ -1,10 +1,12 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-11-18", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-28", accepted_by: main}
 key:
   id: key.standard.skill.coordinator
   refs:
+    - key.standard.project.std-keystone-003
+    - key.standard.project.std-keystone-007
     - key.role.coordinator
     - key.role.subagent
     - key.standard.subagent
@@ -198,6 +200,10 @@ Input이 부족하면 Coordinator는 worker를 배정하지 않고 Reader, Autho
 
 <!-- key: id=key.standard.skill.coordinator.execution-mode refs=key.role.coordinator key.topic.external-assist key.boundary.scope-control -->
 ## Execution mode와 implementation ownership
+
+직접 실행과 위임 모두 [프로젝트 기준 §003·007](../../01_key-project-standard.md#변경-범위가-겹치거나-담당이-바뀔-때)을
+적용한다. 실행 전에 승인 범위와 실제 쓰기 대상을 대조하고 겹치면 영향받는 작업과 독립 작업을
+구분한다. 교대 때 중단·변경 보존·재개 근거를 확인하고 인수한 결과를 두 경로에서 검증한다.
 
 Coordinator는 구현 전에 다음 mode 중 하나를 선택한다.
 

@@ -223,6 +223,7 @@ class Session:
         self.instruction = event["instruction"]
         if decision == "stop":
             self.terminal = "cancelled"
+            self.paused = False
         # Unmarked historical declines abandoned the turn, even for optional access.
         if decision != "continue" and disposition is None:
             self.turn = None
@@ -247,16 +248,17 @@ class Session:
         elif action == "set_mode":
             self.mode = event["mode"]
             self.instruction = event["instruction"]
+        elif action == "answer":
+            # Resolve the question independently of the hold. Only resume releases it.
+            self.answer(event)
         elif action == "redirect":
-            require(not self.question and not self.paused, "user_input_required")
+            # A correction during a hold leaves any unanswered question pending.
+            require(self.paused or self.question is None, "user_input_required")
             self.turn = None
             self.report_sha256 = None
             self.instruction = event["instruction"]
         else:
             require(not self.paused, "paused")
-            if action == "answer":
-                self.answer(event)
-                return
             require(self.question is None, "user_input_required")
             if action == "ask":
                 require(event["reason"] in REASONS, "invalid_reason")
@@ -625,7 +627,8 @@ def update(path: Path, ref: str, revision: int, event: dict) -> dict:
         if (action == "answer" and event["decision"] == "decline"
                 and session and session.question and session.turn
                 and session.question["reason"] != "checkpoint"
-                and (session.question["reason"] == "access" or "protocol" in session.question)):
+                and (session.paused or session.question["reason"] == "access"
+                     or "protocol" in session.question)):
             event.setdefault("on_decline", "keep")
         bind_report(path.parent.parent, ref, session, event)
         records[ref] = previous + [event]

@@ -48,6 +48,12 @@ key:
 9. [Discuss](discuss/00_key-index.md)
    - 사회자의 진행 범위, 사용자 판단, 독립 의견, 병렬 실험과 재개 조건을 정의한다.
 
+10. [Mission](mission/00_key-index.md)
+    - 목표 확인, 작업 참조, 검수 근거와 개발자 수락·인계의 경계를 정의한다.
+
+11. [Orchestration](orchestration/00_key-index.md)
+    - 단일 미션의 실행 순서, 독립 세션 간 대화와 검수·인계 기준을 정의한다.
+
 <!-- key: id=key.standard.skills.index.planned-skill-standards refs=key.topic.skill-contract key.doc.standard -->
 ## 계획된 스킬별 기준서
 

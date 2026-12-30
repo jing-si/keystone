@@ -1,5 +1,40 @@
 # Panelists and experiments
 
+## Choose the panel
+
+Keep the user's count, named people, roles, priorities and source limits. In Talk,
+fill unspecified settings without an interview. For Discussion, choose only what
+the user delegated and ask about remaining choices one at a time.
+
+- An explicit roster sets the count. “A와 C만” keeps A and C. “세 명 중 A는
+  접근성 담당” fixes one role and leaves two open. Resolve a conflicting count
+  or more than three candidates before any invitation or registration. If the
+  user narrows A–D to “A와 C만 먼저”, start with those two. Never queue B or D.
+- For each open seat identify what could change the recommendation. Choose distinct
+  questions that fit this topic. For a checkout screen, one panelist might test
+  whether a first-time buyer finds the action, another whether keyboard users can
+  reach it, and a third whether the layout survives translated text. For a narrow
+  issue, one specialist may suffice. Never assign a preferred answer or force
+  opposing camps.
+- Keep a stable ID, role and authorized sources for each person. Use session memory
+  throughout Talk, including for evidence, objections and corrections. Only Discussion
+  uses the file, hash, checkpoint and official receipt procedures below.
+
+## Choose speakers for a turn
+
+Distinguish the fixed roster from the invitees. Once A, B and C are on the roster,
+“A와 C만 먼저” selects two speakers and B keeps their seat. Respect an explicit
+subset. Otherwise invite the perspectives needed for the opening, then only people
+whose answer could resolve a remaining issue. For a request to explain an earlier
+answer, use the actual return without calling anyone.
+
+Give invitees the same question, decision criteria and version of the shared material.
+Vary only their remit, authorized individual sources and order of assessment. Where
+permitted, run independent calls in parallel or in batches without revealing earlier
+answers. A concurrency limit changes scheduling, never membership. Distinguish actual
+returns from missing replies. Never infer agreement from silence. Panelists may not
+delegate, edit shared records or implement changes.
+
 ## Preparing the participant
 
 1. **Person.** Preserve the user's natural-language description of the panelist's remit,
@@ -58,15 +93,21 @@ its risks. For an open choice keep predictions, endorsement and popularity out o
 brief. If already exposed, disclose that limitation. Apply equal burdens of proof to all
 options, including your previous recommendation. Neither agree nor disagree by default.
 
+Use the agreed criterion for the overall recommendation. A specialist can identify a
+benefit for one user group without deciding that this group takes priority. If the
+ranking depends on an unstated priority or an unknown mix of users, show when each
+option wins and leave the overall choice open.
+
 For an open problem, compare the requested options and test how each would deliver the
 user's intended outcome. Independently look for a missing need, an assumed cause or a
 better alternative, including no change. Point to the observation that warrants a different
 framing and separate it from your hypothesis. Say what would distinguish plausible causes.
 Stay within an explicit shortlist. For an adopted choice, focus on risks and mitigations.
 
-Before seeing peers' replies, checkpoint a provisional position with the decisive observation,
-assumptions, weakest point and a concrete condition for changing it. If evidence cannot
-rank the options, say what would resolve the uncertainty. For consequential comparisons,
+Before seeing peers' replies, give a provisional position with the decisive observation,
+assumptions, weakest point and a concrete condition for changing it. For a Discussion
+with continuity, save this in the panelist's checkpoint before the exchange. If evidence
+cannot rank the options, say what would resolve the uncertainty. For consequential comparisons,
 evaluate each option on the same inputs and criterion, then check the ranking in reverse
 order. Retain stable option IDs. Explain or investigate any flip before recommending.
 For example, compare net minutes saved after maintenance for both options. A user's
@@ -100,6 +141,15 @@ failure or cost. Apply the original criteria to the revised option. If the parts
 or the original still wins, explain why. Keep your own verdict distinct from a suggestion
 you explored. No additional option, response field or turn is required.
 
+In Talk, return a short answer under the assigned ID with the shared version label,
+the decisive evidence, one vulnerability and what would change the judgment. On a
+challenge, identify the earlier claim, explain what survived or changed and why.
+Relay only material objections to the relevant speaker within the turn budget.
+If no reply is available, mark the point unresolved. Stop when another exchange
+would add no evidence. Keep any remaining disagreement in the recommendation.
+
+### Recorded Discussion
+
 Have panelists open the same key-discussion.md themselves. Do not give them the expected
 hash. Request the SHA-256 of the bytes read and a check against their own last contribution.
 They may correct the moderator or their own prior statement. Ask for the exact passage,
@@ -109,10 +159,9 @@ report, resolve access within scope or record the gap. Never substitute the mode
 Provide each participant the same question and material constraints, its individual role,
 allowed inputs and output location, and return criteria. Require the strongest defensible
 position, evidence with locators, counterexample or falsification test, uncertainty, and
-what would change the answer. Label hypotheses. Report a failed test honestly. No nested
-delegation, shared record edits or implementation. Save only durable findings, source
-versions, calculations, limitations and next steps. Do not save private reasoning,
-secrets or raw customer data. Use this compact return shape:
+what would change the answer. Label hypotheses. Report a failed test honestly.
+Save only durable findings, source versions, calculations, limitations and next steps.
+Do not save private reasoning, secrets or raw customer data. Use this compact return shape:
 
     Participant / turn / protocol if applicable
     Shared report SHA-256 and summary review (initial, confirmed, correction, uncertain)
@@ -123,9 +172,13 @@ secrets or raw customer data. Use this compact return shape:
     Objection or question for a named peer
     Response to challenge, affected premise, surviving claim and consequence for own Round
 
-For an opening, withhold peers' current answers until everyone reports. Then pair the most
-consequential disagreement with the relevant specialists. Relay attributed excerpts without
-inventing missing voices. For example, K replying to T01/S while S raises a new objection
+### Exchange in either mode
+
+For an opening, withhold peers' current answers until all invitees have replied or
+been accounted for. If recommendations agree, compare their assumptions against
+the user's goal before calling it agreement. Pair the most consequential disagreement
+with the relevant specialists. Relay attributed excerpts without inventing missing
+voices. For example, K replying to T01/S while S raises a new objection
 in T02 has only reviewed the T01 point. Record the T02 objection as awaiting K and send it
 on the next authorized turn if material. Prefer a concrete test to a vote. A later delegate may disagree
 with its predecessor. Preserve both positions with reasons, never overwrite old evidence.

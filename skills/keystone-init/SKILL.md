@@ -1,6 +1,6 @@
 ---
 name: keystone-init
-description: "Inspect, initialize, repair, or configure bounded project guidance or an optional Keystone integration. Use for direct initialization requests, Init handoffs, explicit session-title requests, and bare Init in a ready project to refresh its managed AGENTS.md block and show settings; inspect is read-only, initialize/repair own the fixed scaffold and R000, and configure may change only its named project-local integration."
+description: "Inspect, initialize, repair, or configure bounded project guidance or an optional Keystone integration. Use for direct initialization requests, Init handoffs, explicit session-title requests, and bare Init in a ready project to refresh the current host's managed project guidance block and show settings; inspect is read-only, initialize/repair own the fixed scaffold and R000, and configure may change only its named project-local integration."
 ---
 
 <!-- keystone: id=key.skill.init kind=output_artifact artifact_kind=skill_source -->
@@ -243,7 +243,8 @@ Give every newly created Markdown scaffold document an immutable `created_at: "Y
 ## Project Entry Guidance
 
 Keystone remains the document base when external skills are used. Initialization consent includes
-one bounded project-root `AGENTS.md` block. Announce the target and content before applying it; do not
+one managed block in the current host's project-root file. Codex manages `AGENTS.md` and Claude Code
+manages `CLAUDE.md`. Announce the target and content before applying it; do not
 ask for the same consent again. For an existing ready project, direct bare Init or an explicit request to
 add/update this guidance selects `configure`; repair may change it only within the approved guidance scope. Inspect
 and Reader never write it. This is independent of the optional session-title opt-in below, and a
@@ -252,31 +253,47 @@ missing block does not make an otherwise ready foundation partial or trigger rei
 1. Resolve the actual document root using Document Root above. Read existing project instructions and
    review the proposed block for semantic conflicts. Preserve user rules; unresolved conflicts mean
    no write and one material decision to the user. A helper cannot determine semantic compatibility.
-2. Use this package's `scripts/project_guidance.py --project-root <root> --document-root <resolved-root>`
-   to inspect a plan without writing. Read its proposed block and the current AGENTS.md. It names the
-   Context Map, standards and works entry points, bounded reading, the work-order decision before
-   requesting code edits (or before the first explicitly requested edit), external-plan adoption, minimum
-   current meaning, and Main/Author completion and resume responsibilities. Do not copy policy bodies
+2. Run this host's installed `scripts/project_guidance.py --project-root <root> --document-root <resolved-root>`
+   to inspect a plan without writing. Verify `summary.target` matches this host's root file.
+   Stop on a mismatch. Never choose the host by inspecting which files already exist.
+   Read the current target and proposed block. Preserve existing imports such as `@AGENTS.md`
+   and check for duplicate guidance and conflicting instructions across imported files.
+   Leave the other file in place, including guidance written by earlier versions. Do not add imports.
+   Check the block for the Context Map, standards and works entry points, bounded reading,
+   the work-order decision before the first approval question (or the first requested edit),
+   external-plan adoption, minimum current meaning, and Main/Author completion and resume
+   responsibilities. Check that Main can
+   use Talk for open choices within user and host limits, answer settled questions directly,
+   ask before panel calls when tokens may run short and require explicit user permission
+   to create or convert to a Discussion. Do not copy policy bodies
    or external Tasks, force whole-corpus reading for general questions, or auto-run/delegate external skills.
-   For new and updated guidance, verify that Main explains the applicable Step, order amendment, new
-   Round proposal or no-Round rationale before requesting code/config edits or acting on a user's
-   "yes" during review. Ask only for any document changes or new Round outside the approved scope.
-   Reuse approval that already covers documents and implementation. For changed policy, behavior or
-   completion criteria in a selected Round, point Main to the installed Coordinator's
-   `Standards Realignment During Implementation` section, including its pre-implementation acceptance
-   check. The user need not re-invoke Coordinator. A covered defect uses the existing Step record
-   for the reviewed clause, reason and verification. If the missing entry is outside the approved
-   scope, report it alongside the code result. Keep the exception for edits with no functional impact.
-3. Only after conflict-free semantic review, apply with the same arguments plus `--apply
-   --semantic-reviewed --expected-baseline <baseline-from-plan>`. A changed baseline requires fresh
-   reading/review/replanning. The flag records the caller's review, not automatic semantic detection.
+   For new and updated guidance, verify that Main compares the proposed behavior with the standard
+   and Step criteria and explains the applicable Step, order amendment, new Round or no-Round path.
+   When the plan must change and implementation was not requested, Main must ask only about the
+   required documents that still need approval. A "yes" applies only to the question asked.
+   With document-only approval, have Author apply the changes, report the result and stop without
+   asking to implement. Use any existing code-edit prompt only when code is next and needs approval.
+   If only code was approved, obtain missing document or Round permission before any edit. If both
+   were already approved together, update the documents first without asking again.
+   For changes to a selected Round's policy, behavior or completion criteria, point Main to the
+   installed Coordinator's `Standards Realignment During Implementation` section and its
+   pre-implementation acceptance check. The user need not re-invoke Coordinator.
+   A covered defect uses the existing Step record for the reviewed clause, reason and verification.
+   If the missing entry is outside the approved scope, report it alongside the code result. Keep
+   the exception for edits with no functional impact.
+3. Only after conflict-free semantic review, use the same host's entrypoint and arguments plus
+   `--apply --semantic-reviewed --expected-baseline <baseline-from-plan>`. Use the opaque
+   `summary.baseline` from this preview. If the target, original bytes or proposal change, replan
+   and review again. The flag records the caller's review, not automatic semantic detection.
 4. The helper creates a minimal file if absent or appends/replaces only the standalone
    `<!-- keystone:project-guidance:start -->` / `<!-- keystone:project-guidance:end -->` pair.
    Preserve all outside bytes; identical reapplication is `no_change`. One-sided, duplicate, nested,
-   malformed markers, symlink targets or ambiguous boundaries mean no write. Do not manually bypass
-   a rejection or replace the whole file. Re-read the result and verify preserved user instructions.
-5. Limit writes to the selected root's AGENTS.md. Never add global hooks, other host instruction files,
-   a daemon, or a new state store. Do not resolve a conflict by silently changing the target project.
+   malformed markers, symlink targets, shared backing files or ambiguous boundaries mean no write.
+   Never bypass a rejection or replace the whole file. Re-read the result and verify preserved
+   user instructions.
+5. Limit guidance writes to the verified target. Leave the other host's file untouched, even if
+   the target is missing. Never add global hooks, a daemon or a new state store. Do not resolve a
+   conflict by silently changing the target project.
 6. For bare Init follow Ready-project settings display. When reporting a write, distinguish the
    file update from foundation readiness and actual host loading.
    Deterministic file tests do not prove that a fresh host/agent follows the guidance; verify that

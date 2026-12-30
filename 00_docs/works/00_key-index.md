@@ -50,11 +50,13 @@ key:
 | R027 | 질답 기록과 질문 변경 규칙 | `r027-clarify-question-recording/00_key-index.md` | accepted | 2026-10-13 사용자 수락·클로즈; 질답 기록 계약 구현·검증 완료, 스킬 교체는 전체 작업 후 별도 진행 |
 | R028 | 외부 AI 스킬 병용 사용성 강화 | `r028-external-skill-interoperability/00_key-index.md` | accepted | A~D·부모 완료·수락; 병용·상태 복구 수정과 실제 행동 검증 완료 |
 | R029 | 기준서·코드 저장소 분리 | `r029-document-code-repository-separation/00_key-index.md` | accepted | A~F 수락. 실제 토큰 만료·재로그인 안내와 Windows 실기는 미검증으로 종료 |
-| R030 | 코드 수정 전 작업서 필요 여부 판단 | `r030-code-edit-work-orders/00_key-index.md` | accepted | 검토 후 첫 편집의 판단·승인 범위와 기준 재검토를 Init 안내에 반영하고 새 세션에서 검증했다 |
+| R030 | 코드 수정 전 작업서 필요 여부 판단 | `r030-code-edit-work-orders/00_key-index.md` | accepted | Init·Reader에 문서와 구현의 승인 범위를 구분해 반영하고 새 세션 7개에서 첫 질문과 편집 순서를 검증했다. |
 | R031 | Claude Code용 Keystone 8개 스킬 이식 및 검증 | [Round 색인](r031-skill-host-compatibility/00_key-index.md) | active | Claude Code에서 8개 스킬의 설치·실행과 기준서에 따른 작업 수행을 검증한다. |
-| R032 | Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](r032-init-guidance-sync/00_key-index.md) | accepted | 기존 프로젝트의 지침 갱신과 설정 조회를 독립 세션 3개에서 확인했다. |
+| R032 | Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](r032-init-guidance-sync/00_key-index.md) | active | S04~S06에서 도구별 지침 파일의 쓰기 범위를 정하고 Init 갱신과 새 세션 로딩을 검증한다. |
 | R033 | Work·Step·Task 분할 기준과 번호 체계 | [Round 색인](r033-work-step-numbering/00_key-index.md) | accepted | Work·Step 번호와 Reader 도식을 적용하고 독립 세션 세 개에서 확인했다. |
 | R034 | 사회자가 진행하는 Round 간 논의 | [Round 색인](r034-discussion/00_key-index.md) | complete / pending | 독립 의견·병렬 검증·사용자 개입 및 재개를 지원한다. |
+| R035 | Mission과 오케스트레이션 | [Round 색인](r035-mission-orchestration/00_key-index.md) | accepted | 기존 수락 범위에 이어 [R035-C/W02](r035-mission-orchestration/r035-C/w02/key-work-authority.md)에서 지휘 권한과 자율성을 보완하고 단일 미션으로 검증했다. |
+| R036 | Discuss의 Talk 도입 및 실행 권한 개선 | [Round 색인](r036-discuss-talk/00_key-index.md) | complete / pending | Main의 자율 Talk와 토큰 부족 시 확인, Discussion 생성·전환의 명시적 허락을 다룬다. |
 
 <!-- key: id=key.work.index.common-decisions refs=key.doc.decision key.doc.work key.topic.work-round -->
 ## 공통 결정

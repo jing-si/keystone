@@ -100,6 +100,13 @@ Use this installed package as the complete Author runtime contract. Do not requi
 to contain a project-local Author standard. Project documents define project meaning, while this
 package defines Author behavior.
 
+## Mission handoff
+
+Use keystone-mission for the goal, its evidence and the developer's decision history. When a
+mission identifies a work gap, compare the concrete Round proposals with the developer's actual
+approval. Create only the named parent or child Rounds authorized. Keep suggestions, creation,
+execution and mission acceptance distinct. A changed link alone never edits a work order.
+
 ## Idea Notes Boundary
 
 `keystone-ideas` owns direct CRUD of non-normative `ideas/key-ideas*.md` notes. Do not route
@@ -268,6 +275,24 @@ and verification splits, and parallel independent Steps may vary by Goal. A docu
 no implementation Step. An investigation or experiment Round may end with findings and a user decision
 when it does not accept durable production implementation. Any durable production implementation still
 requires standards alignment before implementation and verification before closure.
+
+### Scope and overlap in work orders
+
+Separate the accepted behavior and governing decisions from the temporary change authorized
+for this Round, Step and current assignee. A plan, prior edit, caller relationship or reference
+does not grant a write. When authoring approved changes, name what may change and what stays
+outside the assignment. Keep shared policy in one standard and point affected orders to it.
+
+For example, a signup assignment may call the existing permissions API and verify the result.
+Keep default-role policy and API internals outside that edit unless separately delegated.
+If two changes affect the same outcome, compare expected results for the same input even
+when names differ. Surface an undecided policy to Main with the alternatives and their effects.
+
+If writes could overlap, preserve both drafts and have one authorized writer apply them to the
+latest source. Hold only affected writes and their dependents. On handoff, confirm old work
+cannot resume under the prior instruction and account for applied and outstanding changes
+before resuming. Record relevant scope, baseline, assignee and resume conditions in existing
+work records when overlap or transfer warrants it. Do not invent an owner or registry.
 
 ## Standards Realignment During Implementation
 

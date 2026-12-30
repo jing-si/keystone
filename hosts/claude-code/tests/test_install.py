@@ -48,6 +48,17 @@ class ClaudeInstallTests(unittest.TestCase):
             self.assertTrue(all((package / file).is_file() for file in required))
         self.assertFalse((self.skills / "keystone-reader/scripts/keystone_session_title.py").exists())
 
+    def test_discuss_conversion_permission_link_resolves_in_installed_entry(self):
+        installer.install(self.config)
+        package = self.skills / "keystone-discuss"
+        records = (package / "references/records.md").read_text(encoding="utf-8")
+        entry = (package / "SKILL.md").read_text(encoding="utf-8")
+        anchor = "permission-to-create-and-proceed"
+        self.assertIn(f"(../SKILL.md#{anchor})", records)
+        headings = [line.lstrip("# ").lower().replace(" ", "-")
+                    for line in entry.splitlines() if line.startswith("#")]
+        self.assertIn(anchor, headings)
+
     def test_round_title_hook_from_installed_project_settings(self):
         project = self.root / "project"
         settings = project / ".claude/settings.local.json"
@@ -202,18 +213,27 @@ class ClaudeInstallTests(unittest.TestCase):
 
     def test_installed_entrypoints_in_a_claude_only_project(self):
         installer.install(self.config)
+        entry = (self.skills / "keystone-init/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("CLAUDE.md", entry)
+        self.assertIn("scripts/project_guidance.py", entry)
+        self.assertNotIn("managed AGENTS.md block", entry)
         project = self.root / "project"
         docs = project / "project-docs"
         docs.mkdir(parents=True)
+        claude = project / "CLAUDE.md"
         agents = project / "AGENTS.md"
-        agents.write_text("User policy\n")
         args = ["project_guidance.py", "--project-root", str(project), "--document-root",
                 "project-docs"]
         plan = json.loads(self.run_package("init", *args))
+        self.assertEqual(Path(plan["summary"]["target"]), claude.resolve())
+        self.assertFalse(claude.exists())
+        self.assertFalse(agents.exists())
         self.run_package("init", *args, "--apply", "--semantic-reviewed",
                          "--expected-baseline", plan["summary"]["baseline"])
-        self.assertTrue(agents.read_text().startswith("User policy\n"))
-        self.assertIn("project-docs/key-context-map.md", agents.read_text())
+        self.assertFalse(agents.exists())
+        self.assertIn("project-docs/key-context-map.md", claude.read_text())
+        self.assertNotIn("@AGENTS.md", claude.read_text())
+        self.assertIn("Do not bundle implementation", claude.read_text())
         self.assertEqual(json.loads(self.run_package("init", *args))["summary"]["change"], "no_change")
         for role, entry in [
             ("reader", "work_state_runtime.py"), ("author", "validate_finalization.py"),
@@ -229,3 +249,56 @@ class ClaudeInstallTests(unittest.TestCase):
                          json.dumps(request))
         self.assertTrue(list((self.config / "cache/keystone").glob("*/reference-index.sqlite3")))
         self.assertFalse((self.root / "unused-codex").exists())
+
+    def test_guidance_review_cannot_cross_hosts_even_with_identical_files(self):
+        installer.install(self.config)
+        project = self.root / "project"
+        project.mkdir()
+        codex = installer.REPO / "skills/keystone-init/scripts/project_guidance.py"
+        claude = self.skills / "keystone-init/scripts/project_guidance.py"
+        args = ["--project-root", str(project), "--document-root", "docs"]
+        for before in (None, b"User rules\r\n"):
+            if before is not None:
+                for name in ("AGENTS.md", "CLAUDE.md"):
+                    (project / name).write_bytes(before)
+            for source, target in ((codex, claude), (claude, codex)):
+                with self.subTest(before=before, source=source):
+                    preview = json.loads(self.run_package("init", str(source), *args))
+                    result = subprocess.run(
+                        [sys.executable, "-IB", str(target), *args, "--apply",
+                         "--semantic-reviewed", "--expected-baseline",
+                         preview["summary"]["baseline"]],
+                        env=self.env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"],
+                                     "stale_baseline")
+                    for name in ("AGENTS.md", "CLAUDE.md"):
+                        path = project / name
+                        self.assertEqual(path.read_bytes() if path.exists() else None, before)
+
+    def test_claude_replaces_only_its_block_and_preserves_import(self):
+        installer.install(self.config)
+        project = self.root / "mixed"
+        project.mkdir()
+        agents = project / "AGENTS.md"
+        claude = project / "CLAUDE.md"
+        old = (b"<!-- keystone:project-guidance:start -->\nRetired\n"
+               b"<!-- keystone:project-guidance:end -->")
+        prefix, suffix = b"@AGENTS.md\r\n# Team\r\n", b"\r\n# Local\nKeep this."
+        agents.write_bytes(old)
+        stamp = agents.stat().st_mtime_ns
+        claude.write_bytes(prefix + old + suffix)
+        args = ["project_guidance.py", "--project-root", str(project), "--document-root", "docs"]
+        plan = json.loads(self.run_package("init", *args))["summary"]
+        self.assertEqual(Path(plan["target"]), claude.resolve())
+        self.assertEqual(plan["change"], "replace")
+        self.assertEqual(claude.read_bytes(), prefix + old + suffix)
+        self.run_package("init", *args, "--apply", "--semantic-reviewed",
+                         "--expected-baseline", plan["baseline"])
+        block = plan["proposed_block"].encode().rstrip(b"\n")
+        self.assertEqual(claude.read_bytes(), prefix + block + suffix)
+        self.assertEqual(agents.read_bytes(), old)
+        self.assertEqual(agents.stat().st_mtime_ns, stamp)
+        self.assertEqual(json.loads(self.run_package("init", *args))["summary"]["change"],
+                         "no_change")

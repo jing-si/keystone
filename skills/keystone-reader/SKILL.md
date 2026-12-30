@@ -31,6 +31,15 @@ and distinguish proposals from adopted decisions. Return pending questions to th
 Reading a Discussion never advances Work State or grants execution. Do not launch
 panelists, create an order or start a turn. Route explicit moderation to keystone-discuss.
 
+## Reading missions
+
+For an explicit mission lookup or an M-number such as M001, use the installed keystone-mission
+package's read-only list or show operation with the resolved docs root. If unavailable, follow
+`missions/00_key-index.md` to the matching `m001-{slug}/key-mission.md` and verify the ID.
+Read the current goal, evidence, handoff and remaining decisions. Resolve referenced work from
+its own current sources only as needed. Do not activate a Round, grant authority or write a
+mission during this read. Keep the ordinary Round and Discussion menu unchanged.
+
 ## List scope
 
 When the user asks to see a list of Discussions, Rounds, or both, including a follow-up
@@ -135,6 +144,16 @@ Choose one emphasis from the request without requiring the caller to name it:
 - **Navigation**: locate the smallest relevant standards, decisions, Work sources, and stable IDs.
 - **Work preparation**: recover Goal, scope, gates, criteria, verification, and stop conditions for the
   selected Work without creating an assignment.
+
+For work preparation, distinguish the accepted behavior and decisions, the current implementation,
+the proposed change and the evidence of a live delegation. A link, former author, parent Round
+or active status cannot establish permission to edit. Within the authorized sources, flag changes
+that may produce conflicting outcomes for the same input, even under different names, and
+possible overwrites of the same destination. On handoff, distinguish each draft's starting
+version, the last verified common version and the current shared version. If the common version
+is unknown, say so rather than inferring it from a draft label. Report outstanding edits or
+requests, affected dependencies and evidence needed to resume. Identify gaps in visibility
+without expanding access or assigning a writer.
 
 When no parent Round is active, report the empty active set. Read accepted history from parent Round
 sources only when the request needs it. Do not invent a next Round, priority, or Work merely to keep
@@ -305,6 +324,26 @@ rewrite source paths to a virtual `00_docs` tree or substitute a manual success 
 11. Report source conflicts; do not silently prefer documents over operative code or vice versa.
 12. Recommend the next responsible actor without editing or requiring a routing ceremony for a small,
    already-scoped task.
+
+**Recommending the next action after review**
+
+Before suggesting a change, compare the agreed behavior with the applicable standard and the
+existing Step's completion criteria. If the distinction between restoring and changing behavior
+is unclear and affects the next action, flag the unresolved intent for Main.
+
+- For new or changed behavior or criteria, recommend the document change first. Name the work
+  order and missing criteria, or explain why an independent goal needs a new Round. Tell Main
+  what the user already authorized and which document changes still require permission.
+- Do not request implementation approval while the plan needs amendment or combine it with a
+  document question. Agreement on requirements grants no edits. If the user requested only a
+  document change or said "yes" to it, recommend that Author make the approved change and Main
+  report the result and stop. Do not ask again.
+- If only code was approved, flag the missing document or Round permission before any edit.
+  If both were requested, preserve that approval and identify the work order and standards
+  checks that must precede implementation.
+- For a covered defect, cite the existing Step and criterion. For a typo, spacing or coordinate
+  correction with no functional effect, explain why no order is needed. Leave any code-edit
+  question to Main when implementation is next and still needs approval. Reader stays read-only.
 
 For work recovery, read structured `key.relations.depends_on` and `work_gates` before legacy HTML
 dependency evidence. Separate gates that apply to each active Step from work-completion gates. Report

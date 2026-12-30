@@ -219,6 +219,12 @@ class KeystoneSessionTitleRuntimeTest(unittest.TestCase):
                                              on_decline="pause", instruction="거절하고 정지"))
         self.assertIn("D002 [● 진행]", after("resume", instruction="재개"))
         self.assertIn("D002 [사용자 대기]", after("ask", reason="access", question="자료"))
+        for decision, fields in (("decline", {"on_decline": "keep"}), ("continue", {})):
+            self.assertIn("D002 [일시정지]", after("pause", instruction="정지"))
+            self.assertIn("D002 [일시정지]", after("answer", decision=decision,
+                                                instruction="정지 유지", **fields))
+            self.assertIn("D002 [● 진행]", after("resume", instruction="재개"))
+            self.assertIn("D002 [사용자 대기]", after("ask", reason="access", question="다른 자료"))
         self.assertNotIn("D002", after("answer", decision="stop", instruction="종료"))
 
     def test_numbered_round_preserves_assignment_with_discussions(self):

@@ -4,6 +4,60 @@ The moderator owns the report, index, profiles, official turns and state log. Ea
 panelist may write checkpoints only in its own directory. Apply Author's source conventions
 to the report. The moderator judges evidence and checks the meaning of links.
 
+## Hand off a Talk result
+
+Use the user's latest instruction to identify what may be saved. Talk itself writes
+nothing. Pass only the requested content and its limits to the responsible workflow.
+
+- **Idea note.** For “아이디어로만 저장”, give `keystone-ideas` the proposal, why it
+  mattered and any relevant caveat. Let Ideas check for duplicates and save the note.
+  This creates no Round, Work Order, Discussion or implementation task.
+- **Work Order.** For “작업서로 정리”, give `keystone-author` the authorized target,
+  goal, constraints, evidence, recommendation, actual decisions and open questions.
+  Use real sources when available. A Talk needs no intermediate note or Discussion.
+  Respect the user's choice of Round and the Author rules for creation. Stop after
+  the requested document work unless execution is explicitly authorized too.
+- **Discussion.** Only explicit permission to create a Discussion permits conversion.
+  A request for a summary or future recall alone stays in chat. If the intended
+  destination is unclear, ask before writing. A handoff never expands permissions.
+
+## Consult an existing Discussion
+
+When a D number is given as evidence, use [read-only inspection](#state-commands)
+and the index to locate the moderator's report. Check the ID and status. Read the
+relevant section and follow only needed links to original exchanges or experiments.
+Keep the source's objections, limits and adoption status clear. Do not transfer its
+panel or authority. If the source or version cannot be verified, flag the gap.
+
+Leave its report, index entry, profiles, turns and events intact, even for a paused
+or closed order. A reference grants no permission to resume it or create another.
+For an explicit continuation of an open order use its existing ID and
+[recovery rules](#actions-and-recovery). Never reopen a closed order.
+
+## Convert a Talk to Discussion
+
+Check [creation and first-turn permission](../SKILL.md#permission-to-create-and-proceed)
+before allocating an ID or writing anything. If conversion is declined, keep the
+permitted review in Talk. Do not register the refusal or repeat the same proposal.
+
+1. Reuse the goal, latest directions, constraints, agreed cadence, fixed panel IDs,
+   roles and authorized sources. Carry over the whole roster even when only a subset
+   spoke last. Resolve only missing required choices. Keep holds and access limits.
+2. In the [single report](#one-report-from-opening-through-closure), label the prior
+   exchange as Talk background. Separate attributable words available in chat from
+   the moderator's summary. Preserve the recommendation, objections, unresolved
+   questions and any actual user decisions. Cite verified sources and versions only.
+   Mark gaps explicitly. Never reconstruct a missing quotation, vote or version.
+3. Register one new Discussion using the ordinary index, report and
+   [panel setup](#before-a-turn). The shared report carries the Talk background.
+   Create no retrospective turns, receipts, checkpoints or experiment logs. Keep
+   Talk out of the official turn count. Check the registered ID and roster before
+   proceeding. On interruption inspect existing files and state before retrying.
+4. “정식 논의로 전환” stops at registration. “정식 논의로 전환하고 바로 이어가세요”
+   also permits T01 within the agreed scope. Start with the outstanding question.
+   Acknowledge exposure to the Talk background. Only real Discussion contributions
+   can be cited as official replies.
+
 ## Markdown under the resolved document root
 
 - discussions/00_key-index.md maps ID, title and related Rounds to the one key-discussion.md.
@@ -180,9 +234,12 @@ and derives the v1 `participants` list. Do not submit both fields. Existing v1 o
 remain readable without migration. Keep the separate `profile` command for older orders
 missing a profile and for knowledge or experience additions between turns.
 
-Optional `sources` maps labels to Markdown paths relative to DOCS. Assign Rounds or
-Works under `works/`, other D numbers to their own moderator reports, and named
-standards under `standards/`. Both 전체 and 전체 정독 start at the standards index.
+Omit `sources` for a panelist with no individual assignments. An empty object
+causes `invalid_source`. A reference used by the moderator does not automatically
+become an assignment. For assigned sources, map labels to Markdown paths relative
+to DOCS. Use `works/` for Rounds or Works, the corresponding moderator report for
+another D number and `standards/` for named standards. Both 전체 and 전체 정독
+start at the standards index.
 See [reading scopes](participation.md#assigned-sources). Each link and assignment
 digest is stored in the profile. Use optional Markdown `knowledge` for section IDs,
 scope and caveats. Keep actual experience in the panelist's own records.
@@ -311,12 +368,13 @@ intermediate returns. Never invent a panelist's version check. No background aut
   when premises change, decline to drop the proposal and replan within existing terms, stop
   to cancel. Only attach a new limit or mode on explicit user direction. Add representatives
   outside the roster via a new, approved discussion. When the user defers, leave ask pending.
-  To change a paused plan, resume only on instruction and then resolve any open question
-  or redirect before dispatch. Preserve previous submissions as historical evidence.
+  [Handle answers and corrections during a pause](#input-during-a-pause) without
+  resuming. Preserve previous submissions as historical evidence.
 - For new non-checkpoint declines, use `on_decline: keep` to refuse only the proposal
-  and keep the same turn, receipts, ready returns and budget. During a turn, access and
-  protocol refusals default to keep. If the user also requests a hold, or the refused
-  input is indispensable, use `on_decline: pause` in the same answer. Do not write keep
+  and keep the same turn, receipts, ready returns and budget. During a turn this is
+  the default for access and protocol refusals, and for any non-checkpoint refusal
+  while paused. If the user also requests a hold, or the refused input is indispensable,
+  use `on_decline: pause` in the same answer. Do not write keep
   then pause. Resume only on instruction and recheck prerequisites. A declined checkpoint
   always pauses without this field. Never approve a protocol on refusal. Old v1 declines
   without the field retain their original turn-ending behavior on replay.
@@ -328,3 +386,28 @@ intermediate returns. Never invent a panelist's version check. No background aut
   inspect state and the last saved section together before any retry. Never infer acceptance
   or blindly repeat an experiment. On busy or stale_step reread the handoff and state
   before retrying a save. Never delete another writer's lock or resubmit a saved step.
+
+### Input during a pause
+
+Record a hold with `pause`. For a simultaneous refusal and hold, use the single
+decline-and-pause answer above. For approval or a correction together with a new
+hold, record the hold first. Use the current revision and preserve the user's
+direction in `instruction` for each action. Never temporarily resume to register a
+decision. A status check uses `show` only. Do not dispatch, collect replies, start
+experiments or advance turns while paused.
+
+| User input | Action while paused |
+|---|---|
+| Decline the optional experiment | Answer the pending question with `decision: decline` and `on_decline: keep`. The question closes and the unfinished turn stays on hold. |
+| Allow the proposed experiment | Answer with `decision: continue`. This authorizes only the proposed protocol. The hold remains. |
+| Decline and change the premise in the same answer | Use one `answer` with `decision: redirect` and both instructions. Close the question without granting the protocol. Retire the old turn. |
+| Correct a premise without answering a question | Use `redirect`. Preserve any separate pending question. |
+| Defer a decision | Keep the question open. Use `pause` with the new instruction if the user adds a constraint. |
+| Cancel | Use `cancel`, or `decision: stop` for an answer. The order is closed. |
+
+On explicit resumption recover the decisions from full `show` history, then
+use `resume` and check the resulting state. Never repeat a settled question or
+infer an answer from resumption. With unchanged premises continue the unfinished
+turn, collecting ready returns once. After a correction, preserve prior evidence and
+recheck only affected claims in a new turn. Never carry a late reply into that turn.
+Use updated Discuss and Reader together to replay these v1 event sequences.

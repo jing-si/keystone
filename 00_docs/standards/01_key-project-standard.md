@@ -2,7 +2,7 @@
 doc_type: standard
 created_at: "2026-05-31"
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-15", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-30", accepted_by: main}
 key:
   id: key.standard.project
   refs:
@@ -47,7 +47,10 @@ worker가 같은 의도와 경계 안에서 작업하도록 context를 제공한
    흐름을 시작한다.
 7. `keystone-ideas`: 현재 작업 밖의 아이디어를 가벼운 메모로 기록·조회·수정·삭제한다.
 8. `keystone-connect`: 외부 기준서 저장소를 생성·연결하고 변경 확인·동기화·원격 반영을 담당한다.
-9. [`keystone-discuss`](skills/discuss/key-standard-discuss.md)는 여러 Round의 논의를 주관한다. 사회자가 논의서(25) 한 부를 관리하며 사용자 개입, 범위 변경, 가치 판단이 필요한 지점에서 멈춘다.
+9. [`keystone-discuss`](skills/discuss/key-standard-discuss.md)는 현재 대화에서 여러 관점을 살피는 Talk와
+   사용자가 개설을 허락한 Discussion을 주관한다. Discussion마다 사회자가 논의서(25) 한 부를 관리한다.
+10. [`keystone-mission`](skills/mission/key-standard-mission.md)은 개발자의 목표와 검수 조건, 작업 참조, 근거와 인계 이력을 관리한다.
+11. [`keystone-orchestration`](skills/orchestration/key-standard-orchestration.md)은 개발자가 맡긴 미션의 목표에 따라 독립 세션에 작업을 위임하고 결과를 통합 검수한다.
 
 이 구현 저장소의 현재 기준서(3)와 작업서(4)는 최종 Keystone 스킬이 이미 존재한다고
 가정했을 때 만들어졌을 문서 구조와 계약을 사람이 먼저 작성한 부트스트랩 기준 corpus(10)다.
@@ -260,12 +263,18 @@ runtime output
 - 사용 규칙: 재개에 필요한 내용만 Step 기록에 남긴다. 독립 상태·수락·필수 식별자·전수
   기록을 요구하지 않으며 Task 완료 표시가 Step 검증·수락을 대신하지 않는다.
 
-(25) 논의서(discussion): 사회자가 한 논의의 목적, 근거, 판단 변화와 미결 사항을 종합하는 원천 문서
+(25) 논의서(discussion): 사회자가 한 Discussion의 목적, 근거, 판단 변화와 미결 사항을 종합하는 원천 문서
 
-- 의미: 패널들이 매 차례 함께 읽으며 종료 시 같은 문서가 사용자의 최종 보고서가 된다.
+- 의미: 패널들이 매 차례 함께 읽으며 종료 시 같은 문서가 사용자의 최종 보고서가 된다. Talk에는 논의서가 없다.
 - 사용 규칙: `discussions/00_key-index.md`에서 각 `d{number}-{slug}/key-discussion.md`로 연결한다.
   질답·실험은 관련 절에서 참조한다. [Discuss 기준](skills/discuss/key-standard-discuss.md)에 따라
   사회자가 Author의 문서 규칙을 적용해 단독으로 작성한다.
+
+(26) 미션(Mission): 개발자가 달성하고 검수할 목표를 독립적으로 보존하는 원천 문서
+
+- 의미: 목표·범위·완료 조건과 인계를 기록한다. 연결할 Round가 없어도 만들 수 있다.
+- 사용 규칙: `missions/00_key-index.md`에서 `m001-{slug}/key-mission.md`로 연결한다.
+  [미션 기준](skills/mission/key-standard-mission.md)에 따라 목표 확인, 실행 위임과 최종 수락을 구분한다.
 
 <!-- key: id=key.standard.project.core-rules refs=key.doc.source key.topic.document-system key.topic.skill-contract key.topic.key-prefix key.topic.bootstrap -->
 ## 핵심 규칙
@@ -283,6 +292,8 @@ normative truth다. 다음 문서를 포함한다.
 5. 필요한 경우 범위 문서(7)
 6. 논의서(25). 해당 논의의 경과와 사회자 판단의 출처다. 논의 종료나 문서 수락만으로
    정책을 채택하거나 Round 생성을 승인하지 않는다.
+7. 미션(26). 개발자가 확인한 목표와 검수 범위의 출처다. 미션 생성·확인·참조로 Round의
+   생성, 실행, 종료 권한이 생기지 않는다. 미션의 최종 수락은 개발자가 한다.
 
 파생 에이전트 문서(8)는 원천 문서에서 파생되는 runtime 보조 자료다. 원천 문서와 충돌하면
 원천 문서가 우선한다.
@@ -316,6 +327,10 @@ normative truth다. 다음 문서를 포함한다.
 1. 기준서: 프로젝트 정책, 표준, 도메인 규칙, 재사용 가능한 guidance를 정의한다.
 2. 작업서: AI 작업의 구체적 목표, 범위, 순서, 완료 기준, 중단/보고 조건, 검증 경로를
    정의한다.
+3. **Round는 자산에 대한 일시적인 변경 권한을 부여받는 주체다.** 파일·클래스·함수·API·업무
+   정책에 계속 적용할 동작은 수락된 기준서 조항과 유효한 결정에서 찾는다. 하나의 자산에 여러
+   조항이 적용될 수 있다. 실제 변경은 실행을 위임받은 담당이 해당 작업 범위와 기간 안에서만
+   수행한다. 위임이 끝나거나 철회·교체되면 기존 지시로 다시 쓰지 않는다(§007·026·062).
 
 실사용 검증을 문서화할 때는 다음과 같이 나눈다.
 
@@ -405,6 +420,7 @@ STD 번호는 작성 순서가 아니라 기준의 성격과 책임 범위를 �
 ### STD-KEYSTONE-007: 위임 범위 안의 변경은 Main이 검증하고 수락한다
 
 1. 명시적인 구현·반영 요청은 요청 범위 안의 변경과 Main 수락 권한을 위임한 것으로 본다.
+   검토 후 문서 반영과 구현의 승인 범위는 [§062](#검토-후-첫-변경을-제안할-때)에 따라 구분한다.
 2. Main은 확인 가능한 사실과 수락된 기준을 바탕으로 직접 진행하고 completion criteria,
    scope, verification, residual risk를 확인한 뒤 수락한다.
 3. 프로젝트 목적·범위, 충돌하는 유효 대안, 민감 정보, 파괴적 migration, 외부 공개·비용,
@@ -412,6 +428,24 @@ STD 번호는 작성 순서가 아니라 기준의 성격과 책임 범위를 �
 4. Worker의 `DONE`이나 스킬 output은 Main 수락을 대체하지 않는다.
 5. 승인된 goal, scope, acceptance criteria, status semantics, source authority 밖으로 확장해야
    하면 다시 사용자 결정을 받는다.
+
+#### 변경 범위가 겹치거나 담당이 바뀔 때
+
+1. **범위 확인** — 첫 변경과 재개 전에 적용 조항·결정, 위임받은 범위와 담당, 선행 조건,
+   현재 판본을 확인한다(§003·026·066). 허용된 범위에서 함께 읽을 수 있다. 참조·호출 관계,
+   산출 이력, 먼저 시작한 순서와 부모·하위 관계만으로 다른 대상의 수정 권한이나 우선권은 생기지 않는다.
+2. **겹침 판단** — 같은 입력에 대한 기대 결과와 실제 저장 위치를 따로 비교한다. 이름과 경로가
+   달라도 같은 결과를 바꿀 수 있다. 같은 파일의 서로 다른 부분도 전체 저장으로 덮어쓸 수 있다.
+   확인할 수 없는 범위를 밝혀 두고 충돌 위험이 있는 변경과 그 결과에 의존하는 작업만 보류한다.
+   독립 작업은 계속할 수 있다.
+3. **결정과 반영** — 정책이 미정이면 같은 입력에서 달라지는 결과를 보여 주고 사용자에게 묻는다.
+   수락된 동작이 명확하면 위임 범위에서 반영 담당과 순서를 조율한다. 공유본이 덮어써질 위험이
+   있으면 초안은 따로 준비하고 한 담당이 최신본에 합쳐 양쪽 결과를 검증한다. 실제 Git 병합 충돌과
+   기준 간 의미 충돌은 §067, 기준 변경과 구현 재개는 §062를 따른다.
+4. **교대와 복구** — 이전 담당의 추가 반영과 대기 중인 지시의 재개가 멈췄는지 확인한다.
+   이미 반영한 변경과 미반영분을 보존하고 마지막 공통 판본과 대조한다. 기존 작업 기록에 필요한
+   범위·판본·담당·보류 이유와 재개 조건을 남긴다. 이전 쓰기의 중단 또는 변경 보존을 확인할 수
+   없으면 겹치는 반영은 보류한다. 기록이나 중단 회신 자체가 늦은 쓰기를 기술적으로 차단하지는 않는다.
 
 <!-- key: id=key.standard.project.std-keystone-008 refs=key.topic.document-system key.doc.source -->
 ### STD-KEYSTONE-008: 확장보다 최소 구조가 먼저다
@@ -1024,6 +1058,9 @@ Main은 Keystone 작업의 최종 판단 지점이다. 스킬의 책임과 실�
    허락하면 Coordinator가 조율한다.
 6. 작업 결과의 최종 수락은 Main이 한다. `STD-KEYSTONE-007`의 User Decision이 필요한
    경우에만 사용자 판단을 먼저 받는다.
+7. Main은 [Discuss의 선택 기준](skills/discuss/key-standard-discuss.md#talk와-discussion의-선택)에 따라
+   허용된 범위에서 Talk를 자율적으로 활용할 수 있다. 새 Discussion을 개설하거나 Talk를 전환하려면
+   사용자의 명시적 허락이 필요하다. 두 방식 모두 기존 위임·접근·비용 한도를 지킨다.
 
 <!-- key: id=key.standard.project.std-keystone-031 refs=key.topic.skill-contract -->
 ### STD-KEYSTONE-031: Main agent는 supervisor다
@@ -1264,8 +1301,11 @@ Author가 작성한다. 상태 탐지, write authority와 `ready` 판정은
 `standards/bootstrap/key-standard-bootstrap.md`와
 `standards/skills/init/key-standard-init.md`를 따른다.
 
-1. 신규 Init은 프로젝트 루트 `AGENTS.md`의 Keystone 관리 구역에 실제 document root와
-   진입점, 관련 기준 확인, 외부 계획 채택 시 연결, 변경 의미 반영, 완료·재개 책임을 안내한다.
+1. Init은 호출한 도구에 따라 프로젝트 루트에서 지침 파일 하나만 관리한다. Codex는
+   `AGENTS.md`, Claude Code는 `CLAUDE.md`를 사용한다. 다른 도구의 파일은 생성·수정·삭제하지 않는다.
+   두 도구는 문서 루트 해석과 안내 생성 로직을 공유한다. 신규 초기화 시 해당 파일의 Keystone
+   관리 구역에 실제 문서 루트와 진입점, 관련 기준 확인, 외부 계획 채택 시 연결, 변경 의미 반영,
+   완료·재개 책임을 안내한다.
    초기화 요청 범위에서 변경 내용을 알리고 적용하며 같은 범위의 동의를 반복 요청하지 않는다.
 2. 기존 ready 프로젝트에서 Init을 단독 호출하면 현재 설정을 표시하며 같은 관리 구역을 설치본과 맞춘다.
    명시적 안내 적용·갱신도 같은 범위로 제한한다. 일치하면 기존 설정 메뉴만 표시하고, 명시적 설정 조회와
@@ -1273,7 +1313,7 @@ Author가 작성한다. 상태 탐지, write authority와 `ready` 판정은
 3. 기존 사용자 지침과 구역 밖 내용을 보존하고 재실행해도 중복되지 않아야 한다.
    모호한 구역·기존 지침 충돌은 덮어쓰지 않는다. 세부 쓰기 계약은 Init 기준을 따른다.
 4. 안내는 프로젝트 이해·변경·복구에 필요한 관련 문서만 연결한다. 일반 질문의 전수 읽기나
-   외부 스킬 자동 실행을 강제하지 않으며 상세 정책을 AGENTS.md에 복제하지 않는다.
+   외부 스킬 자동 실행을 강제하지 않으며 상세 정책을 지침 파일에 복제하지 않는다.
 5. 지침 파일 작성과 실제 호스트 적용을 구분한다. 미로딩·미검증을 성공으로 보고하지 않고
    다른 호스트 파일·전역 설정·hook을 자동 추가하지 않는다. 기존 foundation의 ready 여부와
    안내의 적용·실증 상태는 별도로 보고한다.
@@ -1606,6 +1646,24 @@ repo-local skill source이며, publish/install은 별도 요청이 있을 때만
 12. 정합화 Step과 수행 기록에는 발생 원인·변경 이유, 대상 기준서·조항, 변경 전후 의미,
     영향받는 작업서·구현 Step, 검증·수락 근거와 구현 재개 조건을 복구할 수 있게 남긴다.
     사용자 보고는 이 기록의 요약이며, 채팅의 수정 완료 문구만으로 기록을 대신하지 않는다.
+
+#### 검토 후 첫 변경을 제안할 때
+
+1. Main은 수정 동의를 묻기 전에 합의한 동작을 적용 기준과 기존 Step의 완료 조건에 대조한다.
+   요구사항에 합의했다는 사실만으로 파일을 수정하지 않는다. 기존 동작의 복원인지 새 요구인지
+   판단할 근거가 부족하고 그 구분에 따라 수정 범위가 달라지면 먼저 의도를 확인한다.
+2. 기대 동작이나 완료 조건을 추가·변경하면 같은 Round의 목표 안에서는 작업서 보완을,
+   독립 목표에는 새 Round 생성을 먼저 제안한다. 구현 요청이 없다면 첫 승인 질문에는
+   작업서와 필요한 기준서의 변경 범위만 담는다. 코드 수정만 묻거나 문서와 구현을 묶어 묻지 않는다.
+3. “네”는 직전 승인 질문에서 명시한 범위에만 적용한다. 문서 반영을 요청받았으면 같은 동의를
+   다시 묻지 않는다. 문서만 승인받은 경우 Author가 반영한 결과를 보고하고 멈춘다.
+   별도 실행 요청 전에는 구현 승인을 이어서 묻거나 코드·설정·테스트를 수정하지 않는다.
+4. 구현만 승인받았는데 문서 개정이나 새 Round가 필요하면 첫 편집 전에 빠진 범위만 묻고
+   답변을 기다린다. 문서와 구현이 모두 승인되면 같은 범위를 다시 묻지 않는다. 작업서 반영과
+   필요한 기준서 정합화·검증·수락을 확인한 뒤 승인된 구현을 진행한다(§062 제4항과 제9~12항).
+5. 구현이 기존 완료 조건에 미달하면 해당 Step을 근거로 결함을 수정한다. 기능에 영향이 없는
+   오탈자·여백·좌표 교정은 작업서를 생략할 수 있다. 각각의 근거를 알리고, 구현이 실제
+   다음 행동이며 아직 승인되지 않았을 때만 코드 수정 동의를 묻는다.
 
 <!-- key: id=key.standard.project.std-keystone-063 kind=claim refs=key.topic.initialization key.topic.skill-contract key.topic.work-round key.role.init key.role.reader key.boundary.scope-control -->
 ### STD-KEYSTONE-063: Keystone 세션 제목 표시는 project-local opt-in으로 구성한다

@@ -288,6 +288,24 @@ and schema-v3 inputs are historical compatibility formats. Missing historical pr
 external evidence roots must produce `historical_structure_only` diagnostics where structural reading
 is possible; they must not trigger a producer run or permission request.
 
+## Overlapping changes and handoff
+
+For both direct and delegated work, confirm the accepted behavior, current assignment, allowed
+targets, prerequisites and baseline before writing or resuming. A Round has temporary scope.
+Prior authorship, a dependency, a caller or a metadata link does not authorize changes elsewhere.
+
+Compare outcomes for the same input as well as the actual write destinations. Different paths
+can change one behavior. Separate edits to one file can still overwrite each other. If policy
+is unresolved, show the competing outcomes to Main for a user decision. If policy is settled,
+coordinate one authorized writer for overlapping changes. Keep drafts separate, apply to the
+latest verified version and test both paths. Pause the affected writes and dependent work only.
+
+On transfer, stop the prior assignment, including queued work. Confirm it will not resume on an
+old instruction. Preserve both applied and outstanding changes and compare them to the common
+baseline. If cessation or preservation is uncertain, hold the overlapping writes. Acknowledgment
+is coordination evidence, not technical enforcement. Pass scope, assignee, version, remaining
+edits and resume conditions to the successor and to Author for the existing record as needed.
+
 ## Ownership and Apply
 
 - Main or the direct Coordinator owns approved code/config/test/skill-source edits.

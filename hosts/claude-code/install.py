@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # keystone: id=key.r031.claude.installer kind=output_artifact artifact_kind=code produced_from=key.work.r031.compatibility.order
-"""Build and publish the nine personal Claude Code skills on macOS or Linux."""
+"""Build and publish the eleven personal Claude Code skills on macOS or Linux."""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,9 @@ from pathlib import Path
 HOST = Path(__file__).resolve().parent
 REPO = HOST.parents[1]
 REQUIRED_FILES = {
-    "init": ("scripts/title_choice.py", "scripts/claude_title_setup.py", "scripts/project_guidance.py", "references/management-review.md"),
+    "init": ("scripts/title_choice.py", "scripts/claude_title_setup.py",
+             "scripts/project_guidance.py", "scripts/project_guidance_core.py",
+             "references/management-review.md"),
     "reader": ("scripts/work_state_runtime.py", "scripts/round_selection.py",
                "scripts/discussion_selection.py",
                "scripts/claude_session_title.py", "references/management-review.md"),
@@ -24,6 +26,9 @@ REQUIRED_FILES = {
     "linker": ("scripts/graph_runtime/readiness_cli.py", "scripts/validate_graph.py"),
     "coordinator": ("scripts/validate_closure.py", "references/closure-validator.md"),
     "ideas": ("scripts/ideas.py",),
+    "mission": ("scripts/mission.py", "references/records.md"),
+    "orchestration": ("scripts/cpm.py", "references/planning.md",
+                      "references/sessions.md", "references/review.md"),
     "discuss": ("scripts/discussion.py", "scripts/participants.py",
                 "references/records.md", "references/participation.md"),
     "connect": ("scripts/github_workflow.py", "references/connected-standards.md"),
@@ -59,6 +64,10 @@ def build(release: Path) -> None:
                     "__pycache__", "*.pyc", "keystone_session_title.py"
                 ))
         if role == "init":
+            # Keep the shared CLI path while binding this package to Claude Code.
+            guidance = target / "scripts/project_guidance.py"
+            guidance.rename(guidance.with_name("project_guidance_core.py"))
+            shutil.copy2(HOST / "claude_project_guidance.py", guidance)
             shutil.copy2(HOST / "claude_title_setup.py", target / "scripts/claude_title_setup.py")
         if role == "reader":
             shutil.copy2(HOST / "claude_session_title.py", target / "scripts/claude_session_title.py")
@@ -71,7 +80,7 @@ def build(release: Path) -> None:
 
 
 def install(config: Path) -> None:
-    """Publish one release through nine stable links and one atomic current pointer."""
+    """Publish one release through eleven stable links and one atomic current pointer."""
     config = config.expanduser().resolve()
     codex = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
     if config in (codex, (Path.home() / ".codex").resolve(), REPO):

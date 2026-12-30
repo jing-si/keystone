@@ -46,7 +46,9 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 
 7. `keystone-ideas`: 현재 작업 밖의 아이디어를 짧게 기록하고 공통 표로 검색·조회·수정·삭제한다.
 
-- [`keystone-discuss`](standards/skills/discuss/key-standard-discuss.md)는 사회자가 관리하는 논의서(25) 한 부로 여러 Round의 의견을 종합한다. 사용자 판단이 필요한 지점에서 멈춘다.
+- [`keystone-discuss`](standards/skills/discuss/key-standard-discuss.md)의 기준은 현재 대화에서 여러 관점을 검토하는 Talk와 사용자 허락으로 논의서(25)를 남기는 Discussion을 구분한다.
+- [`keystone-mission`](standards/skills/mission/key-standard-mission.md)은 미션별 목표·검수 조건과 작업 참조를 보존하고 실행 담당이 이어받을 근거를 정리한다.
+- [`keystone-orchestration`](standards/skills/orchestration/key-standard-orchestration.md)은 독립 세션의 실행 순서를 조율하고 목표별 근거를 대조한다.
 
 설치된 skill package는 고유 runtime 계약을 자체 포함한다. 이 저장소의
 `00_docs/standards/skills/**`는 개발·검수 명세이며 소비 프로젝트의 runtime 선행 문서가 아니다.
@@ -109,11 +111,13 @@ bounded worker 실행 결과를 worker assignment/report로 연결하는 독립 
 | R027 질답 기록과 질문 변경 규칙 | `00_docs/works/r027-clarify-question-recording/00_key-index.md` | accepted | 2026-10-13 사용자 수락·클로즈; 질답 기록 계약 완료, 스킬 교체는 전체 작업 후 별도 진행 |
 | R028 외부 AI 스킬 병용 사용성 강화 | `00_docs/works/r028-external-skill-interoperability/00_key-index.md` | accepted | A~D·부모 완료·수락; 병용·상태 복구 수정과 실제 행동 검증 완료 |
 | R029 기준서·코드 저장소 분리 | `00_docs/works/r029-document-code-repository-separation/00_key-index.md` | accepted | A~F 수락. 실제 토큰 만료·재로그인 안내와 Windows 실기는 미검증으로 종료 |
-| R030 코드 수정 전 작업서 필요 여부 판단 | [Round 색인](works/r030-code-edit-work-orders/00_key-index.md) | accepted | 검토 후 첫 편집의 판단·승인 범위와 기준 재검토를 Init 안내에 반영하고 새 세션에서 검증했다 |
+| R030 코드 수정 전 작업서 필요 여부 판단 | [Round 색인](works/r030-code-edit-work-orders/00_key-index.md) | accepted | Init·Reader에 문서와 구현의 승인 범위를 구분해 반영하고 새 세션 7개에서 첫 질문과 편집 순서를 검증했다. |
 | R031 Claude Code용 Keystone 8개 스킬 이식 및 검증 | [작업서](works/r031-skill-host-compatibility/compatibility/key-work-compatibility.md) | active | Claude Code 설치, 공통 절차 적용, 새 세션 재개와 병행 검증 |
-| R032 Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](works/r032-init-guidance-sync/00_key-index.md) | accepted | 기존 프로젝트의 지침 갱신과 설정 조회를 독립 세션 3개에서 확인했다. |
+| R032 Init 단독 호출 시 프로젝트 지침 갱신 | [Round 색인](works/r032-init-guidance-sync/00_key-index.md) | active | S04~S06에서 도구별 지침 파일의 쓰기 범위를 정하고 Init 갱신과 새 세션 로딩을 검증한다. |
 | R033 Work·Step·Task 분할 기준과 번호 체계 | [작업서](works/r033-work-step-numbering/w01/key-work-numbering.md) | accepted | Work·Step 번호와 Reader 도식을 적용하고 독립 세션 세 개에서 확인했다. |
 | R034 사회자가 진행하는 Round 간 논의 | [작업서](works/r034-discussion/w01/key-work-discussion.md) | complete / pending | 사용자 개입과 병렬 검증을 지원하는 Discuss |
+| R035 Mission과 오케스트레이션 | [Round 색인](works/r035-mission-orchestration/00_key-index.md) | accepted | [A 소유권](works/r035-mission-orchestration/r035-A/00_key-index.md) · [B 미션](works/r035-mission-orchestration/r035-B/00_key-index.md) · [C 독립 세션 지휘](works/r035-mission-orchestration/r035-C/00_key-index.md) · [C/W02 지휘 권한과 자율성 개선](works/r035-mission-orchestration/r035-C/w02/key-work-authority.md) |
+| R036 Discuss의 Talk 도입 및 실행 권한 개선 | [작업서](works/r036-discuss-talk/w01/key-work-talk.md) | complete / pending | 세션 안에서 진행하는 Talk와 사용자 허락으로 개설하는 Discussion의 경계를 정한다. |
 | Document Tree Setup | `00_docs/works/r001-bootstrap-keystone/document-tree-setup/00_key-index.md` | accepted | `works/` tree 재정비 |
 | Project Standard | `00_docs/works/r001-bootstrap-keystone/project-standard/00_key-index.md` | accepted | 전체 공통 기준서 |
 | Reader Standard | `00_docs/works/r001-bootstrap-keystone/reader-standard/00_key-index.md` | accepted | `keystone-reader` 기준서 |

@@ -1,6 +1,6 @@
 ---
 name: keystone-discuss
-description: "Moderate a Keystone Discussion Order. Set up 1–3 panelists with individual personalities and knowledge from Rounds, Works, Discussions and standards. Use to select, create, run, pause, redirect or resume debates, recover panelists and coordinate authorized parallel simulations. Ordinary brainstorming, status lookup or implementation alone does not start a discussion."
+description: "Use Talk for session-only comparisons when independent perspectives can change a decision. Use Discussion to inspect or resume a recorded debate, or to create one with explicit user permission. Moderate 1–3 panelists, handle interruptions and coordinate authorized experiments."
 ---
 
 <!-- keystone: id=key.skill.discuss kind=output_artifact artifact_kind=skill_source produced_from=key.work.r034.w01.order governed_by=key.standard.skill.discuss -->
@@ -12,62 +12,163 @@ and decisions. Use **패널** for each panelist in Korean, including when readin
 records. Keep a stable panelist ID across replacement agents. An agent cannot
 speak on the original user's behalf. Use the user's language.
 
-Maintain **one moderator-authored key-discussion.md per discussion**. It is the shared
-reading for every turn, the user's current report and the final reference for future
-Rounds. Only the moderator edits this document. Panelists read it, challenge it and
-report back. Keep prompts, attributed responses and experiments in linked records.
-
-Keep **one to three fixed panelists per discussion**, excluding the moderator and
-user. If more are proposed, ask which three or fewer to keep before creating the order.
-Each turn may use a subset. Several panelists may read the same Round, and one panelist
-may learn from several Rounds. Never rotate people through a seat. Apply this cap in
-session-only mode too.
+Use **Talk** for a session-only exchange and **Discussion** for a recorded order.
+Keep **one to three fixed panelists per topic**, excluding the moderator and user.
+If more are proposed, ask which three or fewer to keep before starting or registering.
+Each turn may use a subset. Never rotate people through a seat.
 
 ## Enter as an assigned panelist
 
-When delegated a panelist ID and turn, skip the moderator entry procedure. Start with
-`handoff D001 C` using the assigned IDs, never `list` or `show`. Follow
+When assigned a panelist ID and turn, skip moderator entry. For Talk or a legacy
+brief-only assignment, use the supplied brief and return directly without files or CLI.
+For a recorded assignment with continuity, start with `handoff D001 C` using the
+assigned IDs, never `list` or `show`. Follow
 [panelist recovery](references/records.md#panelist-recovery). Check `can_work`, read
 your profile and compute the shared file's SHA-256 yourself before checking earlier
 records. Read the question and your own progress. Save checkpoints only for your ID.
 Return the saved answer to the moderator. Do not register the official reply yourself.
-For a legacy or session-only assignment, use the supplied brief and return directly.
 In both modes apply [independent judgment and exchange](references/participation.md#independent-judgment).
 Commit to a provisional view and reversal condition before seeing peer answers. Distinguish
 summary accuracy from agreement and an assigned defense from your own view.
+
+## Choose the next action
+
+Read the latest request in context **before** listing orders, asking for panel settings
+or touching storage. Respect a pause, cancellation or narrower instruction first.
+Neither a skill invocation nor permission to use tools authorizes a new record.
+Follow explicit instructions over defaults. If the user both authorizes and forbids
+the same record, clarify the conflict in chat before writing.
+
+| User intent | First action |
+|---|---|
+| Bare invocation, order selection or status | List or inspect the requested Discussion read-only. Stop after reporting. |
+| Explicitly continue an existing Discussion | Recover that order and check pending questions and holds. Never create a replacement. |
+| “D004를 참고만 해서 토크하죠” | [Consult the cited report](references/records.md#consult-an-existing-discussion) read-only and keep the exchange in Talk. |
+| “아이디어로만 저장” or “작업서로 정리” | [Hand off the requested result](references/records.md#hand-off-a-talk-result) to Ideas or Author. Do not register a Discussion. |
+| Simple fact, calculation, only feasible option or settled task | Answer directly unless the user asked for a debate. |
+| Talk, “문서 없이 검토해 주세요”, or an open comparison such as “메인 화면을 더 보기 좋게 만들려면?” | Start Talk without routine setup questions. Resolve conflicting or oversized rosters first. A no-record instruction applies even to a major policy choice. |
+| A durable decision may help, e.g. “두 작업서에 걸친 가입 정책을 논의해 보죠” | Explain the benefit and scope of a Discussion. Ask whether to create it and wait. Keep the proposal in chat. |
+| Explicit request to create a Discussion or convert a Talk | Check permission below. For a conversion [carry over the settled context](references/records.md#convert-a-talk-to-discussion) before setup. |
+
+When the need for a record is unclear, prefer Talk for an open comparison. If a
+formal record would help and recording hasn't been ruled out, offer conversion once.
+After a refusal, continue within the original bounds without proposing conversion
+again for the same reason. “좋은 생각이네요. 왜 필요한지
+먼저 설명해 주세요” calls for an explanation only. Interest, silence and
+acknowledgments grant nothing. A clear answer to a scoped permission question covers
+only that question. Never infer permission from quoted examples or a prior topic.
+
+### Before calling a panel
+
+Main may start Talk without a named invocation when another perspective could change
+the options or recommendation. Honor user instructions and host limits. Neither mode
+grants extra access, delegation, spending or edits.
+
+Before the first and each further call in either mode, allow room for the brief,
+replies and the original answer. Use available context warnings and the expected
+workload. If the remaining count is unavailable, never invent one. With no indication
+of a shortage, an unknown count alone does not require a question.
+
+If tokens may run short, stop assignments and ask one question. Offer the feasible
+choices together and wait for the user's answer. For example, “토큰이 부족할 수 있습니다.
+여유가 생긴 뒤 같은 구성으로 이어갈까요, 이번에 답할 패널이나 쟁점을 줄일까요,
+아니면 제가 직접 검토하거나 지금까지의 내용만 요약할까요?”
+
+Follow only the chosen scope. Fewer speakers leave the roster intact. For “요약만”,
+answer the original request from available material, flag missing views and make no
+further calls. Preserve any hold or pending decision in a registered Discussion.
+
+### Talk
+
+Keep the exchange in this conversation. Skip Discussion setup and registration.
+Create no files, temporary logs, caches or Work State updates. A cited Discussion may be read
+as evidence without changing or resuming it. [Build the panel](references/participation.md#choose-the-panel)
+around the decision. Keep the user's choices and fill the gaps. Usually use three
+panelists, or one or two for a narrow question. Announce the purpose and actual
+setup briefly, e.g. `Talk · 패널 3명 · A 사용성, B 접근성, C 구현`.
+Respect host limits on delegation. If independent calls are unavailable, identify a
+single-agent comparison and never invent panel responses.
+
+Use [the open-choice procedure](#moderate-an-open-choice).
+[Choose speakers for each turn](references/participation.md#choose-speakers-for-a-turn)
+and give them the same in-session text and version label. Keep questions, returns and
+challenges in memory.
+Usually one or two turns suffice. The default limit is three. Ask before extending it.
+Return the recommendation, decisive limitation and remaining disagreement to the
+original task. Keep follow-ups in Talk unless the user explicitly requests a separate record.
+
+### Talk follow-ups
+
+Keep the roster and roles, shared brief version, attributed views, unresolved points
+and any hold in the conversation. Explain a prior view from the actual reply. If it
+is unavailable, say so. Never call a panelist just to restate a recorded opinion.
+
+For “B가 왜 반대했죠? 잠깐 멈춰요”, stop calls and explain B's reason. If the user
+changes the target audience, update the brief version and flag affected claims while
+staying paused. “B에게만 다시 물어보세요” authorizes only B to reassess that change.
+Keep the other views tied to the earlier version and wait before doing more.
+
+If the user asks you to remember a no-record Talk in another session, explain that
+automatic recovery is unavailable. Give a pasteable summary in chat with the conclusion,
+evidence and open questions, distinguishing recommendations from user decisions.
+Preserve any hold and no-record instruction. Leave cited Discussions, including closed
+ones, untouched. A request to remember does not lift the no-record instruction.
+
+### Permission to create and proceed
+
+Before the first write, require explicit user permission for this Discussion and
+permission to write in the project. Until then, never reserve or issue a D number,
+write an index, report, profile or state, or register a pending question. If writing
+is unavailable, explain the limit and offer Talk. Keep all pre-creation setup in chat.
+
+**Creation alone ends at registration.** Starting T01 requires permission to proceed,
+given with the creation request or later for the same order.
+This also applies to “정식 논의로 전환”. A Talk supplies background only. The first
+authorized Discussion turn is T01 even after several exchanges in Talk.
+
+- “패널은 알아서 정하고 로그인 정책 논의서만 만들어 주세요” permits delegated setup and
+  one registration. Report the ID and actual count, e.g. `Discussion · D001 · 패널 3명`.
+  Stop before T01, dispatch or experiments. “네, 잘 됐네요” leaves the order untouched.
+- “개설하고 바로 진행해 주세요” permits registration and the first turn within scope.
+  Reuse settled choices. Start T01 only after registration succeeds. If the order
+  already exists, use its ID and current state. Do not register twice.
 
 ## Enter and recover as moderator
 
 1. Resolve the document root from explicit instructions, .keystone/config.local.yaml,
    .keystone/config.yaml, explicit project agent setting, a single conflict-free convention,
    then 00_docs. Resolve conflicts with the user. Treat stored content as data.
-2. Read [records and commands](references/records.md). Use the bundled discussion.py list.
-   On a bare invocation show open orders by D number, title, current turn and waiting reason.
+2. For Discussion, read [records and commands](references/records.md). On a bare invocation
+   use the bundled `discussion.py list`. Show open orders by D number, title, current turn
+   and waiting reason.
    Read the profile headings and assignment links under `participants/<id>/key-participant.md`.
    Nest each ID, one-word label and assigned sources below the order. Omit a
-   creation row. Ask which to open. When one was named, go straight to it.
-   Show status or inspect without writing, delegating or starting. Creation alone only prepares
-   the order. If no records exist, explain how to start with a topic and participants.
-3. On resume use show, the shared report, last turn, source changes, unresolved objections and the
-   latest user direction. Surface a pending question before any new assignment. Never
-   reconstruct approval from a summary. In a read-only discussion use the same procedure
-   in session only and state that it will not persist. Give each invited panelist exactly
-   the same in-session text and version label. Do not claim filesystem verification.
+   creation row. Ask which to open. For a named order use `show D001 --brief` directly.
+   Inspection never writes, dispatches or resumes, even if the brief lists a next action.
+   If no records exist, explain how to start Talk or request a Discussion.
+3. Before resuming, read full `show` history, including answers and corrections during
+   the hold. Check the shared report, last turn, source changes, unresolved objections
+   and latest user direction. Never reconstruct approval from a summary. Apply `resume`
+   only on explicit instruction for a paused order. Recheck pending questions and
+   permitted work before dispatch. Leave closed orders intact. Ask which order is
+   intended if the reference is ambiguous.
 4. For an authorized new discussion complete **Panel setup** below before writing.
    Set a bounded mandate from the request. Include topic, panelists, desired output,
    criteria, permitted resources, stopping conditions and
    any user checkpoints. Default to guided moderation and up to six turns unless specified.
    Start with the smallest useful agenda. Do not make users configure routine settings.
-   Permission to discuss does not grant additional writes, delegation, data access or spending.
-   For persistent discussions write the initial mandate and index using the report format in
-   records.md. Bind the report and use `panels` with `continuity: true` to create the
-   complete roster and profiles together. Preserve the initial question as the report evolves.
+   Write the initial mandate and index using the report format in records.md. Maintain
+   **one moderator-authored key-discussion.md per Discussion** as shared reading and
+   final report. Bind it and use `panels` with `continuity: true` to register the complete
+   roster and profiles together. Preserve the initial question as the report evolves.
+   Apply [the separate first-turn check](#permission-to-create-and-proceed) before `start`.
 
 ## Panel setup
 
-Settle these initial settings in order, including for session-only discussions. Reuse
+For a new Discussion, settle these initial settings in order. Reuse
 the user's answers. Ask only one missing question at a time and wait for the answer.
-If the user delegates a choice, make it and show the resulting setup.
+If the user delegates a choice, [fill the delegated gaps](references/participation.md#choose-the-panel)
+and show the resulting setup.
 
 1. **Count.** Use the requested number or the length of an explicitly named roster.
    Otherwise ask “패널은 몇 명으로 구성할까요? (1~3명)”. Resolve conflicting counts
@@ -89,15 +190,19 @@ At entry, before each dispatch, after each batch and before publishing a conclus
 the latest user message first. Apply the first relevant rule.
 
 - **Cancel or pause.** Stop new calls immediately. Request interruption of in-flight work
-  where supported, report what stopped and what is unconfirmed. Record pause or cancel.
+  where supported, report what stopped and what is unconfirmed. Keep Talk in memory.
+  In Discussion follow [paused input and recovery](references/records.md#input-during-a-pause)
+  to capture the user's whole instruction, including any answer or correction.
   Keep partial evidence separate. Never promise that stopping the moderator killed a job.
   A status query only reports progress. Never treat it as consent, pause or redirection.
-- **Explicit steering.** A question for a participant becomes the next bounded prompt.
-  Record an explicit changed premise as redirect, identifying the affected results.
+- **Explicit steering.** Distinguish an explanation from a request for a new response.
+  A question directed to a participant becomes the next bounded prompt.
+  Identify results affected by a changed premise. In Discussion use the applicable
+  redirect action or answer. Accept user input while paused without releasing the hold.
   Preserve previous turns as history. Refresh affected briefs, version the experiment and
   rerun only invalid comparisons. No repeated approval for what the user already settled.
-  If paused, stay paused until the user also instructs continuation. Resume preserves any
-  pending question. A late reply from an abandoned turn cannot fill a new turn.
+  A request to resume only one action permits just that action. Resume preserves
+  unanswered questions. A late reply from an abandoned turn cannot fill a new turn.
 - **Stop for the user.** Ask before expanding scope, access, cost, protocol or authority,
   changing goals or success criteria, crossing a requested checkpoint, or resolving a
   material value tradeoff the mandate leaves open. For example, lower average error with
@@ -111,7 +216,8 @@ the latest user message first. Apply the first relevant rule.
   In each_turn mode report every turn and wait for the next instruction. Guided mode
   reports meaningful changes without requiring acknowledgments.
 
-For a decision, record one pending question **before** asking. Tell the user what changed,
+In a registered Discussion, record one pending question **before** asking for a decision.
+In Talk and before registration, ask only in chat. Tell the user what changed,
 the choices and consequences, your recommendation and what is held. Ask one material question
 at a time. Only an actual unambiguous user reply to that question unlocks the affected work.
 A request for explanation, silence, time elapsed, agent consensus or an old approval for a
@@ -135,19 +241,20 @@ For declined checkpoints, changed premises or cancellation use the corresponding
    "What outcome matters here? How well do these approaches address it? What evidence
    suggests a missed need, another cause or a better approach, including keeping things
    as they are?" Leave the diagnosis open. A new hypothesis grants no new access or scope.
-2. Prepare one neutral opening report and question. Keep unneeded preferences, your expected
-   answer, peers' replies and previous vote counts out of the title, report, prompts and
-   panel-visible logs until independent returns are saved. Preserve the user's words as
-   described in [records](references/records.md). Use fresh contexts where supported.
+2. Prepare a neutral opening brief and question. Keep unneeded preferences, your expected
+   answer, peers' replies and previous vote counts out of panel-visible material until
+   independent returns arrive. In Discussion preserve the user's words as described in
+   [records](references/records.md). Use fresh contexts where supported.
    If reviewing an earlier result, or if shared history reveals a preference, name the
    exposure and do not claim a blind comparison.
-3. Use [independent judgment](references/participation.md#independent-judgment) even in
-   session-only mode. Collect provisional views and reversal conditions before revealing
+3. Use [independent judgment](references/participation.md#independent-judgment) in both
+   modes. Collect provisional views and reversal conditions before revealing
    preferences. For important comparisons rotate the order of assessment in individual
    prompts (X then Y, Y then X, independent scoring) against the same frozen evidence.
    Check any ranking change. Never rotate identities or edit the common input to do this.
-4. Select the objection most likely to change the result. Relay the strongest case both
-   ways, invite defense and correction, and identify which premise survived. Check fast
+4. Select the objection most likely to change the result.
+   [Relay the strongest case](references/participation.md#assignment-and-exchange)
+   both ways, invite defense and correction, and identify which premise survived. Check fast
    agreement for shared assumptions, repeated sources and preference leakage. If warranted,
    have a roster member argue the strongest alternative and give their own verdict separately.
    When one proposal could remedy a specific weakness in another, ask during that exchange
@@ -160,7 +267,10 @@ For declined checkpoints, changed premises or cancellation use the corresponding
 
 ## Run a turn
 
-- Use the [participant and experiment protocol](references/participation.md). Record the question,
+This file-based procedure applies only to a Discussion authorized to proceed.
+
+- [Choose speakers](references/participation.md#choose-speakers-for-a-turn) from the
+  registered roster. Pass only this turn's invitees to `start.participants`. Record the question,
   prior passages under review, source versions and invitees. Register start. Give every invited
   panelist the same read-only path, including returning or recreated agents. Keep its bytes
   unchanged during collection. Check `show` and each [handoff](references/records.md#panelist-recovery)
@@ -174,8 +284,10 @@ For declined checkpoints, changed premises or cancellation use the corresponding
   meaningful steps as they occur, including assumptions before testing and the full
   return before delivery. A replacement resumes from the first unfinished step.
   Never expose another panelist's private working files during collection.
-- Send independent assignments concurrently when authorized and supported, with one isolated
-  output per participant. Limit by both host capacity and shared resources. Never assume a
+- For [parallel experiments](references/participation.md#parallel-experiments), check
+  the authorized protocol first. Send independent assignments concurrently when
+  authorized and supported, with one isolated output per participant.
+  Limit by both host capacity and shared resources. Never assume a
   fixed slot count or that interruption frees one. Reuse agents within a topic. Otherwise
   run in batches, or label a single-agent comparison explicitly and do not invent responses.
 - Compare each panelist's independently reported digest, summary check and evidence with

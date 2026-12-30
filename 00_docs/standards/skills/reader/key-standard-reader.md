@@ -1,10 +1,12 @@
 ---
 doc_type: standard
 document_lifecycle: active
-approval: {state: accepted, accepted_at: "2026-12-24", accepted_by: main}
+approval: {state: accepted, accepted_at: "2026-12-30", accepted_by: main}
 key:
   id: key.standard.skill.reader
   refs:
+    - key.standard.project.std-keystone-003
+    - key.standard.project.std-keystone-007
     - key.role.reader
     - key.topic.document-navigation
     - key.topic.work-preparation
@@ -159,6 +161,11 @@ Reader는 mode와 무관하게 다음 순서를 따른다.
 13. Artifact context가 필요한 경우에만 bounded shallow repository snapshot을 만든다.
 14. File-changing work가 필요하다고 판단하면 Reader가 직접 수정하지 않고 Init, Author,
     Coordinator 또는 Main direct 중 적절한 next action을 남긴다.
+    검토 후에는 [프로젝트 기준 §062](../../01_key-project-standard.md#검토-후-첫-변경을-제안할-때)에
+    따라 기존 Step으로 충족되는 부분과 새로 합의한 동작을 구분한다. 문서 반영이 먼저라면
+    대상 작업서와 보완할 조건 또는 새 Round가 필요한 이유를 밝힌다. 승인된 범위와
+    추가 동의가 필요한 범위를 구분해 Main에 전달한다. 문서 반영을 기다리는 동안에는
+    다음 행동으로 구현 승인을 제안하지 않는다.
 15. output에는 항상 `sources_read`, `assumptions`, `risks_and_gaps`,
    `recommended_next_action`을 포함한다.
 
@@ -393,6 +400,10 @@ Navigator Mode는 현재 요청과 관련된 원천 문서(2)를 찾는다.
 <!-- key: id=key.standard.skill.reader.work-prep-mode refs=key.role.reader key.topic.work-preparation key.contract.output key.topic.work-round key.topic.artifact-graph -->
 ### Work Prep Mode
 
+미션 ID나 목표를 지정하면 [미션 기준](../mission/key-standard-mission.md)에 따라 색인과 해당
+원문에서 현재 목표와 검수 대상, 보류·재개 근거를 복구한다. 연결한 작업의 상태는 필요할 때
+별도 조회한다. 미션 조회는 Round 선택이나 실행 위임을 만들지 않는다.
+
 Work Prep Mode는 main이 다음 작업을 실행하거나 subagent handoff를 준비할 수 있게 한다.
 단, final handoff를 확정하지 않는다.
 
@@ -437,6 +448,9 @@ Work Prep Mode는 main이 다음 작업을 실행하거나 subagent handoff를 �
    열지 않는다. 중단된 질답의 맥락이 부족하거나 과거 답변·결정 근거 확인 또는 사용자 요청에
    필요할 때 관련 질문만 읽는다. 현재 대화에 충분한 맥락이 있으면 생략한다. 확인 대기·폐기를
    구분해 caller에 전달하고 확정 답변을 다시 묻지 않도록 한다. 로그는 진행 상태 권위가 아니다.
+7. [프로젝트 기준 §003·007](../../01_key-project-standard.md#변경-범위가-겹치거나-담당이-바뀔-때)에
+   따라 적용 조항, 작업 범위와 현재 위임의 근거를 구별한다. 겹침이나 교대가 보이면 확인한
+   대상과 미확인 범위, 보류·재개 근거를 기존 문맥에 담는다. 조회한 이력으로 담당을 확정하지 않는다.
 
 <!-- key: id=key.standard.skill.reader.mismatch-handling refs=key.role.reader key.topic.document-navigation key.topic.artifact-graph key.boundary.read-only -->
 ## Mismatch handling
@@ -446,7 +460,7 @@ Work Prep Mode는 main이 다음 작업을 실행하거나 subagent handoff를 �
 1. 자동 수정하지 않는다.
 2. mismatch의 source와 evidence를 기록한다.
 3. 영향을 받는 문서, 작업, capability, code, config, schema, API, test artifact 후보를 식별한다.
-4. 사용자 또는 main에게 선택지를 제시한다.
+4. 사용자 또는 main에게 확인된 근거와 승인 범위에 맞는 선택지만 제시한다.
    - 문서 업데이트를 준비한다.
    - code work를 준비한다.
    - 추가 read-only 조사를 진행한다.
@@ -604,6 +618,8 @@ Reader 기준은 다음 방법으로 검증한다.
    주요 출처만 요약해야 한다.
 8. File-changing next action은 필요한 실행 주체를 제안하되 모든 작은 작업에 별도 routing
    payload를 요구하지 않아야 한다.
+   같은 동작이 기존 완료 조건에 있는 경우와 새로 추가되는 경우를 대조한다. 후자에서
+   구현 요청 없이 코드 수정부터 묻거나 문서와 구현을 한꺼번에 제안하면 검증에 실패한다.
 9. 프로젝트 로컬 Reader 기준서가 없어도 설치된 contract와 존재하는 문서만으로 동작해야 한다.
 10. 복수 active parent Round의 대상 미지정 요청은 진행 중 Step 요약 뒤 상세 탐색 전 정확한
     Round focus 질문을 한 번 하고, explicit/cross-Round 요청은 질문을 생략해야 한다. 선택 뒤

@@ -162,6 +162,105 @@ class DiscussionTests(unittest.TestCase):
         self.apply("finish", turn="T01", summary="완료")
         self.apply("conclude", summary="결론")
 
+    def test_paused_decline_keeps_receipts_ready_returns_and_open_turn(self):
+        self.people(("A", "B", "C"))
+        self.open_turn(["A", "B", "C"])
+        for who in "AB":
+            self.record(1, who=who)
+            self.record(2, "ready", who=who)
+        self.submit("A")
+        self.apply("ask", reason="budget", protocol="E2", question="추가 실험?")
+        self.apply("pause", instruction="잠시 정지")
+        self.apply("answer", decision="decline", instruction="실험은 빼고 정지는 유지")
+
+        state = self.call("show", "D001")
+        self.assertEqual(("paused", None, [], []),
+                         (state["execution"], state["question"],
+                          state["protocols"], state["dispatchable"]))
+        self.assertEqual(["pause", "answer"], [e["action"] for e in state["history"][-2:]])
+        self.assertEqual("decline", state["history"][-1]["decision"])
+        self.assertEqual("keep", state["history"][-1]["on_decline"])
+        brief = self.call("show", "D001", "--brief")
+        self.assertEqual("user_resume", brief["next_action"])
+        self.assertEqual(["B"], brief["ready"])
+        self.assertFalse(self.call("handoff", "D001", "C")["can_work"])
+        self.record(1, who="C", error="paused")
+        self.reply("B", result="unavailable", error="paused")
+        self.apply("answer", decision="continue", instruction="중복", error="no_question")
+
+        resumed = self.apply("resume", instruction="기존 조건에서 재개")
+        self.assertEqual(("T01", {"A": "submitted"}, ["C"]),
+                         (resumed["turn"]["ref"], resumed["turn"]["replies"],
+                          resumed["dispatchable"]))
+        self.submit("B")
+        self.submit("B", error="duplicate_reply")
+
+    def test_paused_decline_of_optional_work_preserves_the_turn_without_a_protocol(self):
+        self.create(limit=1)
+        self.open_turn(ROSTER[:1])
+        self.apply("ask", reason="budget", question="추가 비교에 더 시간을 쓸까요?")
+        self.apply("pause", instruction="정지")
+        self.apply("answer", decision="decline", instruction="추가 비교는 생략")
+        state = self.call("show", "D001")
+        self.assertEqual("paused", state["execution"])
+        self.assertEqual(ROSTER[:1], self.apply("resume", instruction="재개")["dispatchable"])
+        self.assertEqual("keep", state["history"][-1].get("on_decline"))
+
+    def test_paused_approval_does_not_start_or_resume_an_experiment(self):
+        self.create()
+        self.apply("ask", reason="budget", protocol="E2", question="추가 실험?")
+        self.apply("pause", instruction="정지")
+        self.apply("answer", decision="continue", instruction="E2만 허용, 계속 정지")
+        state = self.call("show", "D001")
+        self.assertEqual(("paused", None, ["E2"], 0),
+                         (state["execution"], state["question"], state["protocols"], state["count"]))
+        trial = dict(kind="simulation", participants=ROSTER[:1], prompt="합성 실험")
+        self.apply("start", **trial, protocol="E2", error="paused")
+        self.open_turn(ROSTER, error="paused")
+        self.apply("resume", instruction="재개")
+        self.apply("start", **trial, protocol="E3", error="protocol_not_authorized")
+        self.assertEqual("T01", self.apply("start", **trial, protocol="E2")["turn"]["ref"])
+
+    def test_paused_answer_can_reject_experiment_and_change_premise(self):
+        self.create()
+        self.open_turn(ROSTER[:2])
+        self.reply(ROSTER[0])
+        self.apply("ask", reason="budget", protocol="E2", question="추가 실험?")
+        self.apply("pause", instruction="정지")
+        correction = "실험은 빼고 비교 대상을 기존 사용자로 바꾸세요"
+        self.apply("answer", decision="redirect", instruction=correction)
+        state = self.call("show", "D001")
+        self.assertEqual(("paused", None, None, []),
+                         (state["execution"], state["question"], state["turn"], state["protocols"]))
+        self.assertEqual(correction, state["instruction"])
+        self.assertEqual(ROSTER[0], state["history"][2]["participant"])
+        self.open_turn(ROSTER, error="paused")
+        self.apply("resume", instruction="재개")
+        self.assertEqual("T02", self.open_turn(ROSTER[1:2])["turn"]["ref"])
+        self.reply(ROSTER[1], turn="T01", error="wrong_turn")
+
+    def test_paused_redirect_does_not_answer_a_separate_question(self):
+        self.create()
+        self.open_turn(ROSTER)
+        self.apply("ask", reason="access", question="추가 자료 열람?")
+        self.apply("pause", instruction="정지")
+        self.apply("redirect", instruction="대상만 정정, 자료 열람은 결정 보류")
+        state = self.call("show", "D001")
+        self.assertEqual("paused", state["execution"])
+        self.assertIsNone(state["turn"])
+        self.assertEqual("추가 자료 열람?", state["question"]["question"])
+        self.assertEqual("waiting_user", self.apply("resume", instruction="재개")["execution"])
+        self.open_turn(ROSTER, error="user_input_required")
+
+    def test_paused_stop_answer_is_terminal(self):
+        self.create()
+        self.apply("ask", reason="scope", question="검토 계속?")
+        self.apply("pause", instruction="정지")
+        self.apply("answer", decision="stop", instruction="논의 취소")
+        self.assertEqual("closed", self.call("show", "D001", "--brief")["next_action"])
+        self.assertEqual("cancelled", self.call("show", "D001")["execution"])
+        self.apply("resume", instruction="재개", error="discussion_closed")
+
     def test_legacy_access_decline_still_abandons_the_turn(self):
         self.create()
         self.open_turn(ROSTER[:1])
@@ -304,6 +403,28 @@ class DiscussionTests(unittest.TestCase):
                           mandate="근거 검토", limit=4, report=self.relative,
                           continuity=True, error=error)
 
+    def test_creation_and_inspection_leave_first_turn_unstarted(self):
+        self.make_report()
+        self.create_panels([{"id": "A", "label": "기획자", "persona": "현장 적용을 검토한다."}])
+
+        def snapshot():
+            return {p: p.read_bytes() if p.is_file() else None for p in self.docs.rglob("*")}
+
+        registered = snapshot()
+        listed = self.call("list")["discussions"]
+        self.assertEqual(["D001"], [item["ref"] for item in listed])
+        brief = self.call("show", "D001", "--brief")
+        self.assertEqual(("ready", 0, None, []),
+                         (brief["execution"], brief["count"], brief["turn"], brief["dispatchable"]))
+        self.assertFalse(self.call("handoff", "D001", "A")["can_work"])
+        history = self.call("show", "D001")["history"]
+        self.assertEqual(["create"], [event["action"] for event in history])
+        self.assertEqual(registered, snapshot())
+
+        started = self.open_turn(["A"])
+        self.assertEqual(("T01", ["A"]), (started["turn"]["ref"], started["dispatchable"]))
+        self.assertTrue(self.call("handoff", "D001", "A")["can_work"])
+
     def test_panel_setup_preserves_person_before_sources_and_adds_knowledge(self):
         self.make_report()
         sources = {"R023-K": "works/r023-model/r023-K/00_key-index.md",
@@ -337,6 +458,38 @@ class DiscussionTests(unittest.TestCase):
         self.assertTrue(profile.read_text().startswith(text))
         self.assertIn("기준서(전체)", profile.read_text())
         self.assertEqual(["B"], self.open_turn(["B"])["dispatchable"])
+
+    def test_challenge_invites_only_c_without_replacing_a(self):
+        self.make_report()
+        self.create_panels([
+            {"id": "A", "label": "기획자", "persona": "새 사용자의 경험을 살핀다."},
+            {"id": "C", "label": "분석가", "persona": "표본 구성과 한계를 확인한다."},
+        ])
+        self.open_turn(["A", "C"])
+        for who in ("A", "C"):
+            self.record(1, who=who)
+            self.record(2, "ready", who=who)
+            self.submit(who)
+        self.digest = self.synthesize("T01")["report_sha256"]
+        previous = self.call("handoff", "D001", "A")
+
+        for outsider in ("B", "D"):
+            self.open_turn([outsider], error="unknown_participant")
+        state = self.apply("start", kind="challenge", participants=["C"],
+                           prompt="A의 주장이 전체 표본에서도 성립하나요?")
+        self.assertEqual(["A", "C"], state["participants"])
+        self.assertEqual(["C"], state["dispatchable"])
+        self.record(3, who="A", turn="T02", error="unknown_participant")
+        self.record(3, who="C", turn="T02")
+        self.record(4, "ready", who="C", turn="T02")
+        self.submit("C", "T02", "confirmed", reply_to=["T01/A"])
+        self.synthesize("T02")
+
+        current = self.call("handoff", "D001", "A")
+        for field in ("profile_sha256", "last_receipt", "step"):
+            self.assertEqual(previous[field], current[field])
+        self.assertEqual("T01", current["last_receipt"]["turn"])
+        self.assertEqual("T02", self.call("handoff", "D001", "C")["last_receipt"]["turn"])
 
     def test_invalid_panel_setup_publishes_no_partial_profiles(self):
         self.make_report()

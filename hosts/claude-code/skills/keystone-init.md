@@ -1,4 +1,11 @@
-Use the bundled project_guidance.py to plan and, where authorized, update the managed AGENTS.md block. Read the project's existing instructions first. On Claude Code 2.1.277+ direct loading of AGENTS.md depends on the instruction-file setting and existing CLAUDE.md files in the directory hierarchy. If necessary, explain how the user can import @AGENTS.md from their project CLAUDE.md. Report actual new-session loading separately from applying the file.
+For project guidance, manage only the Keystone block in the project root's `CLAUDE.md`.
+Use `python3 -I -B "${CLAUDE_SKILL_DIR}/scripts/project_guidance.py" --project-root ROOT --document-root DOCS`
+with the resolved paths for preview and the same entrypoint for an authorized apply.
+Verify that `summary.target` is the project's `CLAUDE.md` before applying. Follow the bundled
+contract's review, baseline and preservation rules. Leave `AGENTS.md` untouched even when an
+earlier Init wrote it. Preserve existing `@AGENTS.md` references and check for duplicate or
+conflicting guidance. Never add an import automatically. Report new-session loading separately
+from the file update.
 
 On initialize, repair, and direct bare Init in a ready project, follow the shared title-choice question using **Claude's installed helper**. Reuse the project's existing foundation. Run `python3 -I -B "${CLAUDE_SKILL_DIR}/scripts/claude_title_setup.py" status --project ROOT --document-root DOCS` with the actual project and resolved document root. If the result is `ask`, ask once and wait:
 

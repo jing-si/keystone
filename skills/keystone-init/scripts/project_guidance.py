@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # keystone: id=key.runtime.project-guidance kind=output_artifact artifact_kind=code locator.symbol=main governed_by=key.standard.skill.init produced_from=key.work.r028-c.implementation.order
-"""Bounded AGENTS.md planner/writer. Semantic instruction review belongs to Init."""
+"""Plan and update the calling host's guidance block. Init owns semantic review."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -13,6 +14,7 @@ from typing import Optional
 
 START = b"<!-- keystone:project-guidance:start -->"
 END = b"<!-- keystone:project-guidance:end -->"
+HOST_FILES = {"codex": "AGENTS.md", "claude": "CLAUDE.md"}
 
 
 class GuidanceConflict(ValueError):
@@ -50,27 +52,47 @@ Document root: `{root}`. For project work, start with the relevant pointers in
 `{prefix}/works/00_key-index.md`; read only the applicable standards and current work.
 General questions do not require loading the whole corpus or automatically running skills.
 
-Before asking to edit code or configuration, compare the change with the applicable standard and
-work-order criterion. Tell the user which path applies and why. An existing Step may cover the
-change, its order may need amendment, a new Round may be needed, or the edit may proceed without
-a Round. If an edit is already requested, including a bare "yes" during a review, make this
-decision visible before the first edit.
+When another perspective could change the options or recommendation, Main may use
+`keystone-discuss` for a session-only Talk without a named invocation. Briefly announce the
+purpose and panel, keep it in chat and use the result to answer the original request. Respect
+user instructions and host limits on delegation. Unless a debate is requested, handle facts,
+calculations, a single feasible option and settled decisions directly.
+If tokens may run short before the first or a later panel call, pause and ask. Offer to wait
+with the same panel, limit speakers or topics, or give a direct review or summary. Wait for
+the user's choice. Never guess the remaining token count.
+Creating a Discussion or converting a Talk requires explicit user permission.
+
+Before the first approval question, compare the agreed behavior with the applicable standard
+and the existing Step's completion criteria. Tell the user which path applies and why. If edits
+were already requested, do this before the first edit. Agreement on a requirement does not
+authorize edits. A bare "yes" answers only the preceding question.
 - If you already checked the applicable Step and completion criterion for this exact change,
   cite them and reuse that review. A different behavior discovered during review needs its own check.
-- For a finding from a feature check, look up only the relevant expected behavior. Fix a defect
-  covered by an existing criterion under that Step and verify against it. Before reporting
+- For a finding from a feature check, look up only the relevant expected behavior. Once approved,
+  fix a covered defect under the existing Step and verify against its criterion. Before reporting
   completion, check the existing Step record for the clause, criterion, reason no standard revision
   is needed, and verification result. Add missing evidence within the approved scope. If recording
   it is outside that scope, report the code result and the outstanding record separately.
 - A typo, spacing or coordinate adjustment with no functional impact can proceed without a work order.
 - For new or changed behavior or completion criteria, prepare the work order before editing code.
-  Amend the existing order within its Round goal, or propose a new Round for an independent goal.
+  Within the Round goal, propose amending the existing order. For an independent goal, propose
+  a new Round and wait for authorization before creating it.
   If the expected behavior is unclear and affects this choice, clarify it first. For example, a SQL
   filter may restore the rows an order already specifies or change which rows should be returned.
-- Include required standard or work-order changes and subsequent implementation in the approval
-  question. After a yes to code alone, ask only for any standard or work-order amendment or new
-  Round outside the approved scope before writing documents or code. If already approved together,
-  proceed without asking again.
+
+When the work order or a standard must change, check what the user has already authorized.
+- Without an implementation request, ask only about the required documents and changes
+  that still need approval. Do not bundle implementation into that question or ask for code alone.
+  For example, "Should I add the agreed lookup rules to the work order?"
+- With document-only approval, have Author update the agreed documents without asking again.
+  Main must report the result and stop. Do not ask to implement. Leave code, configuration
+  and tests untouched until the user separately requests execution.
+- With approval for code alone, ask only for any standard or work-order amendment or new Round
+  outside the approved scope before writing documents or code. Wait for the answer.
+- If documents and implementation are already approved together, do not ask again.
+  Update the work order and confirm required standards alignment before implementing.
+
+Use the project's code-edit question only when implementation is next and still needs approval.
 
 When a selected Round's policy, behavior or completion criteria change, Main follows the installed
 `keystone-coordinator` section `Standards Realignment During Implementation`, including on resume.
@@ -142,24 +164,44 @@ def merge_guidance(before: Optional[bytes], block: bytes) -> bytes:
 
 
 def read_target(target: Path) -> Optional[bytes]:
-    """Refuse redirects and nonregular targets, including dangling symlinks."""
-    if target.is_symlink() or (target.exists() and not target.is_file()):
+    """Reject redirects and shared files on both preview and apply."""
+    if target.name not in HOST_FILES.values() or target.is_symlink():
         raise GuidanceConflict("unsafe_target")
-    return target.read_bytes() if target.exists() else None
+    exists = target.exists()
+    if exists and not target.is_file():
+        raise GuidanceConflict("unsafe_target")
+    for name in HOST_FILES.values():
+        if name == target.name:
+            continue
+        other = target.with_name(name)
+        # Creating a missing target can also activate a dangling link from the other host.
+        if other.is_symlink() and os.path.realpath(other) == str(target):
+            raise GuidanceConflict("unsafe_target")
+        if exists and other.exists() and target.samefile(other):
+            raise GuidanceConflict("unsafe_target")
+    return target.read_bytes() if exists else None
 
 
-def plan_guidance(project_root: Path, document_root: str) -> GuidancePlan:
-    """Plan only the selected project's root AGENTS.md; never write."""
+def plan_guidance(project_root: Path, document_root: str, *, host: str = "codex") -> GuidancePlan:
+    """Select the root file from the packaged entrypoint, independent of project contents."""
+    if host not in HOST_FILES:
+        raise GuidanceConflict("invalid_host")
     root = project_root.resolve(strict=True)
     if not root.is_dir():
         raise GuidanceConflict("invalid_project_root")
-    target = root / "AGENTS.md"
+    target = root / HOST_FILES[host]
     before = read_target(target)
     return GuidancePlan(target, before, merge_guidance(before, render_guidance(document_root)))
 
 
 def baseline_digest(before: Optional[bytes]) -> str:
     return "absent" if before is None else hashlib.sha256(before).hexdigest()
+
+
+def review_digest(plan: GuidancePlan) -> str:
+    """Bind the reviewed input and output to the resolved, host-specific file path."""
+    fields = [str(plan.target), baseline_digest(plan.before), baseline_digest(plan.after)]
+    return hashlib.sha256(json.dumps(fields).encode("ascii")).hexdigest()
 
 
 def apply_guidance(plan: GuidancePlan, *, semantic_reviewed: bool) -> str:
@@ -179,7 +221,8 @@ def apply_guidance(plan: GuidancePlan, *, semantic_reviewed: bool) -> str:
     return "updated"
 
 
-def main() -> int:
+def main(*, host: str = "codex") -> int:
+    """Run the packaged host's preview/apply CLI and return its exit status."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--document-root", required=True)
@@ -188,8 +231,8 @@ def main() -> int:
     parser.add_argument("--expected-baseline")
     args = parser.parse_args()
     try:
-        plan = plan_guidance(args.project_root, args.document_root)
-        digest = baseline_digest(plan.before)
+        plan = plan_guidance(args.project_root, args.document_root, host=host)
+        digest = review_digest(plan)
         if args.apply and args.expected_baseline != digest:
             raise GuidanceConflict("stale_baseline")
         outcome = "planned"

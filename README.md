@@ -20,7 +20,7 @@ Keystone separates long-lived project meaning from task execution details:
 
 ## Skills
 
-Keystone consists of nine independent, cooperating skills:
+Keystone consists of eleven independent, cooperating skills:
 
 | Skill | Responsibility |
 |---|---|
@@ -29,6 +29,8 @@ Keystone consists of nine independent, cooperating skills:
 | `keystone-author` | Create and revise project standards, work orders, progress records, decisions, indexes, and Change Sets. |
 | `keystone-reader` | Read existing Keystone documents, recover active work, and prepare a focused context brief. |
 | `keystone-discuss` | Moderate cross-Round debates and parallel experiments, preserve dissent and wait for user decisions. |
+| `keystone-mission` | Define and reopen a developer goal, its evidence and work references, even before a Round exists. |
+| `keystone-orchestration` | Plan dependencies, direct authorized independent sessions and verify their combined outcome. |
 | `keystone-ideas` | Keep lightweight idea notes; search and manage them with a consistent ID, title, reason, and recording-date table. |
 | `keystone-clarify` | Resolve one actual high-impact user decision at a time, then return control to the caller. |
 | `keystone-linker` | Reconstruct current graph context without editing source surfaces, decide canonical graph mutations, and validate owner-applied results. |
@@ -38,6 +40,21 @@ Each installed skill package contains its own runtime contract. A consuming
 project does not need project-local `standards/skills/**` files. The documents
 under this repository's `00_docs/standards/skills/**` are development and review
 specifications for Keystone itself.
+
+## Missions
+
+Use `$keystone-mission` in Codex or `/keystone-mission` in Claude Code to save a goal, even
+when no Round exists. Ask to open M001 later to inspect its scope, evidence and outstanding
+decisions. The [record guide](skills/keystone-mission/references/records.md) describes revisions
+and handoffs. The developer confirms the goal and accepts the result separately. Linking a
+Round grants no execution authority.
+
+With a confirmed mission and a separate mandate, use `$keystone-orchestration` in Codex
+or `/keystone-orchestration` in Claude Code. For example, “Plan M001 from the current orders.
+Show what can start and what must wait. Do not contact anyone yet.” The [planner](skills/keystone-orchestration/references/planning.md)
+calculates critical paths when estimates are available. [Live direction](skills/keystone-orchestration/references/sessions.md)
+requires authorized independent sessions and a verified reply route. Check support on each
+host before dispatch.
 
 ## Moderated discussions
 
@@ -65,7 +82,7 @@ See the [record formats and state commands](skills/keystone-discuss/references/r
 The Keystone installer supports macOS and Linux with Python 3.9 or later. If you
 need the Claude Code CLI, follow [Anthropic's installation guide](https://code.claude.com/docs/en/setup#install-claude-code).
 
-From the root of this repository, install or update all nine Keystone skills:
+From the root of this repository, install or update all eleven Keystone skills:
 
 ```bash
 python3 hosts/claude-code/install.py
@@ -77,20 +94,20 @@ when starting Claude Code.
 
 Open a terminal in the project where you want to use Keystone and run `claude`.
 Complete sign-in if prompted. In the new session, use `/context` to confirm that
-the nine `keystone-*` skills appear. Use `/keystone-reader` to inspect an
+the eleven `keystone-*` skills appear. Use `/keystone-reader` to inspect an
 existing Keystone project or `/keystone-init` to set up a new one.
 See the [Claude Code guide](hosts/claude-code/README.md) for package layout and project guidance.
 
 ### Codex
 
-For Codex, install or refresh all nine skills from this checkout:
+For Codex, install or refresh all eleven skills from this checkout:
 
 ```bash
 bash ./reinstall-local-keystone-skills.sh
 ```
 
 The script installs into `${CODEX_HOME}/skills` when `CODEX_HOME` is set and
-otherwise uses `~/.codex/skills`. It validates all nine packages in a temporary
+otherwise uses `~/.codex/skills`. It validates all eleven packages in a temporary
 staging directory before replacing the same-named Keystone skill directories,
 keeps replaced packages under `.keystone-backups`, records the source revision
 and package version from [`VERSION`](VERSION) in `.keystone-install.json`, and

@@ -607,6 +607,235 @@
         "summary": "아홉 가지 발상과 세 결합안을 네 차례 검토했다. 중앙 세션의 첫 지시와 근거를 대조하는 인계 점검을 우선 제안한다. 실제 기능·효과와 채택은 미확정이다.",
         "report_sha256": "0e2cc9c2732a17f635dc80d4b45c92d138e5e660b45731f1a71a0e50b8fe7196"
       }
+    ],
+    "D004": [
+      {
+        "action": "create",
+        "title": "Keystone에서 자산의 소유권과 변경 권한을 어떻게 구분할까",
+        "mode": "guided",
+        "limit": 6,
+        "continuity": true,
+        "report": "discussions/d004-ownership/key-discussion.md",
+        "mandate": "기준서와 작업서의 역할을 바탕으로 정책의 근거, 변경 이력, 승인된 변경 범위, 현재 수정 책임을 구분한다. 단일 세션과 복수 Round의 교집합에서 현행 규칙과 대안을 비교해 최소한의 관리 원칙과 예외를 권고한다. 정책 채택·구현·실험·개발 세션 조작은 제외한다.",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      {
+        "action": "start",
+        "kind": "opening",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "두 Round가 같은 기능을 바꾸려 할 때, 무엇을 근거로 누가 어디까지 수정하고 언제 멈출지 판단할까?",
+        "report_sha256": "6582c983ebf1ae6439b7634b8aef715004f66280e452ebfcd9b19cdc8b0a8e76"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t01.md#a",
+        "report_sha256": "6582c983ebf1ae6439b7634b8aef715004f66280e452ebfcd9b19cdc8b0a8e76",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t01.md#b",
+        "report_sha256": "6582c983ebf1ae6439b7634b8aef715004f66280e452ebfcd9b19cdc8b0a8e76",
+        "review": "initial"
+      },
+      {
+        "action": "reply",
+        "turn": "T01",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t01.md#c",
+        "report_sha256": "6582c983ebf1ae6439b7634b8aef715004f66280e452ebfcd9b19cdc8b0a8e76",
+        "review": "initial"
+      },
+      {
+        "action": "finish",
+        "turn": "T01",
+        "summary": "다른 파일의 할인 순서도 같은 결제액을 바꾼다. 공통 기준과 수정 위임을 구분하고 교대 안전과 기록 범위를 검토한다.",
+        "report_sha256": "de7d1e3fe1574fa0862cf773f7cc3a881158c2c72e5012f10d65d6debf53ca13"
+      },
+      {
+        "action": "start",
+        "kind": "cross_review",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "“Round는 자산에 대한 일시적인 변경 권한을 부여받는 주체다.”를 그대로 쓸 때와 조건을 붙이거나 현행 용어를 쓸 때 어떤 판단이 달라지는가?",
+        "report_sha256": "de7d1e3fe1574fa0862cf773f7cc3a881158c2c72e5012f10d65d6debf53ca13"
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t02.md#a",
+        "report_sha256": "de7d1e3fe1574fa0862cf773f7cc3a881158c2c72e5012f10d65d6debf53ca13",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/B",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t02.md#b",
+        "report_sha256": "de7d1e3fe1574fa0862cf773f7cc3a881158c2c72e5012f10d65d6debf53ca13",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/A",
+          "T01/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T02",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t02.md#c",
+        "report_sha256": "de7d1e3fe1574fa0862cf773f7cc3a881158c2c72e5012f10d65d6debf53ca13",
+        "review": "confirmed",
+        "reply_to": [
+          "T01/B",
+          "T01/A"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T02",
+        "summary": "Round는 승인 범위, 현재 담당은 한시적 권한의 행사자로 구분한다. 위임 이력만으로 뒤늦은 쓰기나 미반영분을 배제하지 못한다.",
+        "report_sha256": "416611a6482ec90193d03a14049503a36c23583ae6544aa347d14035bf599660"
+      },
+      {
+        "action": "start",
+        "kind": "challenge",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "두 담당이 모두 자기 범위만 본다면 교집합을 어떻게 발견하며, 이를 위해 어디까지 기록할 가치가 있는가?",
+        "report_sha256": "416611a6482ec90193d03a14049503a36c23583ae6544aa347d14035bf599660"
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t03.md#a",
+        "report_sha256": "416611a6482ec90193d03a14049503a36c23583ae6544aa347d14035bf599660",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t03.md#b",
+        "report_sha256": "416611a6482ec90193d03a14049503a36c23583ae6544aa347d14035bf599660",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/A"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T03",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t03.md#c",
+        "report_sha256": "416611a6482ec90193d03a14049503a36c23583ae6544aa347d14035bf599660",
+        "review": "confirmed",
+        "reply_to": [
+          "T02/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T03",
+        "summary": "공통 동작과 저장 위치를 함께 본다. 조건부 기록은 양쪽 위임을 볼 수 있어야 하므로 공통 조율자가 없는 경우를 확인한다.",
+        "report_sha256": "b2d072e18c2a7ec0c782ccf11f6a7164f5c365a0ab57e67b3499b92a75eaa677"
+      },
+      {
+        "action": "start",
+        "kind": "synthesis",
+        "participants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "prompt": "서로의 지시를 볼 수 없을 때 어디까지 진행할 수 있고, 우선권이 대등할 때 사용자에게 어떤 결정만 돌려야 하는가?",
+        "report_sha256": "b2d072e18c2a7ec0c782ccf11f6a7164f5c365a0ab57e67b3499b92a75eaa677"
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "A",
+        "result": "submitted",
+        "evidence": "turns/t04.md#a",
+        "report_sha256": "b2d072e18c2a7ec0c782ccf11f6a7164f5c365a0ab57e67b3499b92a75eaa677",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/C"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "B",
+        "result": "submitted",
+        "evidence": "turns/t04.md#b",
+        "report_sha256": "b2d072e18c2a7ec0c782ccf11f6a7164f5c365a0ab57e67b3499b92a75eaa677",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/C",
+          "T03/A"
+        ]
+      },
+      {
+        "action": "reply",
+        "turn": "T04",
+        "participant": "C",
+        "result": "submitted",
+        "evidence": "turns/t04.md#c",
+        "report_sha256": "b2d072e18c2a7ec0c782ccf11f6a7164f5c365a0ab57e67b3499b92a75eaa677",
+        "review": "confirmed",
+        "reply_to": [
+          "T03/A",
+          "T03/B"
+        ]
+      },
+      {
+        "action": "finish",
+        "turn": "T04",
+        "summary": "위임을 직접 대조하려면 양쪽 지시가 필요해도 조합 규칙의 누락은 한쪽에서 발견할 수 있다. 정책 선택과 반영자 조율을 구분하며 겹침과 의존 작업만 보류한다.",
+        "report_sha256": "cabcbb725ca85e9bea9d9109dc2f917b8e77f4c585bfde5750907085619f053f"
+      },
+      {
+        "action": "conclude",
+        "summary": "수락된 기준서·결정은 동작을 정하고 현재 담당이 승인된 Round·Step 범위에서 한시적으로 변경한다. 공통 동작과 저장 위치를 대조하고 겹침·교대 때 기록을 보강하자. 보이지 않는 충돌과 지연된 쓰기는 막을 수 있다고 보장하지 않는다. 정책 미채택.",
+        "report_sha256": "ed17038f8f148d6d853822ed71ac0be4ece8485d9ef19df06cf9ba91c57f29cd"
+      }
     ]
   }
 }

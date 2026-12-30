@@ -27,6 +27,8 @@ SKILL_NAMES = (
     "keystone-ideas",
     "keystone-connect",
     "keystone-discuss",
+    "keystone-mission",
+    "keystone-orchestration",
 )
 
 
@@ -191,7 +193,7 @@ def _compileall_check(root: Path) -> CommandResult:
                 str(root / "scripts"), quiet=1, force=True,
                 legacy=False, optimize=0, workers=1,
             )
-            for package in ("keystone-author", "keystone-coordinator", "keystone-linker", "keystone-ideas", "keystone-connect", "keystone-discuss"):
+            for package in ("keystone-author", "keystone-coordinator", "keystone-linker", "keystone-ideas", "keystone-connect", "keystone-discuss", "keystone-mission", "keystone-orchestration"):
                 ok = compileall.compile_dir(
                     str(root / "skills" / package / "scripts"), quiet=1,
                     force=True, legacy=False, optimize=0, workers=1,
@@ -316,6 +318,8 @@ def build_plan(root: Path, *, profile: str = "production") -> Tuple[ReleaseStep,
         ReleaseStep("linker_package_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/keystone-linker/tests", "-p", "test_*.py")),
         ReleaseStep("ideas_package_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/keystone-ideas/tests", "-p", "test_*.py")),
         ReleaseStep("discuss_package_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/keystone-discuss/tests", "-p", "test_*.py")),
+        ReleaseStep("mission_package_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/keystone-mission/tests", "-p", "test_*.py")),
+        ReleaseStep("orchestration_package_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/keystone-orchestration/tests", "-p", "test_*.py")),
         ReleaseStep("shared_skills_tests", "command", (python, "-m", "unittest", "discover", "-s", "skills/tests", "-p", "test_*.py")),
         ReleaseStep("compileall", "compileall", ("<internal>", "compileall")),
         ReleaseStep("docs_readiness", "docs_readiness", ("<internal>", "readiness", "docs")),

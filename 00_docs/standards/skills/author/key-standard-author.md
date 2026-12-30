@@ -4,11 +4,13 @@ created_at: "2026-06-10"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-12-08"
+  accepted_at: "2026-12-28"
   accepted_by: main
 key:
   id: key.standard.skill.author
   refs:
+    - key.standard.project.std-keystone-003
+    - key.standard.project.std-keystone-007
     - key.role.author
     - key.role.subagent
     - key.standard.subagent
@@ -478,6 +480,10 @@ R024 저장 wire를 바꾸지 않는다. 구현·전환 전까지 기존 source 
 <!-- key: id=key.standard.skill.author.work-order-writing-rules refs=key.role.author key.topic.work-creation key.topic.document-authoring -->
 ## 작업서 작성 규칙
 
+[미션](../mission/key-standard-mission.md)에서 받은 제안은 승인된 작업 범위와 대조한다.
+개발자가 구체적으로 승인한 Round만 생성하고 실행 지시는 별도로 확인한다. 미션 원문과
+검수 이력의 갱신은 Mission에 맡긴다.
+
 작업서(4)를 작성하거나 수정할 때는 다음 규칙을 따른다.
 
 1. 작업서는 TODO list가 아니라 실행 계획이어야 한다.
@@ -489,6 +495,9 @@ R024 저장 wire를 바꾸지 않는다. 구현·전환 전까지 기존 source 
 6. Verification은 기준서가 요구하는 검증을 약화하지 않는다.
 7. Context Pack Seed는 main이 필요한 문서만 추출할 수 있게 작성한다.
 8. Review points는 reviewer focus로 변환할 수 있어야 한다.
+9. [프로젝트 기준 §003·007](../../01_key-project-standard.md#변경-범위가-겹치거나-담당이-바뀔-때)에
+   따라 적용 조항과 이번 변경 대상·제외 범위를 구분한다. 겹침·교대가 있을 때는 기존 작업서와
+   진행 기록에 판단 근거와 재개 조건을 남긴다. 담당이 미정이면 임의로 배정하지 않는다.
 
 ### 외부 계획 연결과 현재 의미 반영
 

@@ -4,7 +4,7 @@ created_at: "2026-07-20"
 document_lifecycle: active
 approval:
   state: accepted
-  accepted_at: "2026-12-04"
+  accepted_at: "2026-12-30"
   accepted_by: main
 key:
   id: key.standard.bootstrap
@@ -113,8 +113,10 @@ Artifact Graph relation, Linker report, Coordinator 문서나 worker report의 �
 `partial` 또는 `conflicted`가 되지 않는다.
 
 프로젝트 진입 안내의 파일 적용·실제 호스트 로딩은 foundation 상태와 별도로 보고한다.
-기존 ready 프로젝트의 AGENTS.md 안내 부재만으로 재초기화하지 않는다. ready 상태의 Init 단독 호출과 명시적 안내 적용·갱신은
-Init configure의 프로젝트 안내 범위에서 처리한다. 명시적 설정 조회는 읽기 전용이다.
+기존 `ready` 프로젝트에서 현재 도구의 지침 파일이나 관리 구역이 없어도 재초기화하지 않는다.
+Init 단독 호출과 명시적 안내 적용·갱신은 `configure`로 처리하며
+[프로젝트 기준 §050](../01_key-project-standard.md)에 따라 현재 도구의 지침 파일에만 적용한다.
+명시적 설정 조회와 Reader 조회는 읽기 전용이다.
 
 <!-- key: id=key.standard.bootstrap.document-root refs=key.topic.initialization key.topic.document-system -->
 ## Document root 결정
@@ -141,8 +143,9 @@ Init configure의 프로젝트 안내 범위에서 처리한다. 명시적 설�
 1. R000의 목표는 프로젝트 기준서를 만들고 이후 작업을 문서에서 복구할 수 있게 하는 것이다.
 2. 기본 S01 이름은 `Establish Project Standards`다. `R000`의 `000`은 기준서가 아직 없는
    foundation round를 뜻하며 step 번호는 다른 round와 같이 `S01`부터 시작한다.
-3. Init은 고정된 R000 scaffold와 작업서 template, Init 기준이 정한 프로젝트 AGENTS.md의
-   Keystone 진입 안내 구역만 만든다. 사용자 지침을 보존하고 프로젝트 의미는 작성하지 않는다.
+3. Init은 고정된 R000 scaffold와 작업서 template을 만든다. 프로젝트 진입 안내는
+   [Init 기준](../skills/init/key-standard-init.md#프로젝트-진입-안내-쓰기-권한)에 따라 현재 도구의
+   지침 파일에서 Keystone 관리 구역만 생성·갱신한다. 사용자 지침을 보존하고 프로젝트 의미는 작성하지 않는다.
 4. 프로젝트 의미를 담은 `standards/01_key-project-standard.md`는 Author가 만든다.
 5. 이미 내용이 있는 프로젝트에서는 Main이 보통의 repository 조사 능력으로 code, README,
    설정과 구조를 읽고 확인한 사실을 Author input으로 제공한다.
